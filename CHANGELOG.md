@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The server starts when its working directory no longer exists.** A process launched from a directory that has since gone away, such as one on an external volume that was remounted, died at import time with `ENOENT: no such file or directory, uv_cwd`, because the `.env` loader asked for the working directory unguarded. The loader now lives in `src/loadEnv.ts`, skips the working-directory `.env` when that directory is unavailable (one line on stderr, nothing on stdout) and still loads `~/.open-museum-mcp/.env`. The order is unchanged: a variable already set in the shell wins, then the working-directory `.env`, then the home one. Encrypted `.env.vault` files and the `DOTENV_KEY` variable are no longer read.
 - **The Yale Center for British Art source reports itself as temporarily unavailable when its reply carries no data.** An empty 2xx body (including an empty 202), an HTML page returned with a 2xx status, or a non-2xx reply that the upstream marks, with a response header, as carrying no data used to surface as `Unexpected end of JSON input` or a bare status error. It now throws `YCBA (LUX) temporarily unavailable: ... (HTTP <status>); try again later`, which the federation already records as an `error` entry for `ycba` in `sources` while every other museum answers as usual. These replies are not retried; a plain HTML 503 still is, with the existing backoff. A manifest answered this way still fails closed as no rights signal.
 
 ## [0.22.0] - 2026-11-26
