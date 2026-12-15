@@ -1,6 +1,6 @@
 {
   "name": "open-museum-mcp",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "description": "License-verified federated search across open-access museum collections, with a citation and a clearance record for every work.",
   "author": {
     "name": "Pramod Prasanth",
@@ -13,7 +13,7 @@
   "mcpServers": {
     "open-museum-mcp": {
       "command": "npx",
-      "args": ["-y", "open-museum-mcp@0.21.0"]
+      "args": ["-y", "open-museum-mcp@0.22.0"]
     }
   }
 }
