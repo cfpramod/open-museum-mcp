@@ -596,6 +596,7 @@ async function loadProbes(): Promise<Record<string, Probe>> {
   const { harvardFetcher } = await import('../src/fetchers/harvard.js');
   const { metFetcher } = await import('../src/fetchers/met.js');
   const { ngaFetcher } = await import('../src/fetchers/nga.js');
+  const { parismuseesFetcher } = await import('../src/fetchers/parismusees.js');
   const { rijksmuseumFetcher } = await import('../src/fetchers/rijksmuseum.js');
   const { smithsonianFetcher } = await import('../src/fetchers/smithsonian.js');
   const { smkFetcher } = await import('../src/fetchers/smk.js');
@@ -633,6 +634,11 @@ async function loadProbes(): Promise<Record<string, Probe>> {
       fields: ['title', 'displayDate', 'medium', 'artist.nationality', ['artist.lifespan', '1700'], ['period', 'Tang dynasty'], 'rawTags[0]'],
     },
     nga: { fetcher: ngaFetcher, raw: () => fixture('nga-accepted.json'), fields: ['title', 'displayDate', 'medium', 'description'] },
+    parismusees: {
+      fetcher: parismuseesFetcher,
+      raw: () => fixture('parismusees-accepted.json'),
+      fields: ['title', 'artist.name', 'displayDate', 'medium', 'museum.name', 'description', 'objectType', 'dimensions'],
+    },
     rijksmuseum: { fetcher: rijksmuseumFetcher, raw: () => fixture('rijksmuseum-accepted-milkmaid.json'), fields: ['title', 'artist.name', 'displayDate'] },
     smithsonian: { fetcher: smithsonianFetcher, raw: () => fixture('smithsonian-accepted.json'), fields: ['title', 'displayDate', 'medium'] },
     smk: { fetcher: smkFetcher, raw: () => fixture('smk-accepted.json'), fields: ['title', 'displayDate', 'medium', 'description'] },
