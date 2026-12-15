@@ -684,6 +684,303 @@ export const validateGettyImageLicense: LicenseValidator = (mediaRaw) => {
   return reject('getty-image: subject_to is not CC0 (image restricted; strict default reject)');
 };
 
+// The Yale Center for British Art is federated through Yale's LUX platform,
+// which aggregates several collections. A LUX object record carries no rights
+// signal of its own; YCBA publishes rights per object in the record's IIIF v2
+// manifest, at two levels that must AGREE before an image is accepted:
+//   1. the manifest `metadata[]` entry labelled "Copyright Statement", which
+//      must be exactly "Public Domain" (other values seen: "© The Artist",
+//      "© Estate of the Artist", "Copyright Undetermined"), and
+//   2. the painting canvas's own `metadata[]` entry labelled "Image Use
+//      Rights", which must be exactly YCBA's CC0 1.0 statement. Copyrighted
+//      works carry an "In Copyright: ..." statement here instead.
+// The manifest-level `license` is CC0 on EVERY record, copyrighted works
+// included, and the manifest's own `attribution` scopes it to metadata only,
+// so it is never read as a rights signal. YCBA's dedication of the image is
+// CC0, so the record is emitted as CC0 (the institution's own assertion), not
+// as a PD determination of our own. Any missing field, duplicate entry with a
+// differing value, non-string value, unexpected IIIF version, a manifest that
+// is not the one the record links to, or a record held by a different
+// collection rejects (strict default deny).
+export const YCBA_GROUP_ID = 'https://lux.collections.yale.edu/data/group/0e8bc04a-6538-4792-b82a-9e0751857e7d';
+export const YCBA_MANIFEST_URL_RE = /^https:\/\/manifests\.collections\.yale\.edu\/v2\/ycba\/obj\/\d+$/;
+const IIIF_PRESENTATION_2_CONTEXT = 'http://iiif.io/api/presentation/2/context.json';
+const YCBA_PUBLIC_DOMAIN_STATEMENT = 'Public Domain';
+const YCBA_CC0_IMAGE_STATEMENT =
+  'No Copyright: You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission. (CC0 1.0)';
+
+/**
+ * The single string value of the `metadata[]` entry labelled `label`, or
+ * undefined when it is absent, non-string, or present more than once with
+ * differing values (an ambiguous signal never resolves to "open").
+ */
+function singleIiif2MetadataValue(metadata: unknown, label: string): string | undefined {
+  if (!Array.isArray(metadata)) return undefined;
+  const values = new Set<unknown>();
+  for (const entry of metadata) {
+    if (!entry || typeof entry !== 'object') continue;
+    const e = entry as Record<string, unknown>;
+    if (e.label === label) values.add(e.value);
+  }
+  if (values.size !== 1) return undefined;
+  const [only] = values;
+  return typeof only === 'string' ? only : undefined;
+}
+
+function heldByYcba(record: Record<string, unknown>): boolean {
+  const owners = record.current_owner;
+  if (!Array.isArray(owners)) return false;
+  return owners.some((o) => o && typeof o === 'object' && (o as Record<string, unknown>).id === YCBA_GROUP_ID);
+}
+
+/** First canvas of a IIIF v2 manifest's first sequence, if any. */
+export function firstIiif2Canvas(manifest: Record<string, unknown>): Record<string, unknown> | undefined {
+  const sequences = manifest.sequences;
+  if (!Array.isArray(sequences) || !sequences[0] || typeof sequences[0] !== 'object') return undefined;
+  const canvases = (sequences[0] as Record<string, unknown>).canvases;
+  if (!Array.isArray(canvases) || !canvases[0] || typeof canvases[0] !== 'object') return undefined;
+  return canvases[0] as Record<string, unknown>;
+}
+
+// Takes the combined `{ record, manifest, manifestUrl }` the YCBA fetcher
+// assembles in getRaw, because the rights decision needs both hops.
+export const validateYcbaLicense: LicenseValidator = (raw) => {
+  if (!raw || typeof raw !== 'object') {
+    return reject('ycba: object missing or not an object');
+  }
+  const { record, manifest, manifestUrl } = raw as Record<string, unknown>;
+  if (!record || typeof record !== 'object') {
+    return reject('ycba: LUX record missing or not an object');
+  }
+  if (!heldByYcba(record as Record<string, unknown>)) {
+    return reject('ycba: record is not held by the Yale Center for British Art (outside federated scope)');
+  }
+  if (typeof manifestUrl !== 'string' || !YCBA_MANIFEST_URL_RE.test(manifestUrl)) {
+    return reject('ycba: record links no YCBA IIIF v2 manifest (strict default reject)');
+  }
+  if (!manifest || typeof manifest !== 'object') {
+    return reject('ycba: IIIF manifest missing or unreadable (strict default reject)');
+  }
+  const m = manifest as Record<string, unknown>;
+  if (m['@context'] !== IIIF_PRESENTATION_2_CONTEXT || m['@id'] !== manifestUrl) {
+    return reject('ycba: manifest is not the IIIF v2 manifest the record links to (strict default reject)');
+  }
+  const copyrightStatement = singleIiif2MetadataValue(m.metadata, 'Copyright Statement');
+  if (copyrightStatement !== YCBA_PUBLIC_DOMAIN_STATEMENT) {
+    return reject(
+      `ycba: Copyright Statement=${JSON.stringify(copyrightStatement ?? null)} (need exactly "Public Domain"; strict default reject)`,
+    );
+  }
+  const canvas = firstIiif2Canvas(m);
+  const imageUseRights = canvas ? singleIiif2MetadataValue(canvas.metadata, 'Image Use Rights') : undefined;
+  if (imageUseRights !== YCBA_CC0_IMAGE_STATEMENT) {
+    return reject(
+      `ycba: canvas Image Use Rights=${JSON.stringify(imageUseRights ?? null)} does not match the CC0 1.0 statement (both signals must agree; strict default reject)`,
+    );
+  }
+  return {
+    accepted: true,
+    license: {
+      type: 'CC0',
+      rawValue: imageUseRights,
+      verificationSource: 'ycba.iiif-manifest (Copyright Statement + canvas Image Use Rights)',
+      verifiedAt: nowIso(),
+      confidence: 'high',
+    },
+    imageOpenAccess: true,
+    metadataOpenAccess: true,
+    reason: 'ycba: Copyright Statement "Public Domain" and canvas Image Use Rights CC0 1.0 agree',
+  };
+};
+
+// Paris Musées (the 14 City of Paris museums) publishes rights per IMAGE, not
+// per object. Each MediaImage in `fieldVisuels` carries `fieldImageLibre`
+// (true for the museum's Open Content release, null otherwise) and a
+// `fieldImageDroits` statement such as "CC0 Paris Musées / Petit Palais, musée
+// des Beaux-Arts de la Ville de Paris". Live spike (2026-11-19): free images
+// read true + "CC0 …"; non-free images read null, and the public API serves
+// them only as thumbnails.
+//
+// Strict-default-deny: a record is ACCEPTED only when an image has BOTH
+// `fieldImageLibre === true` AND a `fieldImageDroits` that matches,
+// in full, a CC0 statement seen on live records. Either signal alone
+// rejects, and so does a qualified statement ("CC0-NC …", "… / Petit Palais sauf
+// droits des tiers") or a museum not yet seen. The image URL
+// must also be an https URL on the Paris Musées collections host. The chosen image is the first such one; the fetcher
+// surfaces exactly that image (parisMuseesFreeImage), so the licence describes
+// the asset on the wire.
+//
+// metadataOpenAccess is FALSE: the CC0 release covers the image reproductions
+// (Paris Musées "Open Content", January 2020). No licence for the catalogue
+// metadata itself was found in the API or its documentation, so it is not
+// claimed.
+// Every statement seen on a free image (fieldImageLibre=true) in a live survey
+// of 1,881 artworks across 11 museums (2026-11-23). The WHOLE statement must
+// equal one of these once case, spacing, commas, full stops, dashes and
+// apostrophes are normalised, so a qualification added to a known statement ("… / Petit Palais
+// sauf droits des tiers") or an unseen wording fails closed. The museums spell
+// their own names inconsistently, which is why this is a list of statements
+// rather than a pattern. Add a wording only after seeing it on a live record.
+export const PARISMUSEES_CC0_WORDINGS: readonly string[] = [
+  'CC0 Paris Musées / Maison de Balzac',
+  'CC0 Paris Musées / Maisons de Victor Hugo',
+  'CC0 Paris Musées / Maisons de Victor Hugo Paris-Guernesey',
+  'CC0 Maisons de Victor Hugo Paris-Guernesey',
+  'CC0 Paris Musées / Musée Bourdelle',
+  'CC0 Paris Musées / Musée Carnavalet',
+  'CC0 Paris Musées / Musée Carnavalet - Histoire de Paris',
+  'CC0 Paris Musées / Musée Carnavalet, Histoire de Paris',
+  "CC0 Paris Musées / Musée Cernuschi, musée des arts de l'Asie de la Ville de Paris",
+  'CC0 Paris Musées / Musée Cognacq-Jay, le goût du XVIIIe',
+  "CC0 Paris Musées / Musée d'art moderne de Paris",
+  'CC0 Paris Musées / Musée de la Libération',
+  'CC0 Paris Musées / Musée de la Libération de Paris',
+  'CC0 Paris Musées / Musée de la Libération de Paris - musée du général Leclerc - musée Jean Moulin',
+  'CC0 Paris Musées / Musée de la Vie romantique',
+  'CC0 Musée de La Vie Romantique / Ville de Paris',
+  'CC0 Paris Musées / Palais Galliera, musée de la Mode de la Ville de Paris',
+  'CC0 Paris Musées / Palais Galliera, musée de la Mode de Paris',
+  'CC0 Paris Musées / Petit Palais, musée des Beaux-Arts de la Ville de Paris',
+];
+
+// The longest wording above is under 100 characters. A statement longer than
+// this is rejected before it is normalised or matched, which also keeps the
+// licence rawValue that reaches the wire bounded.
+const PARISMUSEES_RIGHTS_MAX_LENGTH = 256;
+
+/**
+ * Case, spacing, commas, full stops, dash variants and apostrophe variants are
+ * one spelling. Every step is linear in the input: the slash is padded with
+ * spaces first and the whitespace/dash runs are collapsed after, so no pattern
+ * scans a whitespace run more than once (a `\s*\/\s*` form is quadratic on a
+ * long run of whitespace with no slash).
+ */
+export function normalizeParisMuseesRights(rights: string): string {
+  return rights
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[,.]/g, ' ')
+    .replace(/\//g, ' / ')
+    .replace(/[\s\u2010-\u2015-]+/g, ' ')
+    .trim();
+}
+
+const PARISMUSEES_CC0_STATEMENTS: ReadonlySet<string> = new Set(
+  PARISMUSEES_CC0_WORDINGS.map(normalizeParisMuseesRights),
+);
+
+function isParisMuseesCc0Statement(rights: string): boolean {
+  if (rights.length > PARISMUSEES_RIGHTS_MAX_LENGTH) return false;
+  return PARISMUSEES_CC0_STATEMENTS.has(normalizeParisMuseesRights(rights));
+}
+
+const PARISMUSEES_SITE_HOST = 'www.parismuseescollections.paris.fr';
+const PARISMUSEES_API_HOST = 'apicollections.parismusees.paris.fr';
+const PARISMUSEES_FILES_PATH = /^\/sites\/default\/files\//;
+// Real image, thumbnail and page URLs are well under 300 characters; anything
+// longer than this is dropped rather than parsed and carried onto the wire.
+const PARISMUSEES_URL_MAX_LENGTH = 2048;
+
+/**
+ * Parse `value` and return it rebuilt from its checked parts only when it is an
+ * https URL on exactly `host` (no credentials, no port). The query string is
+ * kept only when `allowQuery` is set (thumbnails carry an `itok` token), and
+ * the fragment is always dropped, so nothing unchecked reaches the output.
+ */
+function pinnedParisMuseesUrl(
+  value: unknown,
+  host: string,
+  pathPattern: RegExp | null,
+  allowQuery: boolean,
+): string | undefined {
+  if (typeof value !== 'string' || value.length > PARISMUSEES_URL_MAX_LENGTH) return undefined;
+  let u: URL;
+  try {
+    u = new URL(value);
+  } catch {
+    return undefined;
+  }
+  const ok =
+    u.protocol === 'https:' &&
+    u.hostname === host &&
+    u.port === '' &&
+    u.username === '' &&
+    u.password === '' &&
+    (pathPattern === null || pathPattern.test(u.pathname));
+  if (!ok) return undefined;
+  return `${u.origin}${u.pathname}${allowQuery ? u.search : ''}`;
+}
+
+/** Original image URL: https, the collections site host, under /sites/default/files/. */
+export function parisMuseesImageUrl(value: unknown): string | undefined {
+  return pinnedParisMuseesUrl(value, PARISMUSEES_SITE_HOST, PARISMUSEES_FILES_PATH, false);
+}
+
+/** Thumbnail URL: https, the API host, under /sites/default/files/. */
+export function parisMuseesThumbnailUrl(value: unknown): string | undefined {
+  return pinnedParisMuseesUrl(value, PARISMUSEES_API_HOST, PARISMUSEES_FILES_PATH, true);
+}
+
+/** Catalogue page URL: https on the collections site host; anything else is dropped. */
+export function parisMuseesPageUrl(value: unknown): string | undefined {
+  return pinnedParisMuseesUrl(value, PARISMUSEES_SITE_HOST, null, false);
+}
+
+interface ParisMuseesImage {
+  full: string;
+  thumbnail?: string;
+  rights: string;
+}
+
+/** The first image that passes the Paris Musées gate, or null. Shared with the fetcher. */
+export function parisMuseesFreeImage(raw: unknown): ParisMuseesImage | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const visuels = (raw as Record<string, unknown>).fieldVisuels;
+  if (!Array.isArray(visuels)) return null;
+  for (const v of visuels) {
+    const entity = v && typeof v === 'object' ? (v as { entity?: unknown }).entity : undefined;
+    if (!entity || typeof entity !== 'object') continue;
+    const e = entity as Record<string, unknown>;
+    const rights = typeof e.fieldImageDroits === 'string' ? e.fieldImageDroits.trim() : '';
+    const full = parisMuseesImageUrl(e.publicUrl);
+    if (e.fieldImageLibre === true && isParisMuseesCc0Statement(rights) && full) {
+      // An unusable thumbnail is simply left out; it doesn't affect the licence.
+      return { full, thumbnail: parisMuseesThumbnailUrl(e.vignette), rights };
+    }
+  }
+  return null;
+}
+
+export const validateParisMuseesLicense: LicenseValidator = (raw) => {
+  if (!raw || typeof raw !== 'object') {
+    return reject('parismusees: object missing or not an object');
+  }
+  const visuels = (raw as Record<string, unknown>).fieldVisuels;
+  if (!Array.isArray(visuels) || visuels.length === 0) {
+    return reject('parismusees: no images (fieldVisuels empty or missing)');
+  }
+  const image = parisMuseesFreeImage(raw);
+  if (!image) {
+    return reject(
+      'parismusees: no image with fieldImageLibre=true and fieldImageDroits "CC0 Paris Musées / …" and an https image on the collections host (strict default reject)',
+    );
+  }
+  return {
+    accepted: true,
+    license: {
+      type: 'CC0',
+      rawValue: image.rights,
+      verificationSource: 'parismusees.fieldVisuels[].fieldImageLibre+fieldImageDroits',
+      verifiedAt: nowIso(),
+      confidence: 'high',
+    },
+    imageOpenAccess: true,
+    metadataOpenAccess: false,
+    reason: 'parismusees: fieldImageLibre=true, fieldImageDroits="CC0 Paris Musées / …"',
+  };
+};
+
 const VALIDATORS: Record<string, LicenseValidator> = {
   met: validateMetLicense,
   cleveland: validateClevelandLicense,
@@ -697,6 +994,8 @@ const VALIDATORS: Record<string, LicenseValidator> = {
   nga: validateNgaLicense,
   harvard: validateHarvardLicense,
   getty: validateGettyLicense,
+  ycba: validateYcbaLicense,
+  parismusees: validateParisMuseesLicense,
 };
 
 export function validateLicense(museumCode: string, raw: unknown): LicenseDecision {

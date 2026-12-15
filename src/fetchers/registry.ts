@@ -5,6 +5,7 @@ import { gettyFetcher } from './getty.js';
 import { harvardFetcher } from './harvard.js';
 import { metFetcher } from './met.js';
 import { ngaFetcher } from './nga.js';
+import { parismuseesFetcher } from './parismusees.js';
 import { rijksmuseumFetcher } from './rijksmuseum.js';
 import { smithsonianFetcher } from './smithsonian.js';
 import { smkFetcher } from './smk.js';
@@ -12,6 +13,7 @@ import type { Fetcher } from './types.js';
 import { waltersFetcher } from './walters.js';
 import { wellcomeFetcher } from './wellcome.js';
 import { wikimediaFetcher } from './wikimedia.js';
+import { ycbaFetcher } from './ycba.js';
 
 /**
  * Static, per-source metadata a host needs to DESCRIBE the federation's
@@ -41,9 +43,11 @@ const ALL_FETCHERS: readonly Fetcher[] = [
   wellcomeFetcher,
   ngaFetcher,
   gettyFetcher,
+  ycbaFetcher,
   europeanaFetcher,
   smithsonianFetcher,
   harvardFetcher,
+  parismuseesFetcher,
 ];
 
 /**
