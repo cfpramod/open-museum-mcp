@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Every tool now carries a human-readable `title` and `readOnlyHint`/`openWorldHint` annotations.** All seven tools only read: none writes to a museum or to the caller's files. `openWorldHint` is true for the six tools that can reach external museum APIs and false for `list_traditions`, which reads only the local cache. A test fails if a registered tool ships without a title and `readOnlyHint`.
 - **Claude Code plugin.** `.claude-plugin/marketplace.json` makes this repository a single-plugin marketplace, and `plugin/` holds the plugin, which runs the published package through `npx`. See the README for the install commands.
 
+### Fixed
+
+- **The server starts when its working directory no longer exists.** A process launched from a directory that has since gone away, such as one on an external volume that was remounted, died at import time with `ENOENT: no such file or directory, uv_cwd`, because the `.env` loader asked for the working directory unguarded. The loader now lives in `src/loadEnv.ts`, skips the working-directory `.env` when that directory is unavailable (one line on stderr, nothing on stdout) and still loads `~/.open-museum-mcp/.env`. The order is unchanged: a variable already set in the shell wins, then the working-directory `.env`, then the home one. Encrypted `.env.vault` files and the `DOTENV_KEY` variable are no longer read.
+
 ## [0.22.0] - 2026-11-26
 
 ### Added
