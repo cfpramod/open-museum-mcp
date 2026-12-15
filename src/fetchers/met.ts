@@ -10,6 +10,7 @@ import {
   httpGet,
   isValidPositiveInt,
   rejectFor,
+  stripTrailingParenthetical,
 } from './helpers.js';
 import { ARTIST_NAME_MAX, DIMENSIONS_MAX, MEDIUM_MAX, SHORT_TEXT_MAX, buildCreditLine, optionalText, sanitizeArtistName, sanitizeDescription, sanitizeText, sanitizeTitle } from './sanitize.js';
 import type { Fetcher, SearchOptions } from './types.js';
@@ -121,7 +122,7 @@ export const metFetcher: Fetcher = {
     const region = normalizeRegion(cultureOrCountry);
 
     const periodRaw = sanitizeText(asString(r.period) || asString(r.dynasty), SHORT_TEXT_MAX).toLowerCase();
-    const period = periodRaw.replace(/\s*\([^)]*\)\s*$/, '').trim() || null;
+    const period = stripTrailingParenthetical(periodRaw).trim() || null;
 
     const fullImage = asString(r.primaryImage) || asString(r.primaryImageSmall);
     const thumbnail = asOptionalString(r.primaryImageSmall);
