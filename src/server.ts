@@ -7,7 +7,6 @@ import {
   ListToolsRequestSchema,
   ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
-import dotenv from 'dotenv';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -30,6 +29,7 @@ import { clevelandFetcher } from './fetchers/cleveland.js';
 import { europeanaFetcher } from './fetchers/europeana.js';
 import { gettyFetcher } from './fetchers/getty.js';
 import { harvardFetcher } from './fetchers/harvard.js';
+import { parismuseesFetcher } from './fetchers/parismusees.js';
 import { metFetcher } from './fetchers/met.js';
 import { ngaFetcher } from './fetchers/nga.js';
 import { rijksmuseumFetcher } from './fetchers/rijksmuseum.js';
@@ -40,16 +40,11 @@ import { wellcomeFetcher } from './fetchers/wellcome.js';
 import { wikimediaFetcher } from './fetchers/wikimedia.js';
 import { ycbaFetcher } from './fetchers/ycba.js';
 import type { Fetcher } from './fetchers/types.js';
+import { loadEnv } from './loadEnv.js';
 import { VERSION } from './version.js';
 
-// Load env vars before reading any keys. Cwd `.env` (developer flow) wins
-// over `~/.open-museum-mcp/.env` (production / MCP-client-launched flow);
-// dotenv ignores files that don't exist, so missing-file is not an error.
-// `quiet: true` suppresses dotenv's "◇ injected env" stdout chatter, which
-// otherwise corrupts the MCP stdio transport (any non-JSON-RPC stdout
-// breaks the client's parser).
-dotenv.config({ quiet: true });
-dotenv.config({ quiet: true, path: join(homedir(), '.open-museum-mcp', '.env') });
+// Load env vars before reading any keys (see loadEnv for the order and why).
+loadEnv();
 
 const FETCHERS: Record<string, Fetcher> = {
   [metFetcher.code]: metFetcher,
@@ -110,6 +105,17 @@ if (process.env.HARVARD_API_KEY) {
 } else {
   console.error(
     '[open-museum-mcp] HARVARD_API_KEY not set; Harvard Art Museums fetcher disabled. Set it in ~/.open-museum-mcp/.env or your shell to enable.',
+  );
+}
+
+// Paris Musées requires a free account token. The public API allows 1,000
+// requests a day, so the fetcher batches: normally two requests per search,
+// whatever the result count. Rights are per image (CC0 only).
+if (process.env.PARISMUSEES_API_KEY) {
+  FETCHERS[parismuseesFetcher.code] = parismuseesFetcher;
+} else {
+  console.error(
+    '[open-museum-mcp] PARISMUSEES_API_KEY not set; Paris Musées fetcher disabled. Set it in ~/.open-museum-mcp/.env or your shell to enable.',
   );
 }
 
@@ -179,7 +185,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           museum: {
             type: 'string',
             description:
-              'Optional museum code. Always available: met, cleveland, aic, rijksmuseum, walters, smk, wellcome, nga, getty, ycba, wikimedia (Commons). Key-gated: europeana (EUROPEANA_API_KEY), smithsonian (SMITHSONIAN_API_KEY), harvard (HARVARD_API_KEY). Omit to search every registered source.',
+              'Optional museum code. Always available: met, cleveland, aic, rijksmuseum, walters, smk, wellcome, nga, getty, ycba, wikimedia (Commons). Key-gated: europeana (EUROPEANA_API_KEY), smithsonian (SMITHSONIAN_API_KEY), harvard (HARVARD_API_KEY), parismusees (PARISMUSEES_API_KEY). Omit to search every registered source.',
           },
           has_image: {
             type: 'boolean',
