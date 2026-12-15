@@ -3,7 +3,7 @@ import { parisMuseesFreeImage, parisMuseesPageUrl, validateParisMuseesLicense } 
 import { cleanArtistName, detectAttributionType } from '../mappings.js';
 import { normalizeMedium } from '../medium.js';
 import type { Artwork, ValidationResult } from '../types.js';
-import { asFiniteNumber, asOptionalString, asString, httpGet, rejectFor } from './helpers.js';
+import { accepted, asFiniteNumber, asOptionalString, asString, httpGet, rejectFor } from './helpers.js';
 import { sanitizeArtistName, sanitizeDescription, sanitizeTitle } from './sanitize.js';
 import type { Fetcher, SearchOptions } from './types.js';
 
@@ -445,6 +445,6 @@ export const parismuseesFetcher: Fetcher = {
       dimensions: asOptionalString(sanitizeDescription(asString(r.fieldCartelDimension)).trim()),
     };
 
-    return { status: 'accepted', artwork };
+    return accepted(artwork);
   },
 };
