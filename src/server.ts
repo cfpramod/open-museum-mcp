@@ -346,7 +346,7 @@ async function handleSearch(args: unknown) {
   const params = SearchParamsSchema.parse(args);
   try {
     const result = await federation.search(params);
-    const failed = totalFailureResult('search_artworks', result.sources);
+    const failed = totalFailureResult('search_artworks', result.sources, result.count);
     if (failed) return failed;
     return {
       content: [
@@ -368,7 +368,8 @@ async function handleFacets(args: unknown) {
   const params = SearchParamsSchema.parse(args);
   try {
     const result = await federation.facets(params);
-    const failed = totalFailureResult('facets', result.sources);
+    const counted = result.medium.reduce((n, m) => n + m.count, 0);
+    const failed = totalFailureResult('facets', result.sources, counted);
     if (failed) return failed;
     return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] };
   } catch (err) {

@@ -24,7 +24,8 @@ import { failedSource, type SourceStatus } from './sourceStatus.js';
 // path-traversal attempts cleanly.
 export const ID_REGEX = /^[a-z]+:(?!.*\.\.)[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/;
 
-// Cap concurrent fetches to one museum's API. The Met has no batch endpoint,
+// Cap concurrent fetches to one museum's API. Each source has its own slots, so
+// records stuck at one museum do not hold back another's. The Met has no batch endpoint,
 // so a search of limit 50 fans out into up to 50 object fetches; without a
 // cap, we'd hammer the upstream and risk rate-limit errors. 8 is empirically
 // gentle and keeps wall-clock time within the same order of magnitude.
@@ -34,8 +35,11 @@ const DEFAULT_FETCH_CONCURRENCY = 8;
 // search answers in 40 ms to 1.2 s; 15 s is more than ten times the slowest, so
 // it never trims a healthy answer, and it keeps one hung upstream from holding
 // the whole federated query. The object fetches that follow a search (the
-// slow part of a cold facets call) are not covered by this bound.
+// slow part of a cold query) are covered by the search deadline below.
 const DEFAULT_SOURCE_TIMEOUT_MS = 15_000;
+// Upper bound on a whole search or facets call: the ID searches and the record
+// fetches together. A host with its own response cap passes something shorter.
+const DEFAULT_SEARCH_DEADLINE_MS = 30_000;
 /** Largest delay `setTimeout` honours (2^31 - 1 ms, about 24.8 days); above it the timer fires at once. */
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
 
@@ -144,7 +148,7 @@ export class UnknownMuseumError extends Error {
 export interface FederationOptions {
   fetchers: Record<string, Fetcher>;
   cache: CacheStore;
-  /** Override the per-museum fetch concurrency cap (default 8). */
+  /** Override how many record fetches run at once for each museum (default 8). */
   concurrency?: number;
   /**
    * Longest a single source's search may take, in milliseconds (default 15000).
@@ -156,13 +160,24 @@ export interface FederationOptions {
    */
   sourceTimeoutMs?: number;
   /**
+   * Longest a whole `search` or `facets` call may take, in milliseconds
+   * (default 30000), counting both the ID searches and the record fetches that
+   * follow. At the deadline the call answers with the records that have arrived;
+   * each source still owing records, or still searching, is reported as
+   * `timeout` in `sources`. No further record fetch is started. Set it below the
+   * host's own response cap. Must be a positive, finite number;
+   * `createFederation` throws a `RangeError` otherwise.
+   */
+  searchDeadlineMs?: number;
+  /**
    * Invoked when a fetched record is rejected by its rights gate. Rejections
    * are expected — strict-default-deny is the project's spine — so this is a
    * diagnostic hook, not an error path. The MCP server logs to stderr here.
    */
   onReject?: (id: string, reason: string) => void;
   /**
-   * Invoked once for each source whose search failed (error or timeout). Like
+   * Invoked once for each source whose search failed (error or timeout), or
+   * whose records were not all fetched by the search deadline. Like
    * {@link FederationOptions.onReject} it is a diagnostic hook: the failure is
    * also returned in the result's `sources`. The message is already sanitised
    * (no URLs beyond the origin, no keys, tokens, headers or stack traces).
@@ -217,7 +232,7 @@ export interface Federation {
 async function withConcurrency<T, R>(
   items: T[],
   limit: number,
-  fn: (item: T) => Promise<R>,
+  fn: (item: T, index: number) => Promise<R>,
 ): Promise<R[]> {
   const results = new Array<R>(items.length);
   let next = 0;
@@ -225,7 +240,7 @@ async function withConcurrency<T, R>(
     while (true) {
       const idx = next++;
       if (idx >= items.length) return;
-      results[idx] = await fn(items[idx]);
+      results[idx] = await fn(items[idx], idx);
     }
   });
   await Promise.all(workers);
@@ -341,14 +356,17 @@ function countArtists(arts: Artwork[]): FacetCount[] {
 export function createFederation(opts: FederationOptions): Federation {
   const { fetchers, cache } = opts;
   const concurrency = opts.concurrency ?? DEFAULT_FETCH_CONCURRENCY;
-  const requestedTimeoutMs = opts.sourceTimeoutMs ?? DEFAULT_SOURCE_TIMEOUT_MS;
-  if (!Number.isFinite(requestedTimeoutMs) || requestedTimeoutMs <= 0) {
-    throw new RangeError(`sourceTimeoutMs must be a positive, finite number of milliseconds (got ${String(requestedTimeoutMs)})`);
-  }
   // setTimeout stores its delay in a signed 32-bit integer; anything larger fires
   // after 1ms, which would time every source out at once. A bound that long means
   // "effectively none", so it is held at the largest delay a timer accepts.
-  const sourceTimeoutMs = Math.min(requestedTimeoutMs, MAX_TIMER_DELAY_MS);
+  function timerBound(name: string, value: number): number {
+    if (!Number.isFinite(value) || value <= 0) {
+      throw new RangeError(`${name} must be a positive, finite number of milliseconds (got ${String(value)})`);
+    }
+    return Math.min(value, MAX_TIMER_DELAY_MS);
+  }
+  const sourceTimeoutMs = timerBound('sourceTimeoutMs', opts.sourceTimeoutMs ?? DEFAULT_SOURCE_TIMEOUT_MS);
+  const searchDeadlineMs = timerBound('searchDeadlineMs', opts.searchDeadlineMs ?? DEFAULT_SEARCH_DEADLINE_MS);
   const onReject = opts.onReject;
   const onSourceFailure = opts.onSourceFailure;
   const engineVersion = opts.engineVersion ?? '0.0.0';
@@ -375,14 +393,15 @@ export function createFederation(opts: FederationOptions): Federation {
   // (so a fetcher that ignores the signal cannot hold the federation either).
   // The abort reason is a TimeoutError, which `classifyFailure` reads as `timeout`.
   async function searchWithinBound(f: Fetcher, params: SearchParams, overFetch: number): Promise<string[]> {
+    const boundMs = Math.min(sourceTimeoutMs, searchDeadlineMs);
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const bound = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
-        const reason = new DOMException(`${f.code} search timed out after ${sourceTimeoutMs}ms`, 'TimeoutError');
+        const reason = new DOMException(`${f.code} search timed out after ${boundMs}ms`, 'TimeoutError');
         controller.abort(reason);
         reject(reason);
-      }, sourceTimeoutMs);
+      }, boundMs);
     });
     try {
       return await Promise.race([
@@ -420,6 +439,10 @@ export function createFederation(opts: FederationOptions): Federation {
         if (fetcher?.hotlinkRestricted) cached.imageUrls.hotlinkRestricted = true;
         return { ok: true, artwork: cached };
       }
+      // A record the rights gate turned down a short while ago is not fetched
+      // again: without this every repeat of a query re-downloads all of them.
+      const rejected = fetcher ? await cache.getRejection?.(id) : null;
+      if (rejected != null) return { ok: false, reason: rejected };
     }
 
     if (!fetcher) return { ok: false, reason: `unknown museum code: ${code}` };
@@ -428,6 +451,7 @@ export function createFederation(opts: FederationOptions): Federation {
     const result = fetcher.normalize(raw);
     if (result.status === 'rejected') {
       onReject?.(id, result.rejection.reason);
+      if (!fetcher.noCache) await cache.putRejection?.(id, result.rejection.reason);
       return { ok: false, reason: result.rejection.reason };
     }
 
@@ -458,6 +482,118 @@ export function createFederation(opts: FederationOptions): Federation {
     }
   }
 
+  // Search every source and fetch the records it named, all under one deadline.
+  // Each source runs on its own: its record fetches start as soon as its own
+  // search answers, so a slow search delays nobody else. `records[i][rank]` is
+  // source i's record at that rank, or a hole if it was rejected, failed or had
+  // not arrived when the deadline passed.
+  //
+  // A fetcher's search can throw (museum outage, rate limit, network). We degrade
+  // gracefully (it contributes no ids and the rest still answer) but the failure
+  // is reported in `sources` (and to onSourceFailure), never dropped: a dead
+  // museum must not read as "no results". The ID list is cached only when every
+  // source's search answered: `putQuery` has a 14-day TTL, so a list missing a
+  // museum would be served degraded for that long. A list is complete once the
+  // searches are, however many records are still on their way, so a repeat of the
+  // query picks up where the deadline cut this one off.
+  async function fetchWithinDeadline(
+    fetcherList: Fetcher[],
+    params: SearchParams,
+    overFetch: number,
+    cacheKey: string,
+  ): Promise<{ records: (Artwork | undefined)[][]; sources: SourceStatus[] }> {
+    const started = Date.now();
+    let expired = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<void>((resolve) => {
+      timer = setTimeout(() => {
+        expired = true;
+        resolve();
+      }, searchDeadlineMs);
+    });
+
+    interface Track {
+      fetcher: Fetcher;
+      ids?: string[];
+      /** Set once the search has answered or failed. */
+      status?: SourceStatus;
+      records: (Artwork | undefined)[];
+      settled: number;
+    }
+    const tracks: Track[] = fetcherList.map((fetcher) => ({ fetcher, records: [], settled: 0 }));
+
+    async function searchTrack(t: Track): Promise<void> {
+      try {
+        const ids = await searchWithinBound(t.fetcher, params, overFetch);
+        t.ids = ids;
+        t.status = { museum: t.fetcher.code, status: 'ok', ms: Date.now() - started };
+      } catch (err) {
+        // Past the deadline the source has already been reported.
+        if (expired) return;
+        t.ids = [];
+        t.status = failedSource(t.fetcher.code, err, Date.now() - started);
+        notifySourceFailure(t.status);
+      }
+    }
+
+    async function fetchTrack(t: Track): Promise<void> {
+      await withConcurrency(t.ids ?? [], concurrency, async (id, rank) => {
+        if (expired) return;
+        const out = await getArtwork(id).catch(() => undefined);
+        t.settled += 1;
+        if (out?.ok) t.records[rank] = out.artwork;
+      });
+    }
+
+    async function run(): Promise<void> {
+      const cached = await cache.getQuery(cacheKey);
+      if (cached) {
+        // A cached list is only ever written when every source answered, and the
+        // key carries the exact source set, so each queried source was ok when it
+        // was stored. No timing: no search ran.
+        for (const t of tracks) {
+          t.ids = cached.filter((id) => id.startsWith(`${t.fetcher.code}:`));
+          t.status = { museum: t.fetcher.code, status: 'ok' };
+        }
+        await Promise.all(tracks.map(fetchTrack));
+        return;
+      }
+      const searches = tracks.map(searchTrack);
+      // A genuine empty result (every source resolved with no matches) is still
+      // cacheable; only an actual failure suppresses the write.
+      const remember = Promise.all(searches).then(async () => {
+        if (tracks.every((t) => t.status?.status === 'ok')) {
+          await cache.putQuery(cacheKey, interleaveRoundRobin(tracks.map((t) => t.ids ?? [])));
+        }
+      });
+      await Promise.all([remember, ...tracks.map((t, i) => searches[i].then(() => fetchTrack(t)))]);
+    }
+
+    try {
+      await Promise.race([run(), deadline]);
+    } finally {
+      clearTimeout(timer);
+    }
+
+    // Snapshot now: work still in flight may finish (and warm the cache) later,
+    // and must not change what this call returns.
+    const ms = Date.now() - started;
+    const sources = tracks.map((t): SourceStatus => {
+      const left = t.ids ? t.ids.length - t.settled : undefined;
+      if (t.status && (t.status.status !== 'ok' || left === 0)) return t.status;
+      const owing = left === undefined ? 'the search still running' : `${left} of ${t.ids?.length} records still to fetch`;
+      const late: SourceStatus = {
+        museum: t.fetcher.code,
+        status: 'timeout',
+        error: `search deadline of ${searchDeadlineMs}ms reached with ${owing}`,
+        ms,
+      };
+      notifySourceFailure(late);
+      return late;
+    });
+    return { records: tracks.map((t) => [...t.records]), sources };
+  }
+
   // Gather the accepted, image/dedup/year-filtered candidate set for a query.
   // Shared by search() (which then medium-filters + slices) and facets() (which
   // aggregates over it). Deliberately does NOT apply the medium filter or slice,
@@ -483,54 +619,9 @@ export function createFederation(opts: FederationOptions): Federation {
       fetcherList.map((f) => f.code),
     );
 
-    let allIds = await cache.getQuery(cacheKey);
-    let sources: SourceStatus[];
-    if (allIds) {
-      // A cached list is only ever written when every source answered (below),
-      // and the key carries the exact source set, so each queried source was ok
-      // when it was stored. No timing: nothing ran.
-      sources = fetcherList.map((f) => ({ museum: f.code, status: 'ok' as const }));
-    } else {
-      // A fetcher's search can throw (museum outage, rate limit, network). We
-      // degrade gracefully — a throwing fetcher contributes no ids and the rest
-      // of the federation still answers — but the failure is reported in
-      // `sources` (and to onSourceFailure), never dropped: a dead museum must not
-      // read as "no results". We must also NOT cache a partial result:
-      // `putQuery` has a 14-day TTL, so caching a list that's missing a museum's
-      // contributions (or empty, if the only fetcher failed) would serve that
-      // degraded result for two weeks. Skip the write when any search threw, so
-      // the next call retries upstream.
-      const settled = await Promise.all(
-        fetcherList.map(async (f): Promise<{ ids: string[]; status: SourceStatus }> => {
-          const started = Date.now();
-          try {
-            const ids = await searchWithinBound(f, params, overFetch);
-            return { ids, status: { museum: f.code, status: 'ok', ms: Date.now() - started } };
-          } catch (err) {
-            const status = failedSource(f.code, err, Date.now() - started);
-            notifySourceFailure(status);
-            return { ids: [], status };
-          }
-        }),
-      );
-      sources = settled.map((r) => r.status);
-      allIds = interleaveRoundRobin(settled.map((r) => r.ids));
-      // A genuine empty result (every fetcher resolved with no matches) is still
-      // cacheable; only an actual failure suppresses the write.
-      if (sources.every((s) => s.status === 'ok')) {
-        await cache.putQuery(cacheKey, allIds);
-      }
-    }
-
-    const fetched = await withConcurrency(allIds, concurrency, (id) =>
-      getArtwork(id).catch((err: unknown) => ({
-        ok: false as const,
-        reason: err instanceof Error ? err.message : 'fetch failed',
-      })),
-    );
-    const accepted: Artwork[] = fetched
-      .filter((r): r is { ok: true; artwork: Artwork } => r.ok)
-      .map((r) => r.artwork);
+    const { records, sources } = await fetchWithinDeadline(fetcherList, params, overFetch, cacheKey);
+    // Interleave by rank, as for the IDs, then drop what was rejected, failed or late.
+    const accepted = interleaveRoundRobin(records).filter((a): a is Artwork => a !== undefined);
     const filtered = accepted.filter((a) => !params.has_image || Boolean(a.imageUrls.full));
     const deduped = dedupeWikimediaUploads(filtered);
     return { candidates: filterByYearRange(deduped, params.year_min, params.year_max), sources };

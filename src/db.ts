@@ -5,6 +5,7 @@ import type { Artwork, Tradition } from './types.js';
 
 const OBJECT_TTL_DAYS = 90;
 const QUERY_TTL_DAYS = 14;
+const REJECTION_TTL_MS = 60 * 60 * 1000;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // Title-cases the first letter of each whitespace/hyphen-bounded word in
@@ -39,6 +40,7 @@ export interface DiscoverFilter {
  * TTL contract:
  *   - `objects` rows live for {@link OBJECT_TTL_DAYS} days. Artworks don't
  *     change once accessioned, so the long TTL keeps cold-cache HTTP cost low.
+ *   - `rejections` rows (a record the rights gate turned down) live for one hour.
  *   - `query_cache` rows live for {@link QUERY_TTL_DAYS} days. Museums add
  *     new open-access objects regularly, so queries refresh on a shorter cycle.
  *
@@ -102,6 +104,12 @@ export class Cache {
       CREATE TABLE IF NOT EXISTS query_cache (
         cache_key TEXT PRIMARY KEY,
         ids_json TEXT NOT NULL,
+        cached_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS rejections (
+        id TEXT PRIMARY KEY,
+        reason TEXT NOT NULL,
         cached_at TEXT NOT NULL
       );
 
@@ -267,6 +275,23 @@ export class Cache {
     }
   }
 
+  putRejection(id: string, reason: string): void {
+    this.db
+      .prepare(
+        `INSERT INTO rejections (id, reason, cached_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET reason = excluded.reason, cached_at = excluded.cached_at`,
+      )
+      .run(id, reason, new Date().toISOString());
+  }
+
+  getRejection(id: string): string | null {
+    const row = this.db
+      .prepare(`SELECT reason FROM rejections WHERE id = ? AND cached_at > ?`)
+      .get(id, this.rejectionsCutoff()) as { reason: string } | undefined;
+    return row?.reason ?? null;
+  }
+
   /**
    * List the regions and periods present in non-expired cached records,
    * with per-museum coverage counts. Useful for the `list_traditions`
@@ -291,6 +316,10 @@ export class Cache {
 
   private queriesCutoff(): string {
     return new Date(Date.now() - QUERY_TTL_DAYS * MS_PER_DAY).toISOString();
+  }
+
+  private rejectionsCutoff(): string {
+    return new Date(Date.now() - REJECTION_TTL_MS).toISOString();
   }
 
   // Two literal SQL strings instead of `${column}` interpolation, so the
@@ -334,6 +363,7 @@ export class Cache {
   pruneExpired(): { objects: number; queries: number } {
     const objects = this.db.prepare(`DELETE FROM objects WHERE cached_at < ?`).run(this.objectsCutoff());
     const queries = this.db.prepare(`DELETE FROM query_cache WHERE cached_at < ?`).run(this.queriesCutoff());
+    this.db.prepare(`DELETE FROM rejections WHERE cached_at < ?`).run(this.rejectionsCutoff());
     // node:sqlite types `RunResult.changes` as `number | bigint`; cast to
     // number since our row counts never overflow 32-bit (the prune query
     // is bounded by what fits in the local cache file).
