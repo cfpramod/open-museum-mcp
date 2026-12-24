@@ -161,6 +161,7 @@ export interface FederationOptions {
    * fetcher ignores the signal) and reported as `timeout` in the result's
    * `sources`, while the other sources answer normally. Must be a positive,
    * finite number; `createFederation` throws a `RangeError` otherwise.
+   * `searchDeadlineMs` bounds it too: the smaller of the two applies.
    */
   sourceTimeoutMs?: number;
   /**
