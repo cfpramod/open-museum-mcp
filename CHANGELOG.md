@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Yale Center for British Art ids have changed.** An id is now the museum's object number (`ycba:5007`, as in `collections.britishart.yale.edu/catalog/tms:5007`) in place of the previous LUX UUID (`ycba:8853c843-...`). An old-form id returns a not-found that says so; search again to get the current id.
+- **Yale Center for British Art search no longer uses Yale's LUX API**, which now answers automated requests with a bot challenge. Search runs over a bundled index harvested from the museum's OAI-PMH service (public-domain paintings, sculpture, prints and drawings with an image manifest), so it is as current as the last harvest. Rights and images are still read live from each object's IIIF manifest, and the two-statement rights check is unchanged. `ycba` is now listed as `ingestOnly`. `createYcbaFetcher`, `YcbaBundle`, `YcbaBundleLoader` and `YcbaRecord` are exported from `/core` for hosts that inject their own copy of the index. A superseded ("Formerly attributed to") name is no longer credited.
+
 ### Added
 
 - **Every tool now carries a human-readable `title` and `readOnlyHint`/`openWorldHint` annotations.** All seven tools only read: none writes to a museum or to the caller's files. `openWorldHint` is true for the six tools that can reach external museum APIs and false for `list_traditions`, which reads only the local cache. A test fails if a registered tool ships without a title and `readOnlyHint`.

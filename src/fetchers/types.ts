@@ -50,7 +50,8 @@ export interface Fetcher {
   /**
    * True when this source has no live query API and instead serves a bundled,
    * build-time-ingested snapshot (e.g. Walters, NGA) rather than fetching per
-   * query. Distinguishes FEDERATE from INGEST sources for anything describing
+   * query. A record lookup may still read the museum live (YCBA reads rights
+   * and images that way). Distinguishes FEDERATE from INGEST sources for anything describing
    * the federation's coverage.
    */
   ingestOnly?: true;
