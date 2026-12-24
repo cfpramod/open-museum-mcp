@@ -205,6 +205,8 @@ export function createYcbaFetcher(loadBundle: YcbaBundleLoader = defaultBundleLo
   let indexPromise: Promise<LoadedIndex> | null = null;
 
   function loadIndex(): Promise<LoadedIndex> {
+    // Concurrent callers share one load and a successful load is kept. A failed
+    // one is forgotten, so the next call asks the loader again.
     indexPromise ??= (async () => {
       const records = (await loadBundle()).objects ?? [];
       return {
@@ -214,7 +216,10 @@ export function createYcbaFetcher(loadBundle: YcbaBundleLoader = defaultBundleLo
         artists: records.map((r) => ` ${normalizeText(r.r)}`),
         titles: records.map((r) => ` ${normalizeText(r.t)}`),
       };
-    })();
+    })().catch((err: unknown) => {
+      indexPromise = null;
+      throw err;
+    });
     return indexPromise;
   }
 
@@ -223,8 +228,10 @@ export function createYcbaFetcher(loadBundle: YcbaBundleLoader = defaultBundleLo
     name: MUSEUM.name,
     // Search is a bundled snapshot. Rights and images are still read live.
     ingestOnly: true,
-    // Lists cached while this source searched Yale's LUX API must not answer for the index.
-    searchRevision: 'index-1',
+    // The harvest date of the package's index, so ID lists cached for an earlier
+    // snapshot (or for the LUX search before it) do not answer for this one. Change
+    // it with every rebuild; a host injecting its own snapshot sets its own.
+    searchRevision: 'index-2026-12-24',
 
     // Keyword search over the bundled index. A query word matches the start of
     // a word; records are ranked by how many distinct query words they match,

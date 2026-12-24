@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseYcbaLidoPage } from '../scripts/ycba-lido.js';
 import {
@@ -605,5 +606,26 @@ describe('cached query answers from the earlier YCBA search', () => {
     expect(asked.length).toBeGreaterThan(0);
     expect(written).toHaveLength(1);
     expect(written[0]).not.toBe(earlierKey);
+  });
+});
+
+describe('the bundled index', () => {
+  it('is loaded again after a load that failed, once for all callers, and then kept', async () => {
+    let loads = 0;
+    const flaky = createYcbaFetcher(async () => {
+      if (++loads === 1) throw new Error('asset store unavailable');
+      return { meta: {}, objects: [] };
+    });
+    await expect(flaky.search('horse', 5)).rejects.toThrow('asset store unavailable');
+    await expect(Promise.all([flaky.search('horse', 5), flaky.search('dog', 5)])).resolves.toEqual([[], []]);
+    await flaky.search('cat', 5);
+    expect(loads).toBe(2);
+  });
+
+  // A rebuilt index must not be answered for by ID lists cached for the last one.
+  it('has its harvest date as the search revision', () => {
+    const file = join(dirname(fileURLToPath(import.meta.url)), '../src/data/ycba.json.gz');
+    const { meta } = JSON.parse(gunzipSync(readFileSync(file)).toString('utf-8')) as { meta: { harvested: string } };
+    expect(ycbaFetcher.searchRevision).toBe(`index-${meta.harvested}`);
   });
 });
