@@ -10,6 +10,7 @@ import {
   type YcbaBundle,
   type YcbaRecord,
 } from '../src/fetchers/ycba.js';
+import { createFederation, SearchParamsSchema } from '../src/core/index.js';
 import { validateLicense } from '../src/licenseGate.js';
 import { normalizeRegion } from '../src/mappings.js';
 
@@ -575,5 +576,34 @@ describe('YCBA search query size', () => {
     const filler = Array.from({ length: 32 }, (_, i) => `zz${i}`).join(' ');
     await expect(fetcher.search(`${filler} stubbs`, 5)).resolves.toEqual([]);
     await expect(fetcher.search(`stubbs ${filler}`, 5)).resolves.toContain(ACCEPTED_ID);
+  });
+});
+
+describe('cached query answers from the earlier YCBA search', () => {
+  // 0.22.0 searched Yale's LUX API. Its cached ID lists carry this key shape, so
+  // one without a YCBA id must not stand in for a search of the bundled index.
+  it('are not reused for the bundled index', async () => {
+    const earlierKey = JSON.stringify({ q: 'stubbs', m: 'ycba', hi: true, of: 15, s: ['ycba'] });
+    const asked: string[] = [];
+    const written: string[] = [];
+    const federation = createFederation({
+      fetchers: { ycba: fetcher },
+      cache: {
+        getObject: () => null,
+        upsertObject: () => undefined,
+        getQuery: (key) => (key === earlierKey ? [] : null),
+        putQuery: (key) => void written.push(key),
+      },
+    });
+    stubFetch((url) => {
+      asked.push(url);
+      return new Response('', { status: 404 });
+    });
+
+    await federation.search(SearchParamsSchema.parse({ query: 'stubbs', museum: 'ycba', limit: 5 }));
+
+    expect(asked.length).toBeGreaterThan(0);
+    expect(written).toHaveLength(1);
+    expect(written[0]).not.toBe(earlierKey);
   });
 });
