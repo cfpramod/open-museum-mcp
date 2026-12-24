@@ -24,8 +24,9 @@ import { failedSource, type SourceStatus } from './sourceStatus.js';
 // path-traversal attempts cleanly.
 export const ID_REGEX = /^[a-z]+:(?!.*\.\.)[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/;
 
-// Cap concurrent fetches to one museum's API. Each source has its own slots, so
-// records stuck at one museum do not hold back another's. The Met has no batch endpoint,
+// Cap on record fetches in flight across one search, shared equally between the
+// sources: each has its own slots, so records stuck at one museum do not hold
+// back another's, and no museum is asked harder for there being several. The Met has no batch endpoint,
 // so a search of limit 50 fans out into up to 50 object fetches; without a
 // cap, we'd hammer the upstream and risk rate-limit errors. 8 is empirically
 // gentle and keeps wall-clock time within the same order of magnitude.
@@ -148,7 +149,10 @@ export class UnknownMuseumError extends Error {
 export interface FederationOptions {
   fetchers: Record<string, Fetcher>;
   cache: CacheStore;
-  /** Override how many record fetches run at once for each museum (default 8). */
+  /**
+   * Override how many record fetches a search runs at once (default 8). The
+   * slots are divided equally between the sources queried, at least one each.
+   */
   concurrency?: number;
   /**
    * Longest a single source's search may take, in milliseconds (default 15000).
@@ -536,8 +540,10 @@ export function createFederation(opts: FederationOptions): Federation {
       }
     }
 
+    const slots = Math.max(1, Math.ceil(concurrency / tracks.length));
+
     async function fetchTrack(t: Track): Promise<void> {
-      await withConcurrency(t.ids ?? [], concurrency, async (id, rank) => {
+      await withConcurrency(t.ids ?? [], slots, async (id, rank) => {
         if (expired) return;
         const out = await getArtwork(id).catch(() => undefined);
         t.settled += 1;
