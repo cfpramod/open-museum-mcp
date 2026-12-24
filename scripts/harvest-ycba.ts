@@ -14,7 +14,7 @@
  * Sets: paintings and sculpture (ps), prints and drawings (pd). The frame
  * collection is not harvested.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { httpGet } from '../src/fetchers/helpers.js';
@@ -48,9 +48,10 @@ async function fetchPage(url: string): Promise<string> {
 
 async function harvestSet(dir: string, set: string): Promise<void> {
   const done = join(dir, `${set}.done`);
-  if (existsSync(done)) return;
+  const files = readdirSync(dir);
+  if (files.includes(`${set}.done`)) return;
 
-  const saved = readdirSync(dir)
+  const saved = files
     .filter((f) => f.startsWith(`${set}-`) && f.endsWith('.xml.gz'))
     .sort();
   let page = saved.length;

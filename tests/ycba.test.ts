@@ -569,3 +569,11 @@ describe('YCBA resilience: backoff and bounded concurrency', () => {
     expect(peak).toBeLessThanOrEqual(YCBA_MAX_CONCURRENCY);
   });
 });
+
+describe('YCBA search query size', () => {
+  it('reads no more than the first 32 distinct words', async () => {
+    const filler = Array.from({ length: 32 }, (_, i) => `zz${i}`).join(' ');
+    await expect(fetcher.search(`${filler} stubbs`, 5)).resolves.toEqual([]);
+    await expect(fetcher.search(`stubbs ${filler}`, 5)).resolves.toContain(ACCEPTED_ID);
+  });
+});

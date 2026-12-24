@@ -92,6 +92,11 @@ export const YCBA_MAX_CONCURRENCY = 4;
 // Transient upstream statuses retried with backoff; anything else is final.
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 const RETRY_DELAYS_MS = [500, 1500];
+/**
+ * Distinct words a search reads. Scoring is one synchronous pass over the index
+ * per word, so an unbounded query would block the process.
+ */
+export const YCBA_MAX_QUERY_WORDS = 32;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 let inFlight = 0;
@@ -224,7 +229,7 @@ export function createYcbaFetcher(loadBundle: YcbaBundleLoader = defaultBundleLo
     // then by how many of those are in the artist line, then in the title, then
     // by total matches. Every bundled record has an image.
     async search(query: string, limit: number, _options: SearchOptions = {}): Promise<string[]> {
-      const tokens = [...new Set(normalizeText(query).split(' ').filter(Boolean))];
+      const tokens = [...new Set(normalizeText(query).split(' ').filter(Boolean))].slice(0, YCBA_MAX_QUERY_WORDS);
       if (tokens.length === 0) return [];
       const { records, blobs, artists, titles } = await loadIndex();
       const scored: Array<{ id: string; distinct: number; artist: number; title: number; hits: number }> = [];

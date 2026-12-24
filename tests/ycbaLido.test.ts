@@ -86,4 +86,70 @@ describe('parseYcbaLidoPage', () => {
       expect([qualifier, r.r, r.y]).toEqual([qualifier, 'Benjamin Williams Leader', type]);
     }
   });
+
+  // Record 7 with its one named production actor carrying each qualifier.
+  const only = (qualifier: string) => {
+    const xml = XML.replace('>Formerly attributed to</lido:attributionQualifierActor>', `>${qualifier}</lido:attributionQualifierActor>`)
+      .replace(/<lido:eventActor>(?:(?!<\/lido:eventActor>)[\s\S])*?>unknown artist<[\s\S]*?<\/lido:eventActor>/, '');
+    const unread = new Set<string>();
+    const r = parseYcbaLidoPage(xml, unread).find((x) => x.i === '7')!;
+    return { credit: [r.r, r.y], keywords: r.k, unread: [...unread] };
+  };
+  const LEADER = 'Benjamin Williams Leader';
+
+  it('reads each qualifier for what it says, never as a plain name', () => {
+    const cases: Array<[string, string, string]> = [
+      ['Erroneously attributed to', '', 'anonymous'],
+      ['Print formerly attributed to', '', 'anonymous'],
+      ['Previously attributed after', '', 'anonymous'],
+      ['Pupil of', LEADER, 'follower'],
+      ['Style of', LEADER, 'follower'],
+      ['in the manner of', LEADER, 'follower'],
+      ['OR after', LEADER, 'after'],
+      ['Print made after', LEADER, 'after'],
+      ['Copy of print by', LEADER, 'after'],
+      ['Print attributed to', LEADER, 'attributed'],
+      ['?', LEADER, 'attributed'],
+      ['and studio of', LEADER, 'workshop'],
+      ['and circle of', LEADER, 'circle'],
+      ['Re-published by', '', 'anonymous'],
+      ['Sold by', '', 'anonymous'],
+      ['Print made by', LEADER, 'named'],
+    ];
+    for (const [qualifier, artist, type] of cases) {
+      expect([qualifier, ...only(qualifier).credit]).toEqual([qualifier, artist, type]);
+    }
+  });
+
+  it('does not credit a qualifier it cannot read, and reports it', () => {
+    const r = only('Dreamt up by');
+    expect(r.credit).toEqual(['', 'anonymous']);
+    expect(r.unread).toEqual(['Dreamt up by']);
+  });
+
+  it('keeps an alias searchable without crediting it', () => {
+    const r = only('alias');
+    expect(r.credit).toEqual(['', 'anonymous']);
+    expect(r.keywords).toContain(LEADER);
+  });
+
+  // Record 1965: "Print made by" Dubourg, "after" Atkinson, "Published by" Orme.
+  const after1965 = (find: string, qualifier: string) => {
+    const xml = XML.replace(find, `>${qualifier}</lido:attributionQualifierActor>`);
+    expect(xml).not.toBe(XML);
+    return parseYcbaLidoPage(xml).find((x) => x.i === '1965')!;
+  };
+
+  it('reads "and" as continuing the qualifier before it', () => {
+    const r = after1965('>Published by</lido:attributionQualifierActor>', 'and');
+    expect([r.r, r.y]).toEqual(['Matthew Dubourg', 'named']);
+    expect(r.k).toContain('Orme');
+  });
+
+  it('marks both names uncertain for "or"', () => {
+    const r = after1965('>after</lido:attributionQualifierActor>', 'or');
+    expect(r.y).toBe('attributed');
+    expect(r.r).toContain('Matthew Dubourg');
+    expect(r.r).toContain('John Augustus Atkinson');
+  });
 });

@@ -25,7 +25,7 @@ describe('FETCHER_REGISTRY (engine coverage metadata)', () => {
     );
   });
 
-  it('marks exactly the 2 ingest-only sources (no live query API)', () => {
+  it('marks exactly the 3 ingest-only sources (no live query API)', () => {
     const ingestOnly = FETCHER_REGISTRY.filter((e) => e.ingestOnly).map((e) => e.code).sort();
     expect(ingestOnly).toEqual(['nga', 'walters', 'ycba']);
   });

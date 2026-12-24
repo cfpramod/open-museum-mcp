@@ -29,10 +29,16 @@ const pages = readdirSync(dir)
   .filter((f) => f.endsWith('.xml.gz'))
   .sort();
 let harvested = 0;
+const unread = new Set<string>();
 for (const name of pages) {
   const xml = gunzipSync(readFileSync(join(dir, name))).toString('utf-8');
   harvested += xml.split('<record>').length - 1;
-  for (const record of parseYcbaLidoPage(xml)) byId.set(record.i, record);
+  for (const record of parseYcbaLidoPage(xml, unread)) byId.set(record.i, record);
+}
+
+if (unread.size > 0) {
+  const listed = [...unread].sort().map((q) => JSON.stringify(q)).join(', ');
+  throw new Error(`unread attribution qualifiers, add each to scripts/ycba-lido.ts: ${listed}`);
 }
 
 const objects = [...byId.values()].sort((a, b) => Number(a.i) - Number(b.i));
