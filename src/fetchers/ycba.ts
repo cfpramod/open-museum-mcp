@@ -223,6 +223,8 @@ export function createYcbaFetcher(loadBundle: YcbaBundleLoader = defaultBundleLo
     name: MUSEUM.name,
     // Search is a bundled snapshot. Rights and images are still read live.
     ingestOnly: true,
+    // Lists cached while this source searched Yale's LUX API must not answer for the index.
+    searchRevision: 'index-1',
 
     // Keyword search over the bundled index. A query word matches the start of
     // a word; records are ranked by how many distinct query words they match,

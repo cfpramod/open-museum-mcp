@@ -55,4 +55,10 @@ export interface Fetcher {
    * the federation's coverage.
    */
   ingestOnly?: true;
+  /**
+   * Set, or changed, when `search` is replaced by an implementation whose ID
+   * lists should not be mixed with the earlier one's. It is part of the query
+   * cache key, so lists cached by the earlier search are not reused.
+   */
+  searchRevision?: string;
 }
