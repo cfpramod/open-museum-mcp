@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -623,9 +624,13 @@ describe('the bundled index', () => {
   });
 
   // A rebuilt index must not be answered for by ID lists cached for the last one.
-  it('has its harvest date as the search revision', () => {
+  it('has a search revision that names its harvest and its contents', () => {
     const file = join(dirname(fileURLToPath(import.meta.url)), '../src/data/ycba.json.gz');
-    const { meta } = JSON.parse(gunzipSync(readFileSync(file)).toString('utf-8')) as { meta: { harvested: string } };
-    expect(ycbaFetcher.searchRevision).toBe(`index-${meta.harvested}`);
+    const { meta, objects } = JSON.parse(gunzipSync(readFileSync(file)).toString('utf-8')) as {
+      meta: { harvested: string };
+      objects: unknown[];
+    };
+    const digest = createHash('sha256').update(JSON.stringify(objects)).digest('hex').slice(0, 12);
+    expect(ycbaFetcher.searchRevision).toBe(`index-${meta.harvested}-${digest}`);
   });
 });

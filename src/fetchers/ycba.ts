@@ -228,10 +228,11 @@ export function createYcbaFetcher(loadBundle: YcbaBundleLoader = defaultBundleLo
     name: MUSEUM.name,
     // Search is a bundled snapshot. Rights and images are still read live.
     ingestOnly: true,
-    // The harvest date of the package's index, so ID lists cached for an earlier
-    // snapshot (or for the LUX search before it) do not answer for this one. Change
-    // it with every rebuild; a host injecting its own snapshot sets its own.
-    searchRevision: 'index-2026-12-24',
+    // The harvest date and a digest of the package's index entries, so ID lists
+    // cached for another index (or for the LUX search before it) do not answer for
+    // this one, even one rebuilt from the same harvest. A test holds it to the
+    // bundled file; a host injecting its own snapshot sets its own.
+    searchRevision: 'index-2026-12-24-dea2bc6eb6e8',
 
     // Keyword search over the bundled index. A query word matches the start of
     // a word; records are ranked by how many distinct query words they match,
