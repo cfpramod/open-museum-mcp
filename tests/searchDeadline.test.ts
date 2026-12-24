@@ -150,12 +150,26 @@ describe('the search deadline covers the record fetches', () => {
   it('gives each source its own fetch slots, so a stuck source starves no other', async () => {
     const stuck = source('aic', { ids: ids('aic', 6), recordMs: () => Infinity });
     const healthy = source('met', { ids: ids('met', 6), recordMs: () => 10 });
-    const { fed } = federation([stuck, healthy], { concurrency: 2 });
+    const { fed } = federation([stuck, healthy], { concurrency: 4 });
 
     const out = await atDeadline(fed.search(params({ limit: 10 })));
 
     expect(out.results).toHaveLength(6);
     expect(stuck.fetched).toEqual(['aic:1', 'aic:2']);
+  });
+
+  it.each([
+    [1, 8],
+    [4, 2],
+    [13, 1],
+  ])('splits the fetch slots between %i sources, so no museum is hit harder for it', async (n, each) => {
+    const codes = 'abcdefghijklm'.slice(0, n).split('');
+    const sources = codes.map((c) => source(c, { ids: ids(c, 12), recordMs: () => Infinity }));
+    const { fed } = federation(sources);
+
+    await atDeadline(fed.search(params()));
+
+    expect(sources.map((s) => s.fetched.length)).toEqual(codes.map(() => each));
   });
 
   it('starts no further record fetch once the deadline has passed', async () => {

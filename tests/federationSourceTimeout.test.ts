@@ -216,7 +216,10 @@ describe('per-source search timeout', () => {
   it.each([2 ** 31, 2 ** 31 + 1, 1e12, Number.MAX_VALUE])(
     'a bound above the largest timer delay (%s) does not fire at once',
     async (huge) => {
-      const { federation } = build([hangsIgnoringSignal('met'), answers('aic', ['aic:2'])], { sourceTimeoutMs: huge });
+      const { federation } = build([hangsIgnoringSignal('met'), answers('aic', ['aic:2'])], {
+        sourceTimeoutMs: huge,
+        searchDeadlineMs: huge,
+      });
       let settled = false;
       const pending = federation.search(params()).then((r) => {
         settled = true;
@@ -232,7 +235,10 @@ describe('per-source search timeout', () => {
   );
 
   it('the largest timer delay itself is accepted unchanged', async () => {
-    const { federation } = build([hangsIgnoringSignal('met'), answers('aic', ['aic:2'])], { sourceTimeoutMs: 2 ** 31 - 1 });
+    const { federation } = build([hangsIgnoringSignal('met'), answers('aic', ['aic:2'])], {
+      sourceTimeoutMs: 2 ** 31 - 1,
+      searchDeadlineMs: 2 ** 31 - 1,
+    });
     const pending = federation.search(params());
     await vi.advanceTimersByTimeAsync(60_000);
     await vi.advanceTimersByTimeAsync(2 ** 31 - 1);
