@@ -11,7 +11,13 @@ import {
   isValidPositiveInt,
   rejectFor,
 } from './helpers.js';
-import { sanitizeArtistName, sanitizeTitle } from './sanitize.js';
+import {
+  ARTIST_NAME_MAX,
+  sanitizeArtistName,
+  sanitizeTitle,
+  stripHtml,
+  stripHtmlKeepingLines,
+} from './sanitize.js';
 import type { Fetcher, SearchOptions } from './types.js';
 
 const AIC_API = 'https://api.artic.edu/api/v1';
@@ -83,7 +89,7 @@ const BIRTHPLACE = new RegExp(String.raw`^born \p{Lu}\D*?\s(?=(?:${APPROXIMATELY
 
 // The capitalised words a date may hold: "c. 1530-after March 1572".
 const DATE_WORDS =
-  /\b(?:Century|B\.?C\.?|A\.?D\.?|January|February|March|April|May|June|July|August|September|October|November|December)(?!\p{L})/gu;
+  /\b(?:Century|B\.?C\.?(?:E\.?)?|C\.?E\.?|A\.?D\.?|January|February|March|April|May|June|July|August|September|October|November|December)(?!\p{L})/gu;
 
 function isLife(token: string): boolean {
   // "born 1616" and "born c. 1788" are lives; "born England" is a birthplace.
@@ -91,7 +97,8 @@ function isLife(token: string): boolean {
 }
 
 function parseBracket(bracket: string): { nationality?: string; lifespan?: string } {
-  const tokens = sanitizeArtistName(bracket).split(',').map((t) => t.trim()).filter(Boolean);
+  // Already decoded with the whole credit; decoding twice would bring markup back.
+  const tokens = bracket.replace(/\s+/g, ' ').trim().slice(0, ARTIST_NAME_MAX).split(',').map((t) => t.trim()).filter(Boolean);
   const nationality = tokens[0] && looksLikeNationality(tokens[0]) ? tokens[0] : undefined;
   const life = tokens.find(isLife)?.replace(BIRTHPLACE, '');
   // A capitalised word after the year is a second person in the same bracket
@@ -120,7 +127,7 @@ const NATIONALITIES = new Set(
     'swiss syrian thai turkish tuscan ukrainian uruguayan venetian venezuelan vietnamese welsh'
   ).split(' '),
 );
-const NATIONALITY_QUALIFIERS = new Set('eastern formerly likely northern or possibly probably southern western'.split(' '));
+const NATIONALITY_QUALIFIERS = new Set('and eastern formerly likely northern or possibly probably southern western'.split(' '));
 
 // "Dutch, 1565–1629" on the line below a name. A line that opens with a place
 // ("Clichy, France, 1837-1885", "Brussels, 1525/32") may date the work instead.
@@ -160,12 +167,13 @@ function splitCredits(display: string): Credit[] {
       !/[\d,]/.test(last.bracket) &&
       !NEXT_CREDIT.test(text);
     // The bracket opens the line after the name, or follows a lone nationality
-    // there: "Pietro da Cortona\nItalian (1596-1669)".
+    // there: "Pietro da Cortona\nItalian (1596-1669)". Any other word is the next
+    // maker's name: "Unknown engraver\nRembrandt (1606–1669)".
     const completesLast =
       bracket !== undefined &&
       last !== undefined &&
       last.bracket === undefined &&
-      (!words || (/^\p{L}+$/u.test(words) && /^\d/.test(bracket)));
+      (!words || (NATIONALITIES.has(words.toLowerCase()) && /^\d/.test(bracket)));
     if (last && continuesName) {
       last.text += ` ${last.bracket} ${words}`;
       last.bracket = bracket;
@@ -242,6 +250,13 @@ const UNNAMED = new Set(
   'anonymous artist maker school unidentified unknown huastec nasca shaker talavera'.split(' '),
 );
 
+// Words a people's or a school's title adds to its name: "Hopi Tribe", "Chinese
+// export porcelain", "Ancestral Pueblo" (credited as "Ancestral Puebloan").
+const COLLECTIVE = new Set('ceramics export nation poblana porcelain pueblo tribe'.split(' '));
+
+// Where an unknown maker was born or worked says nothing about who they were.
+const BORN_OR_ACTIVE = /\b(?:born|active)\b[^,]*/gi;
+
 const GENERATIONS = ['i', 'ii', 'iii', 'iv', 'v'];
 
 // "Torii Kiyonobu I" is not "Torii Kiyonobu II". Often only one side gives a number.
@@ -259,10 +274,12 @@ const FIRM = /^(sons?|fils|co|company|cie|compe|firm|factory|manufactory|worksho
 function namesOneOfSeveral(credit: string, artistTitle: string): boolean {
   const credited = nameWords(credit);
   if ([...nameWords(artistTitle)].some((w) => KIN.test(w) && !credited.has(w))) return true;
-  const joined = /\S\s+(?:&|and|et)\s+(\S.*)/i;
-  const second = [...nameWords(joined.exec(artistTitle)?.[1] ?? '')];
+  const joined = /(\S)\s+(?:&|and|et)\s+(\S.*)/i;
+  const pair = joined.exec(artistTitle);
+  const first = [...nameWords(pair ? artistTitle.slice(0, pair.index + 1) : '')];
+  const second = [...nameWords(pair?.[2] ?? '')];
   if (second.length === 0 || second.some((w) => FIRM.test(w)) || joined.test(credit)) return false;
-  return !second.some((w) => credited.has(w));
+  return ![first, second].every((partner) => partner.some((w) => credited.has(w)));
 }
 
 function parseArtistDisplay(
@@ -272,8 +289,8 @@ function parseArtistDisplay(
   const credits = splitCredits(display);
   const wanted = nameWords(artistTitle);
   if (wanted.size === 0) {
-    // The name is then the text before the first bracket.
-    return parseBracket(credits.find((c) => c.bracket !== undefined)?.bracket ?? '');
+    // The name is then the start of the credit, so only the first maker's facts fit.
+    return parseBracket(credits[0]?.bracket ?? '');
   }
 
   // The credit sharing most words with the title; the first one if several do.
@@ -281,10 +298,13 @@ function parseArtistDisplay(
   let bestShared = 0;
   let relativeShared = 0;
   for (const credit of credits) {
-    const words = nameWords(credit.text);
-    // "Ceramist unknown (Zia Pueblo, ...)" is titled "Zia Pueblo".
+    let words = nameWords(credit.text);
+    // "Ceramist unknown (Zia Pueblo, ...)" is titled "Zia Pueblo". The whole title
+    // must be the people's or the school's: "George Washington" is not the unknown
+    // maker "born Washington", nor "John French" a French one.
     if (words.has('unknown') && credit.bracket) {
-      for (const w of nameWords(credit.bracket)) words.add(w);
+      const described = new Set([...words, ...nameWords(credit.bracket.replace(BORN_OR_ACTIVE, ''))]);
+      if ([...wanted].every((w) => described.has(w) || UNNAMED.has(w) || COLLECTIVE.has(w))) words = described;
     }
     let shared = 0;
     for (const w of wanted) if (words.has(w)) shared++;
@@ -300,7 +320,9 @@ function parseArtistDisplay(
   // The title is in no credit: an unnamed maker filed under a school or a people
   // still describes this work. A named maker's life belongs to someone else, and
   // an unnamed maker's facts do not belong to a named artist.
-  const namesNoPerson = [...wanted].some((w) => NATIONALITIES.has(w) || UNNAMED.has(w));
+  // A nationality may be a surname ("John French"), so the whole title must fit.
+  const namesNoPerson =
+    wanted.has('school') || [...wanted].every((w) => NATIONALITIES.has(w) || UNNAMED.has(w) || COLLECTIVE.has(w));
   if (namesNoPerson) best ??= credits.find((c) => c.bracket !== undefined && nameWords(c.text).has('unknown'));
   const { nationality, lifespan } = parseBracket(best?.bracket ?? '');
   const onePerson = best !== undefined && !namesOneOfSeveral(best.text, artistTitle);
@@ -393,7 +415,10 @@ export const aicFetcher: Fetcher = {
     // Prefer `artist_title` (canonical name without the parenthetical).
     // Fall back to mining `artist_display` if artist_title is missing.
     const cleanName = cleanArtistName(sanitizeArtistName(artistTitle) || artistDisplay.split('(')[0].trim());
-    const { nationality, lifespan } = parseArtistDisplay(asString(r.artist_display), artistTitle);
+    const { nationality, lifespan } = parseArtistDisplay(
+      stripHtmlKeepingLines(asString(r.artist_display)),
+      stripHtml(artistTitle),
+    );
 
     const region = normalizeRegion(asString(r.place_of_origin));
 
