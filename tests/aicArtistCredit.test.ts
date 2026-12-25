@@ -267,6 +267,21 @@ describe('AIC lives whose first year is approximate', () => {
 
 describe('AIC credits that name a birthplace', () => {
   it.each([
+    ['born Paris ca. 1788-1850', 'ca. 1788-1850'],
+    ['born Paris circa 1788-1850', 'circa 1788-1850'],
+    ['born Paris c. 1788-1850', 'c. 1788-1850'],
+    ['born Paris about 1788-1850', 'about 1788-1850'],
+    ['born Paris before 1788-1850', 'before 1788-1850'],
+    ['born Paris after 1788-1850', 'after 1788-1850'],
+    ['born Paris by 1788-1850', 'by 1788-1850'],
+    ['born Derby 1788-1850', '1788-1850'],
+    ['born Paris 1800', 'born Paris 1800'],
+    ['born France c. 1788', 'born France c. 1788'],
+  ])('keeps the wording of the years in "%s"', (bracket, lifespan) => {
+    expect(artistOf(`Jane Doe (French, ${bracket})`, 'Jane Doe').lifespan).toBe(lifespan);
+  });
+
+  it.each([
     ['the years after it (aic:259616)', 'Augustus Saint-Gaudens (American, born Ireland, 1848–1907)', 'Augustus Saint-Gaudens', 'American', '1848–1907'],
     ['the years after a birthplace of several parts (aic:143951)', 'Victor David Brenner (American, born Šiauliai, Russian Empire, now Lithuania, 1871–1924)', 'Victor David Brenner', 'American', '1871–1924'],
     ['the years after it when no nationality is given (aic:238983)', 'Designed by Eugène Emmanuel Viollet-le-Duc (born France, 1814–1879)', 'Eugène-Emmanuel Viollet-le-Duc', undefined, '1814–1879'],

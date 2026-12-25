@@ -74,10 +74,12 @@ function looksLikeNationality(token: string): boolean {
 
 // "c. 1565–1637", "about 1720–1786", "by 1520–1570". Only a range is a life: one
 // approximate year ("active Rome, c. 1580/90") says when the artist worked.
-const APPROXIMATE_LIFE = /^(?:c(?:a|irca)?\b\.?|about|after|before|by)\s*\d[^-–—]*[-–—]/i;
+const APPROXIMATELY = String.raw`(?:c(?:a|irca)?\b\.?|about|after|before|by)\s*`;
+const YEAR_RANGE = String.raw`\d[^-–—]*[-–—]`;
+const APPROXIMATE_LIFE = new RegExp(`^${APPROXIMATELY}${YEAR_RANGE}`, 'i');
 
 // The birthplace in "born England 1874–1954", where no comma ends it.
-const BIRTHPLACE = /^born \p{Lu}\D*?(?=(?:c\. ?|about )?\d)/u;
+const BIRTHPLACE = new RegExp(String.raw`^born \p{Lu}\D*?\s(?=(?:${APPROXIMATELY})?${YEAR_RANGE})`, 'u');
 
 // The capitalised words a date may hold: "c. 1530-after March 1572".
 const DATE_WORDS =
