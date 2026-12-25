@@ -107,6 +107,30 @@ describe('an error inside a successful response is not a rejection', () => {
   });
 });
 
+describe('an error inside a successful search response is not "no results"', () => {
+  const cases: [string, Fetcher, unknown][] = [
+    ['wikimedia', wikimediaFetcher, { error: { code: 'cirrussearch-too-busy-error', info: 'Search is busy' } }],
+    ['europeana', europeanaFetcher, { success: false, error: 'Internal server error' }],
+    ['smk', smkFetcher, { message: 'temporarily unavailable' }],
+  ];
+
+  it.each(cases)('%s reports the failure and is asked again', async (museum, fetcher, body) => {
+    vi.stubEnv('EUROPEANA_API_KEY', 'test-key');
+    let requests = 0;
+    vi.stubGlobal('fetch', async () => {
+      requests++;
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    const federation = createFederation({ fetchers: { [museum]: fetcher }, cache });
+    const params = SearchParamsSchema.parse({ query: 'dodo' });
+    for (let call = 1; call <= 2; call++) {
+      const result = await federation.search(params);
+      expect(result.sources).toMatchObject([{ museum, status: 'error' }]);
+      expect(requests).toBe(call);
+    }
+  });
+});
+
 describe('a remembered rejection belongs to the engine version that made it', () => {
   it('is forgotten by another version over the same cache', async () => {
     const path = join(dir, 'shared.db');

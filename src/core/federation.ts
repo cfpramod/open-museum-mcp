@@ -235,24 +235,6 @@ export interface Federation {
   clearanceManifest(id: string): Promise<Tier0Envelope>;
 }
 
-async function withConcurrency<T, R>(
-  items: T[],
-  limit: number,
-  fn: (item: T, index: number) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (true) {
-      const idx = next++;
-      if (idx >= items.length) return;
-      results[idx] = await fn(items[idx], idx);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-}
-
 // The cache key includes the overfetch count, not the user-facing `limit`.
 // That means limit:5 and limit:6 produce different keys (since 5*3=15 vs
 // 6*3=18). The trade-off: more cache rows, but each row is guaranteed to
