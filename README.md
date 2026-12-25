@@ -246,6 +246,7 @@ Each accepted record carries:
 - `license.verificationSource`: the exact museum field that was checked (e.g. `met.isPublicDomain`).
 - `license.confidence`: `high` for unambiguous accepts (the only level emitted today).
 - `license.verifiedAt`: ISO timestamp of when this verification ran.
+- `license.retrievedAt`: present only for the National Gallery of Art and the Walters, whose records ship inside the package. ISO timestamp of when that data was read from the museum's published files. For every other source the data is fetched for the check itself, so `verifiedAt` covers both. A clearance record gives the two as `determinedAt` and `determinationSource.retrievedAt`.
 
 This is what "rights-verified" means here: validated against published museum metadata using source-specific rules implemented in this repo, with strict deny on ambiguity. It is **not** a guarantee of third-party rights beyond what each museum's API publicly represents. See [Disclaimer](#disclaimer).
 

@@ -67,6 +67,8 @@ function toIntOrNull(v: string): number | null {
 }
 
 async function main() {
+  // Taken before the first request, so the date is never later than the data.
+  const retrievedAt = new Date().toISOString();
   console.error('Fetching Walters CSVs…');
   const [art, creators, media] = await Promise.all([
     fetchCsv('art.csv'),
@@ -123,6 +125,7 @@ async function main() {
 
   const bundle = {
     meta: {
+      retrievedAt,
       source: 'github.com/WaltersArtMuseum/api-thewalters-org',
       license: 'CC0',
       rightsNote:

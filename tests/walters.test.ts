@@ -119,7 +119,7 @@ describe('Walters adapter search + getRaw (bundled index)', () => {
 import { createWaltersFetcher, type WaltersBundle } from '../src/fetchers/walters.js';
 
 const TINY_BUNDLE: WaltersBundle = {
-  meta: { source: 'test' },
+  meta: { source: 'test', retrievedAt: '2026-01-01T00:00:00.000Z' },
   objects: [
     {
       i: '90607', n: 'W.554.1A', t: "Leaf from Qur'an", d: '1300-1400', a: 1300, b: 1400,
