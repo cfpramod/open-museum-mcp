@@ -6,7 +6,8 @@
  * carries one {@link SourceStatus} per source queried, so a client can tell a
  * museum with nothing to show from a museum that is down. A source whose search
  * answered but whose records could not all be fetched is not `ok` either; its
- * records that did arrive are still returned.
+ * records that did arrive are still returned. Neither is a source that listed
+ * several records of which not one was found.
  */
 
 /** The status vocabulary for a queried source. Hosts may extend it with their own states. */
@@ -25,6 +26,11 @@ export interface SourceStatus {
    */
   error?: string;
   /**
+   * What became of the records the source listed. Present only when `status`
+   * is not `ok` and the source's search had answered.
+   */
+  records?: SourceRecordCounts;
+  /**
    * Wall-clock milliseconds the source's search took. Absent when the answer
    * came from the query cache: a cache entry is keyed by the exact set of
    * sources queried and written only when every one of them answered, so a
@@ -32,6 +38,19 @@ export interface SourceStatus {
    * when the deadline passes before their records arrive.
    */
   ms?: number;
+}
+
+/**
+ * Record fetches for one source. `asked - answered - failed` are those the
+ * museum no longer has, or that had not arrived when the search deadline passed.
+ */
+export interface SourceRecordCounts {
+  /** Records the source's search listed. */
+  asked: number;
+  /** Records answered: returned, or turned down by the rights gate. */
+  answered: number;
+  /** Records whose fetch failed. */
+  failed: number;
 }
 
 const MAX_ERROR_LENGTH = 300;
@@ -154,15 +173,24 @@ export function sanitizeSourceError(err: unknown): string {
 }
 
 /**
- * Build the entry for a source whose search answered but whose record fetches did
- * not all succeed. `errors` holds the thrown values in result order; `asked` is
- * how many records the source named. `timeout` only when every failure was one.
+ * Build the entry for a source whose search answered but whose records did not:
+ * some fetches failed, or (with `errors` empty) not one listed record was found.
+ * `errors` holds the thrown values in result order. `timeout` only when there
+ * were failures and every one was a timeout.
  */
-export function failedRecords(museum: string, errors: readonly unknown[], asked: number, ms?: number): SourceStatus {
-  const status = errors.every((e) => classifyFailure(e) === 'timeout') ? 'timeout' : 'error';
-  const count = `${errors.length} of ${asked} records could not be fetched`;
-  const error = sanitizeSourceError(`${count}: ${sanitizeSourceError(errors[0])}`);
-  return ms === undefined ? { museum, status, error } : { museum, status, error, ms };
+export function failedRecords(
+  museum: string,
+  errors: readonly unknown[],
+  records: SourceRecordCounts,
+  ms?: number,
+): SourceStatus {
+  const status = errors.length && errors.every((e) => classifyFailure(e) === 'timeout') ? 'timeout' : 'error';
+  const error = errors.length
+    ? sanitizeSourceError(
+        `${errors.length} of ${records.asked} records could not be fetched: ${sanitizeSourceError(errors[0])}`,
+      )
+    : `none of the ${records.asked} listed records was found`;
+  return ms === undefined ? { museum, status, error, records } : { museum, status, error, records, ms };
 }
 
 /** Build the failed-source entry for a thrown search error. */
@@ -170,7 +198,10 @@ export function failedSource(museum: string, err: unknown, ms: number): SourceSt
   return { museum, status: classifyFailure(err), error: sanitizeSourceError(err), ms };
 }
 
-/** True when sources were queried and not one of them answered. */
+/**
+ * True when sources were queried and not one of them answered. A source whose
+ * search worked and that answered for at least one record did answer.
+ */
 export function allSourcesFailed(sources: readonly SourceStatus[]): boolean {
-  return sources.length > 0 && sources.every((s) => s.status !== 'ok');
+  return sources.length > 0 && sources.every((s) => s.status !== 'ok' && !s.records?.answered);
 }
