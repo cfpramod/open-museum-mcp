@@ -480,7 +480,7 @@ export function createFederation(opts: FederationOptions): Federation {
       params.museum,
       params.has_image,
       overFetch,
-      fetcherList.map((f) => f.code),
+      fetcherList.map((f) => (f.searchRevision ? `${f.code}@${f.searchRevision}` : f.code)),
     );
 
     let allIds = await cache.getQuery(cacheKey);

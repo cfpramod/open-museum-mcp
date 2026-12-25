@@ -476,3 +476,25 @@ describe('Cache.listTraditions', () => {
     expect(cache.listTraditions()).toEqual({ regions: [], periods: [] });
   });
 });
+
+describe('retired id forms', () => {
+  it('drops YCBA UUID rows and the queries that list them when the cache opens', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'omm-retired-'));
+    const path = join(dir, 'cache.db');
+    const old = 'ycba:8853c843-0000-4000-8000-0123456789ab';
+    const first = new Cache({ path });
+    first.upsertObject(makeArtwork(old));
+    first.upsertObject(makeArtwork('ycba:5007'));
+    first.putQuery('old', [old, 'met:1']);
+    first.putQuery('current', ['ycba:5007']);
+    first.close();
+
+    const second = new Cache({ path });
+    expect(second.getObject(old)).toBeNull();
+    expect(second.getObject('ycba:5007')).not.toBeNull();
+    expect(second.getQuery('old')).toBeNull();
+    expect(second.getQuery('current')).toEqual(['ycba:5007']);
+    second.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+});
