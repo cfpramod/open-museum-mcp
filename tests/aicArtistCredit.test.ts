@@ -503,3 +503,95 @@ describe('AIC credits where a firm and a person share a name', () => {
     expect(performance.now() - started).toBeLessThan(4_000);
   });
 });
+
+describe('AIC credits: whose facts they are', () => {
+  const none = { nationality: undefined, lifespan: undefined };
+  const factsOf = (display: string, title: string | null) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    return { nationality, lifespan };
+  };
+
+  it.each(['480–400 BCE', '480–400 B.C.E.', '480–400 BC', '20 BC–50 CE', '20 B.C.–50 C.E.'])(
+    'reads the era in "%s" as part of the date',
+    (life) => {
+      expect(factsOf(`Jane Doe (Greek, ${life})`, 'Jane Doe')).toEqual({ nationality: 'Greek', lifespan: life });
+    },
+  );
+
+  it('still sees a second person after an era', () => {
+    expect(factsOf('Jane Doe (Greek, 480–400 BCE and Cecilia Roe)', 'Jane Doe').lifespan).toBeUndefined();
+  });
+
+  it('reads two nationalities joined by "and" on the line below', () => {
+    expect(factsOf('John Doe\nFrench and American, 1700–1750', 'John Doe')).toEqual({
+      nationality: 'French and American',
+      lifespan: '1700–1750',
+    });
+  });
+
+  it.each(['Clichy and Paris, 1837-1885', 'Gillinder and Sons, 1861–1930'])(
+    'does not read "%s" as a nationality and dates',
+    (line) => {
+      expect(factsOf(`John Doe\n${line}`, 'John Doe')).toEqual(none);
+    },
+  );
+
+  it('keeps a one-word name on the next line apart from the maker above it', () => {
+    const display = 'Unknown engraver\nRembrandt (1606–1669)';
+    expect(factsOf(display, 'Rembrandt').lifespan).toBe('1606–1669');
+    expect(factsOf(display, 'Unknown engraver')).toEqual(none);
+  });
+
+  it.each([
+    'Josiah Johnson Hawes\nAmerican, 1808-1901\nAlbert Sands Southworth\nAmerican, 1811-1894',
+    'Albert Sands Southworth\nAmerican, 1811-1894\nJosiah Johnson Hawes\nAmerican, 1808-1901',
+  ])('gives a pair neither partner\'s life, in either order', (display) => {
+    expect(factsOf(display, 'Southworth & Hawes').lifespan).toBeUndefined();
+  });
+
+  it('keeps the dates of a credit that names the pair', () => {
+    expect(factsOf('Southworth & Hawes\nAmerican, 1843–1863', 'Southworth & Hawes').lifespan).toBe('1843–1863');
+  });
+
+  it.each([
+    ['a birthplace', 'Artist unknown\nAmerican, born Washington, 1800–1850', 'George Washington'],
+    ['a lone birthplace', 'Artist unknown\nAmerican, born Washington, 1800–1850', 'Washington'],
+    ['a nationality that is a surname', 'Artist unknown\nItalian, 19th century', 'John French'],
+    ['the unknown maker\'s own nationality', 'Artist unknown (French, 1700–1750)', 'John French'],
+  ])('does not match an unknown maker to a named artist on %s', (_what, display, title) => {
+    expect(factsOf(display, title)).toEqual(none);
+  });
+
+  it.each([
+    ['Artist unknown (Hopi)', 'Hopi Tribe', 'Hopi'],
+    ['Artist unknown (Ancestral Puebloan)', 'Ancestral Pueblo', 'Ancestral Puebloan'],
+    ['Artist unknown (Chinese, made for the American market)', 'Chinese export porcelain', 'Chinese'],
+    ['Artist unknown (Japanese, active 19th century)', 'Utagawa School', 'Japanese'],
+    ['Artist unknown\nAustrian, 19th century', 'Anonymous', 'Austrian'],
+  ])('still describes an unnamed maker: %s, titled %s', (display, title, nationality) => {
+    expect(factsOf(display, title).nationality).toBe(nationality);
+  });
+
+  it('matches names written with character references or markup', () => {
+    const facts = { nationality: 'French', lifespan: '1846–1904' };
+    expect(factsOf('&#201;mile Gall&#233; (French, 1846–1904)', 'Émile Gallé')).toEqual(facts);
+    expect(factsOf('Émile Gallé (French, 1846–1904)', '&#201;mile Gall&#233;')).toEqual(facts);
+    expect(factsOf('<i>Émile</i> Gallé\n<b>French</b>, 1846&#8211;1904', 'Émile Gallé')).toEqual(facts);
+  });
+
+  it('decodes a credit once only', () => {
+    expect(factsOf('Jane Doe (&amp;lt;b&amp;gt;, 1700–1750)', 'Jane Doe').nationality ?? '').not.toContain('<');
+  });
+
+  it('takes facts from the first maker only when there is no title', () => {
+    expect(factsOf('Jane Doe\nJohn Smith (Dutch, 1606-1669)', null)).toEqual(none);
+    // aic:200463
+    expect(factsOf('Unknown Artist \nwritten by Paul Hervieu (French, 1857-1915)', '')).toEqual(none);
+    expect(factsOf('Jane Doe (Dutch, 1606-1669)', null)).toEqual({ nationality: 'Dutch', lifespan: '1606-1669' });
+    // aic:250005
+    expect(factsOf('Montgomery Simons\nAmerican, 1817-1877', null)).toEqual({
+      nationality: 'American',
+      lifespan: '1817-1877',
+    });
+  });
+});
