@@ -1,5 +1,5 @@
 import { parseDisplayDate } from '../dateParser.js';
-import { fetchInfoJson, fullImageUrl } from '../iiif/client.js';
+import { fetchInfoJson, fullImageUrl, IiifHttpError } from '../iiif/client.js';
 import { validateWellcomeLicense } from '../licenseGate.js';
 import { cleanArtistName, detectAttributionType } from '../mappings.js';
 import { normalizeMedium } from '../medium.js';
@@ -125,8 +125,14 @@ export const wellcomeFetcher: Fetcher = {
       try {
         const info = await fetchInfoJson(serviceBase);
         image = { fullUrl: fullImageUrl(serviceBase, info.apiVersion), width: info.width, height: info.height };
-      } catch {
-        // info.json unavailable — still surface a v2 full request (dims unknown).
+      } catch (err) {
+        // Only "there is no info.json" (404 or 410) is an answer: surface a v2
+        // full request with its size unknown. Any other failure is temporary and
+        // fails this fetch, so a record without its size is never cached.
+        const gone = err instanceof IiifHttpError && (err.status === 404 || err.status === 410);
+        if (!gone) {
+          throw new Error(`Wellcome image size request failed for ${id}: ${err instanceof Error ? err.message : String(err)}`);
+        }
         image = { fullUrl: fullImageUrl(serviceBase, 2) };
       }
     }

@@ -160,8 +160,28 @@ function findDimensionValue(dimensions: unknown, label: string): number | undefi
 
 interface GettyRaw {
   object: unknown;
-  /** The first media image in `shows`, as its media entity, or null if none/unfetchable. */
+  /** The first media image in `shows`, as its media entity, or null if none is listed or the Getty no longer has it. */
   media: unknown;
+}
+
+/**
+ * The media entity that carries an image's rights, or null where the Getty no
+ * longer has it (404 or 410): normalize then keeps the record with its image
+ * closed. Any other failure (network error, other status, a body that is not a
+ * JSON object) throws, since a temporary failure must not be cached as "this
+ * image is not open".
+ */
+async function fetchMedia(id: string, url: string): Promise<unknown> {
+  try {
+    const res = await httpGet(url, { headers: JSON_ACCEPT });
+    if (res.status === 404 || res.status === 410) return null;
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const media: unknown = await res.json();
+    if (!media || typeof media !== 'object' || Array.isArray(media)) throw new Error('body is not a JSON object');
+    return media;
+  } catch (err) {
+    throw new Error(`Getty image rights request failed for ${id}: ${err instanceof Error ? err.message : String(err)}`);
+  }
 }
 
 export const gettyFetcher: Fetcher = {
@@ -219,18 +239,7 @@ SELECT DISTINCT ?obj WHERE {
     const firstImageUri = shows
       .map((s) => gettyMediaImageUrl(asOptionalString(s?.id) ?? ''))
       .find((url): url is string => url !== undefined);
-    let media: unknown = null;
-    if (firstImageUri) {
-      try {
-        const mediaRes = await httpGet(firstImageUri, { headers: JSON_ACCEPT });
-        if (mediaRes.ok) media = await mediaRes.json();
-      } catch {
-        // Media hydration is best-effort: a transient failure here should not
-        // fail the whole record. normalize() treats a missing/unfetchable
-        // media entity the same as "no verified open image" — imageOpenAccess
-        // stays false rather than being wrongly claimed true.
-      }
-    }
+    const media = firstImageUri ? await fetchMedia(id, firstImageUri) : null;
 
     const raw: GettyRaw = { object, media };
     return raw;
