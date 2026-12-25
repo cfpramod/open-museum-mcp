@@ -295,3 +295,95 @@ describe('AIC credits that name a birthplace', () => {
     expect(artistOf(display, title)).toEqual({ name: title, nationality, lifespan });
   });
 });
+
+describe('AIC credits with the nationality and dates on the line below the name', () => {
+  it.each([
+    ['a plain credit (aic:281731)', 'Jacques de Gheyn II\nDutch, 1565–1629', 'Jacques de Gheyn, II', 'Dutch', '1565–1629'],
+    ['an approximate first year (aic:269850)', 'Jan van de Velde II\nDutch, c. 1593-1641', 'Jan van de Velde, II', 'Dutch', 'c. 1593-1641'],
+    ['a year marked as doubtful (aic:149118)', 'Suzuki Harunobu 鈴木 春信\nJapanese, 1725 (?)-1770', 'Suzuki Harunobu', 'Japanese', '1725 (?)-1770'],
+    ['a birthplace (aic:250000)', 'Alexander Hesler\nAmerican, born Canada, 1823-1895', 'Alexander Hesler', 'American', '1823-1895'],
+    ['years of activity only (aic:223520)', 'Adachi Ginko\nJapanese, active c. 1874-97', 'Adachi Ginko', 'Japanese', undefined],
+    ['a founding year only (aic:220562)', 'Sèvres Porcelain Manufactory\nFrench, founded 1740', 'Manufacture nationale de Sèvres', 'French', undefined],
+    ['a second name in brackets at the end', 'Utagawa Kunisada I (Toyokuni III)\nJapanese, 1786-1864', 'Utagawa Kunisada I (Toyokuni III)', 'Japanese', '1786-1864'],
+    ['a second name in brackets inside the name', 'August (Ágost) Canzi\nAustrian, 1808-1866', 'August Canzi', 'Austrian', '1808-1866'],
+    ['a place after the dates', 'Isaac Liger\nEnglish, 1690-1730\nLondon, England', 'Isaac Liger', 'English', '1690-1730'],
+    ['a hedged nationality', 'W. B.\nprobably English, 19th century', 'W. B.', 'probably English', '19th century'],
+    ['two possible nationalities', 'John Doe\nBritish or German, 1700-1750', 'John Doe', 'British or German', '1700-1750'],
+    ['a school in brackets', 'John Doe\nItalian (Florence), 1400-1450', 'John Doe', 'Italian (Florence)', '1400-1450'],
+    ['a blank line between', 'John Doe\n\nFrench, 1700-1750', 'John Doe', 'French', '1700-1750'],
+    ['the second of two makers (aic:241998)', 'Martin-Guillaume Biennais\nFrench, 1764-1843\nPierre-Benoît Lorillon\nFrench, 1757-1816\nParis, France', 'Pierre-Benoît Lorillon', 'French', '1757-1816'],
+    ['the firm, not its partner (aic:239956)', 'Burnham & Root\nAmerican, 1873–1891\nJohn W. Root\nAmerican, 1850–1891', 'Burnham and Root', 'American', '1873–1891'],
+  ])('reads %s', (_what, display, title, nationality, lifespan) => {
+    expect(artistOf(display, title)).toEqual({ name: title, nationality, lifespan });
+  });
+
+  it.each([
+    ['a place and dates (aic:241013)', 'Clichy Glassworks\nClichy, France, 1837-1885', 'Clichy Glasshouse'],
+    ['where and when the work was made', 'Jane Doe\nBrussels, 1525/32', 'Jane Doe'],
+    ['the maker of another line', 'Jane Doe\nafter John Smith\nEnglish, 1700-1750', 'Jane Doe'],
+    ['a second maker on one line (aic:196322)', 'Jane Doe\nEdward Herbert Bennett, American, born England, 1874-1954', 'Jane Doe'],
+  ])('does not read %s', (_what, display, title) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    expect({ nationality, lifespan }).toEqual({ nationality: undefined, lifespan: undefined });
+  });
+
+  it.each([
+    ['below the name (aic:84233)', 'Unknown Artist\nPossibly Swiss, 17th century', 'Peter Paul Rubens'],
+    ['in a bracket', 'Unknown artist (Italian, 17th century)', 'Peter Paul Rubens'],
+  ])('does not give an unknown maker\'s facts, %s, to a named artist', (_what, display, title) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    expect({ nationality, lifespan }).toEqual({ nationality: undefined, lifespan: undefined });
+  });
+
+  it.each([
+    ['a school named by nationality', 'French School'],
+    ['a named school', 'Utagawa School'],
+    ['nobody', 'Anonymous'],
+  ])('gives an unknown maker\'s facts to %s', (_what, title) => {
+    expect(artistOf('Artist unknown\nFrench, 19th century', title).lifespan).toBe('19th century');
+  });
+
+  it.each([
+    ['a people the credit spells differently (aic:109288)', 'Artist unknown (Nazca)\nPalpa Valley, South coast, Peru', 'Nasca', 'Nazca', undefined],
+    ['a community (aic:180498)', 'Woodworker unknown (American, 19th century)\nCanterbury or Enfield, New Hampshire', 'Shaker', 'American', '19th century'],
+  ])('keeps an unknown maker\'s facts for %s', (_what, display, title, nationality, lifespan) => {
+    expect(artistOf(display, title)).toEqual({ name: title, nationality, lifespan });
+  });
+
+  it.each([
+    ['the father in the credit (aic:19075)', 'Torii Kiyonobu I\nJapanese, 1664-1729', 'Torii Kiyonobu II'],
+    ['the son in the credit (aic:264804)', 'After Jacques de Gheyn II \nDutch, 1565–1629', 'Jacques de Gheyn, III'],
+    ['the elder, beside a relative (aic:84002)', 'After Jan van de Velde, I (Dutch, c. 1568-1623)\nor Adriaen van de Velde (Dutch, 1636-1672)', 'Jan van de Velde, II'],
+  ])('does not mix up generations: %s', (_what, display, title) => {
+    expect(artistOf(display, title).lifespan).toBeUndefined();
+  });
+
+  it.each([
+    ['only the credit gives one (aic:11706)', 'John Flaxman, II\nEnglish, 1755-1826', 'John Flaxman', '1755-1826'],
+    ['only the title gives one (aic:115704)', 'Philippe Jacques de Loutherbourg\nFrench, 1740–1812', 'Philippe Jacques de Loutherbourg, II', '1740–1812'],
+    ['the two names share one', 'Utagawa Kunisada I (Toyokuni III)\nJapanese, 1786-1864', 'Utagawa Toyokuni III', '1786-1864'],
+  ])('accepts a generation number when %s', (_what, display, title, lifespan) => {
+    expect(artistOf(display, title).lifespan).toBe(lifespan);
+  });
+
+  it('drops a closing bracket that was never opened (aic:267842)', () => {
+    expect(artistOf('Jan Harmensz Muller \nDutch, 1571–1628)', 'Jan Harmensz. Muller').lifespan).toBe('1571–1628');
+  });
+
+  it('adds no maker after a dated line that ends the credit', () => {
+    expect(artistOf('Jane Doe\nFrench, 1700-1750', 'Undefined').nationality).toBeUndefined();
+  });
+
+  it('leaves a maker who has their own bracket alone', () => {
+    const { lifespan } = artistOf('Jane Doe (French, 1700-1750)\nEnglish, 1800-1850', 'Jane Doe');
+    expect(lifespan).toBe('1700-1750');
+  });
+
+  it('stays quick on many lines', () => {
+    const started = performance.now();
+    artistOf('a\nFrench, 1\n'.repeat(30_000), 'a');
+    artistOf('\n'.repeat(200_000), 'a');
+    artistOf(`a\nFrench${' ('.repeat(100_000)}, 1700-1750`, 'a');
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+});
