@@ -72,17 +72,33 @@ function looksLikeNationality(token: string): boolean {
   return token.length > 0 && !/\d/.test(token) && !/^born\b/i.test(token);
 }
 
+// "c. 1565–1637", "about 1720–1786", "by 1520–1570". Only a range is a life: one
+// approximate year ("active Rome, c. 1580/90") says when the artist worked.
+const APPROXIMATE_LIFE = /^(?:c(?:a|irca)?\b\.?|about|after|before|by)\s*\d[^-–—]*[-–—]/i;
+
+// The birthplace in "born England 1874–1954", where no comma ends it.
+const BIRTHPLACE = /^born \p{Lu}\D*?(?=(?:c\. ?|about )?\d)/u;
+
+// The capitalised words a date may hold: "c. 1530-after March 1572".
+const DATE_WORDS =
+  /\b(?:Century|B\.?C\.?|A\.?D\.?|January|February|March|April|May|June|July|August|September|October|November|December)(?!\p{L})/gu;
+
+function isLife(token: string): boolean {
+  // "born 1616" and "born c. 1788" are lives; "born England" is a birthplace.
+  return /^\d/.test(token) || /^born\b.*\d/i.test(token) || APPROXIMATE_LIFE.test(token);
+}
+
 function parseBracket(bracket: string): { nationality?: string; lifespan?: string } {
   const tokens = sanitizeArtistName(bracket).split(',').map((t) => t.trim()).filter(Boolean);
   const nationality = tokens[0] && looksLikeNationality(tokens[0]) ? tokens[0] : undefined;
-  const yearLine = tokens.find((t) => /^\d/.test(t) || /^born\b/i.test(t));
+  const life = tokens.find(isLife)?.replace(BIRTHPLACE, '');
   // A capitalised word after the year is a second person in the same bracket
   // ("1814–1876 and Auguste-Rosalie Bisson"), so the years are not one life.
   const shared =
-    yearLine !== undefined &&
-    /^\d/.test(yearLine) &&
-    /\p{Lu}/u.test(yearLine.replace(/\b(?:Century|B\.?C\.?|A\.?D\.?)(?!\p{L})/gu, ''));
-  return { nationality, lifespan: shared ? undefined : yearLine };
+    life !== undefined &&
+    !/^born\b/i.test(life) &&
+    /\p{Lu}/u.test(life.replace(DATE_WORDS, ''));
+  return { nationality, lifespan: shared ? undefined : life };
 }
 
 type Credit = { text: string; bracket?: string };

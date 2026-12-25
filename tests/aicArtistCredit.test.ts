@@ -232,6 +232,51 @@ describe('AIC credits with one maker keep what they had', () => {
     artistOf('('.repeat(200_000), 'Jane Doe');
     artistOf('a('.repeat(100_000) + ')'.repeat(100_000), 'a');
     artistOf('a () '.repeat(40_000), 'a');
+    artistOf(`a (born E${' c. '.repeat(50_000)})`, 'a');
+    artistOf(`a (c.${' '.repeat(200_000)}1${'9'.repeat(200_000)})`, 'a');
     expect(performance.now() - started).toBeLessThan(2_000);
+  });
+});
+
+describe('AIC lives whose first year is approximate', () => {
+  it.each([
+    ['c.', 'Crispijn van de Passe I (Dutch, c. 1565–1637)\nafter Maarten de Vos (Flemish, 1532–1603)', 'Crispin van de Passe', 'c. 1565–1637'],
+    ['c. without a space', 'Jan van de Velde II (Dutch, c.1593-1641)\nafter Willem Buytewech (Dutch, 1591/92-1624)', 'Jan van de Velde, II', 'c.1593-1641'],
+    ['c. on both years', 'Attributed to Léonard Limosin (French, c. 1505–c. 1577)', 'Léonard Limosin', 'c. 1505–c. 1577'],
+    ['two possible first years', 'Hans Bol (Netherlandish, c. 1470/75–by 1533)', 'Hans Bol', 'c. 1470/75–by 1533'],
+    ['an open last year', 'Joshua Johnson (American, c. 1763–after 1825)', 'Joshua Johnson', 'c. 1763–after 1825'],
+    ['circa', 'Jane Doe (Irish, circa 1721–1775)', 'Jane Doe', 'circa 1721–1775'],
+    ['ca.', 'Jane Doe (ca. 1605-ca. 1671)', 'Jane Doe', 'ca. 1605-ca. 1671'],
+    ['about', 'Marco Dente da Ravenna (Italian, about 1486–1527)', 'Marco Dente da Ravenna', 'about 1486–1527'],
+    ['before', 'Jane Doe (French, before 1568-1617)', 'Jane Doe', 'before 1568-1617'],
+    ['by', 'Jane Doe (Netherlandish, by 1520–1570)', 'Jane Doe', 'by 1520–1570'],
+    ['years B.C.', 'Jane Doe (Greek, c. 620–560 B.C.)', 'Jane Doe', 'c. 620–560 B.C.'],
+    ['a month in the last year (aic:132082)', 'Pieter van der Heyden (Flemish, c. 1530-after March 1572)\nafter Pieter Bruegel, the elder (Flemish, 1525/30-1569)', 'Pieter van der Heyden', 'c. 1530-after March 1572'],
+  ])('reads %s', (_what, display, title, lifespan) => {
+    expect(artistOf(display, title).lifespan).toBe(lifespan);
+  });
+
+  it.each([
+    ['one approximate year, which dates the work and not the life', 'Jane Doe (active Rome, c. 1580/90)'],
+    ['years of activity', 'Jane Doe (American, active c. 1835-1857)'],
+    ['two places in one bracket', 'Jane Doe (Florence, Italy, c. 1370-1395 and Venice, Italy, 1395-c. 1420)'],
+  ])('gives no life for %s', (_what, display) => {
+    expect(artistOf(display, 'Jane Doe').lifespan).toBeUndefined();
+  });
+});
+
+describe('AIC credits that name a birthplace', () => {
+  it.each([
+    ['the years after it (aic:259616)', 'Augustus Saint-Gaudens (American, born Ireland, 1848–1907)', 'Augustus Saint-Gaudens', 'American', '1848–1907'],
+    ['the years after a birthplace of several parts (aic:143951)', 'Victor David Brenner (American, born Šiauliai, Russian Empire, now Lithuania, 1871–1924)', 'Victor David Brenner', 'American', '1871–1924'],
+    ['the years after it when no nationality is given (aic:238983)', 'Designed by Eugène Emmanuel Viollet-le-Duc (born France, 1814–1879)', 'Eugène-Emmanuel Viollet-le-Duc', undefined, '1814–1879'],
+    ['approximate years after it (aic:266209)', 'Engraving attributed to Jacob Sang (born Netherlands, about 1720–1786)\nAmsterdam', 'Jacob Sang', undefined, 'about 1720–1786'],
+    ['years that no comma separates from it (aic:196349)', 'Jane Doe (American, born England 1874–1954)', 'Jane Doe', 'American', '1874–1954'],
+    ['no life when only activity follows (aic:96609)', 'Robert, Thomas, John or William Muir (American, born Scottish, active c. 1835-1857)', 'William Muir', 'American', undefined],
+    ['no life when nothing follows', 'Jane Doe (American, born England)', 'Jane Doe', 'American', undefined],
+    ['a birth year', 'Israël Crispin (French, born 1616)', 'Israël Crispin', 'French', 'born 1616'],
+    ['an approximate birth year', 'Louis-Pierre-Marie Courtin (French, born c. 1788)', 'Louis-Pierre-Marie Courtin', 'French', 'born c. 1788'],
+  ])('gives %s', (_what, display, title, nationality, lifespan) => {
+    expect(artistOf(display, title)).toEqual({ name: title, nationality, lifespan });
   });
 });
