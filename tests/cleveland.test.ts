@@ -561,6 +561,8 @@ describe('Cleveland verbatim qualifier and one-sided lifespans', () => {
       ['Li You (Chinese, active c. 1145)', '1100', '1199'],
       ['Premier Engraver (Italian, active about 1500)', '1490', '1510'],
       ['Yuan Yao (Chinese, active mid-1700s)', '1700', '1800'],
+      // Specific years, but 120 years apart: not a life.
+      ['Basawan (Indian, active mid-1500s)', '1516', '1636'],
     ];
     for (const [description, birth, death] of cases) {
       expect(lifespanFor(description, birth, death), description).toBeUndefined();
@@ -575,9 +577,9 @@ describe('Cleveland verbatim qualifier and one-sided lifespans', () => {
       ['Pu Zhongqian (Chinese, active 1600s)', '1582', null, 'b. 1582'],
       // A specific year beside a vague period can be a real one, so it stays, with its pair.
       ['Zhang Wo (Chinese, active c.1336–after 1364)', null, '1369', 'd. 1369'],
-      ['Basawan (Indian, active mid-1500s)', '1516', '1636', '1516–1636'],
       // Not published: a specific year keeps a round one beside it, but not one the caption prints as activity.
       ['A Painter (Italian, active 1460s)', '1433', '1480', '1433–1480'],
+      ['A Painter (Italian, active 1460s)', '1433', '1533', '1433–1533'],
       ['A Painter (Italian, active 1460s–1493)', '1441', '1493', 'b. 1441'],
       // Not published: a round year in another century than the work is not an estimate from it.
       ['A Painter (Italian, active 1760s)', null, '1820', 'd. 1820'],

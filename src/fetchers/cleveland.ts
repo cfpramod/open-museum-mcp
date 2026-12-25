@@ -121,9 +121,10 @@ const VAGUE_PERIOD = /\d0s\b|\bcentury\b|\b(?:after|before)\b/i;
  * their work alone, the museum can fill birth_year and death_year from the active dates ("active 1493–1517",
  * death_year 1517), which says when the work stops and not when the maker died.
  *
- * With an exact period, that is a year equal to its start or end. With a vague one ("active 1460s", death_year
- * 1499) the year is an estimate, so any year in the same century is treated this way, and so is the other half
- * of its pair. A year outside the working period is the museum's own statement about a life and is kept.
+ * That is any year the active dates print. With a vague period ("active 1460s", death_year 1499) it is also an
+ * estimate from it: a year in the same century that ends a decade (0), quarter (25, 75) or century (00, 99), with
+ * the other half of its pair if that is round too. A specific year ("after 1364", death_year 1369) can be a real
+ * one, so it is kept, with its pair, unless the pair spans more than 100 years ("mid-1500s", 1516 to 1636).
  */
 function workingPeriodTest(caption: string, birth: string, death: string): (year: string) => boolean {
   const none = (): boolean => false;
@@ -137,17 +138,14 @@ function workingPeriodTest(caption: string, birth: string, death: string): (year
   if (birth && death && /^active\s[^\d,]*,\s*(?:c\.\s*)?\d/i.test(active)) return none;
 
   const sign = /\bBCE?\b/.test(active) ? -1 : 1;
-  const ranges = [...active.matchAll(YEAR_RANGE)];
-  if (ranges.length > 0 && !VAGUE_PERIOD.test(active)) {
-    const ends = new Set(
-      ranges.flatMap(([, from, to]) => [
-        sign * Number(from),
-        // "1460–80" ends in 1480.
-        sign * Number(to.length < from.length && sign > 0 ? from.slice(0, -to.length) + to : to),
-      ]),
-    );
-    return (year) => year !== '' && ends.has(Number(year));
-  }
+  const plainYears = [...active.matchAll(/\b(\d{3,4})\b/g)].map((m) => Number(m[1]));
+  // "1460–80" ends in 1480.
+  const shortEnds = [...active.matchAll(YEAR_RANGE)]
+    .filter(([, from, to]) => to.length < from.length && sign > 0)
+    .map(([, from, to]) => Number(from.slice(0, -to.length) + to));
+  const printed = new Set([...plainYears, ...shortEnds].map((y) => sign * y));
+  const isPrinted = (year: string): boolean => year !== '' && printed.has(Number(year));
+  if (!VAGUE_PERIOD.test(active) && active.search(YEAR_RANGE) >= 0) return isPrinted;
 
   const years = [
     ...[...active.matchAll(/\b(\d{3,4})s?\b/g)].map((m) => Number(m[1])),
@@ -159,8 +157,11 @@ function workingPeriodTest(caption: string, birth: string, death: string): (year
   );
   const inPeriod = (year: string): boolean =>
     year !== '' && Number(year) >= Math.min(...bounds) && Number(year) <= Math.max(...bounds);
-  const estimated = inPeriod(birth) || inPeriod(death);
-  return () => estimated;
+  const isSpecific = (year: string): boolean => year !== '' && !isPrinted(year) && !/(?:0|25|75|99)$/.test(year);
+  const isTooLongForALife = birth !== '' && death !== '' && Number(death) - Number(birth) > 100;
+  const estimated =
+    isTooLongForALife || ((inPeriod(birth) || inPeriod(death)) && !isSpecific(birth) && !isSpecific(death));
+  return (year) => estimated || isPrinted(year);
 }
 
 /**
