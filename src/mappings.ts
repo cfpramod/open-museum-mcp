@@ -41,16 +41,21 @@ const ATTRIBUTION_PATTERNS: Array<{
   { test: /\battributed to\b/i, type: 'attributed' },
   { test: /\bcircle of\b/i, type: 'circle' },
   { test: /\bfollower of\b/i, type: 'follower' },
-  { test: /\bafter\b/i, type: 'after' },
+  // Not "after <year>": that is a maker's date ("Joshua Johnson (American, c. 1763–after 1825)"), not a copy.
+  { test: /\bafter\b(?!\s+(?:c\.?\s*|ca\.?\s*|circa\s+|about\s+)?\d{3,4}\b)/i, type: 'after' },
+  // A credit that opens with a hedge is never the maker's own work outright. Listed late, so a more exact word wins.
+  { test: /^(style|manner|imitator) of\b/i, type: 'follower' },
+  { test: /^(possibly|probably)\b/i, type: 'attributed' },
   { test: /^(unknown|anonymous|unidentified)/i, type: 'anonymous' },
 ];
 
 export function detectAttributionType(
   artistName: string | null | undefined,
 ): 'named' | 'anonymous' | 'workshop' | 'after' | 'attributed' | 'circle' | 'follower' {
-  if (!artistName || !artistName.trim()) return 'anonymous';
+  const credit = artistName?.trim();
+  if (!credit) return 'anonymous';
   for (const { test, type } of ATTRIBUTION_PATTERNS) {
-    if (test.test(artistName)) return type;
+    if (test.test(credit)) return type;
   }
   return 'named';
 }
