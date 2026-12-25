@@ -298,7 +298,7 @@ describe('Cleveland attribution qualifier (creators[].qualifier)', () => {
   });
 
   it('treats any qualifier it does not recognise as a qualified attribution, not as named', () => {
-    for (const qualifier of ['probably by', 'signed by', 'school of', 'or', 'near the', 'circle or workshop of', 'a new wording', 'constructor']) {
+    for (const qualifier of ['probably by', 'signed by', 'or', 'near the', 'circle or workshop of', 'a new wording', 'constructor']) {
       const result = clevelandFetcher.normalize(withQualifier(qualifier));
       expect(result.status, qualifier).toBe('accepted');
       if (result.status !== 'accepted') continue;
@@ -323,12 +323,19 @@ describe('Cleveland attribution qualifier (creators[].qualifier)', () => {
   });
 
   it('reads work in a maker\'s manner, not by the maker, as follower', () => {
-    for (const qualifier of ['style of', 'manner of', 'imitator of']) {
+    for (const qualifier of ['style of', 'manner of', 'imitator of', 'school of']) {
       const result = clevelandFetcher.normalize(withQualifier(qualifier));
       if (result.status !== 'accepted') throw new Error('expected accepted');
       expect(result.artwork.artist.attributionType, qualifier).toBe('follower');
       expect(result.artwork.artist.attributionQualifier, qualifier).toBe(qualifier);
     }
+  });
+
+  it('reads "assistant of" as work from the maker\'s shop (live record 167748, an assistant of Callot)', () => {
+    const result = clevelandFetcher.normalize(withQualifier('assistant of'));
+    if (result.status !== 'accepted') throw new Error('expected accepted');
+    expect(result.artwork.artist.attributionType).toBe('workshop');
+    expect(result.artwork.artist.attributionQualifier).toBe('assistant of');
   });
 
   it('reads "style of" on live record 170892 and "attributed to" on live record 170784', () => {
@@ -499,5 +506,91 @@ describe('Cleveland verbatim qualifier and one-sided lifespans', () => {
     const neither = clevelandFetcher.normalize(raw);
     if (neither.status !== 'accepted') throw new Error('expected accepted');
     expect(neither.artwork.artist.lifespan).toBeUndefined();
+  });
+
+  function lifespanFor(description: string, birth: string | null, death: string | null): string | undefined {
+    const raw = structuredClone(fixture('cleveland-accepted-attributed-to.json')) as {
+      data: { creators: Array<Record<string, unknown>> };
+    };
+    Object.assign(raw.data.creators[0], { description, birth_year: birth, death_year: death });
+    const result = clevelandFetcher.normalize(raw);
+    if (result.status !== 'accepted') throw new Error('expected accepted');
+    return result.artwork.artist.lifespan;
+  }
+
+  // Every caption and pair of years in the tables below is published by the museum, except where marked.
+  it('never prints a founding year as a birth, however the museum words it', () => {
+    const cases: Array<[string, string | null, string | null, string]> = [
+      ['Meissen Porcelain Factory (German, est. c. 1710)', '1710', null, 'est. c. 1710'],
+      ['Rookwood Pottery Company (American, established 1880)', '1880', null, 'est. 1880'],
+      ['Kornilov Brothers (Russian, established 1835)', '1835', '1917', 'est. 1835'],
+      ['Nymphenburg Porcelain Factory (German, founded 1747)', null, null, 'est. 1747'],
+      ['KPM (Königliche Porzellan-Manufaktur) (German, Berlin, est. 1763)', null, null, 'est. 1763'],
+    ];
+    for (const [description, birth, death, expected] of cases) {
+      expect(lifespanFor(description, birth, death), description).toBe(expected);
+    }
+  });
+
+  it('does not print the start or end of a working period as a birth or death', () => {
+    const cases: Array<[string, string | null, string | null]> = [
+      ['Guillaume Le Rouge (French, Paris, active 1493–1517)', null, '1517'],
+      ['Basavana (Indian, active c. 1560–1600)', null, '1600'],
+      ['Master of the Geneva Latini (French, active Rouen, 1460–80)', null, '1480'],
+      ['Boucicaut Master (French, Paris, active about 1410–25)', null, '1425'],
+      ['Sceaux Factory (French, active 1748–66)', '1748', '1766'],
+      ['Mir Sayyid Ali (Persian, active in Iran 1540s–50, active in India 1555–1580)', '1555', '1580'],
+      // Not published: a start-only case, and a BCE one.
+      ['A Painter (French, active 1493–1517)', '1493', null],
+      ['A Painter (Greek, Attic, active c. 505–460 BC)', null, '-460'],
+    ];
+    for (const [description, birth, death] of cases) {
+      expect(lifespanFor(description, birth, death), description).toBeUndefined();
+    }
+  });
+
+  it('does not print a year estimated from a vague working period as a birth or death', () => {
+    const cases: Array<[string, string | null, string | null]> = [
+      ['Master of the E-Series Tarocchi (Italian, active 1460s)', null, '1499'],
+      ['Muhammad Rizavi Hindi (Indian, active mid-1700s)', null, '1799'],
+      ['Luo Zhichuan (Chinese, active 1280s–1320s)', null, '1330'],
+      ['Judō (Japanese, active 16th century)', null, '1599'],
+      ['Zhang Wo (Chinese, active c.1336–after 1364)', null, '1369'],
+      ['Li You (Chinese, active c. 1145)', '1100', '1199'],
+      ['Premier Engraver (Italian, active about 1500)', '1490', '1510'],
+      ['Yuan Yao (Chinese, active mid-1700s)', '1700', '1800'],
+    ];
+    for (const [description, birth, death] of cases) {
+      expect(lifespanFor(description, birth, death), description).toBeUndefined();
+    }
+  });
+
+  it('keeps a birth or death year the museum gives beside a working period', () => {
+    const cases: Array<[string, string | null, string | null, string]> = [
+      ['Katsukawa Shunzan (Japanese, active c. 1782–98)', null, '1841', 'd. 1841'],
+      ['Gil de Siloé (Spanish, active c. 1475–1505)', null, '1501', 'd. 1501'],
+      ['Master of the Die (Italian, active about 1530–60)', '1512', null, 'b. 1512'],
+      ['Pu Zhongqian (Chinese, active 1600s)', '1582', null, 'b. 1582'],
+      ['Arthur A. Taylor (French, active 1850–d. 1873)', null, '1873', 'd. 1873'],
+      ['Cornelis Jansz van der Burch (Dutch, active in Delft, d. 1615)', null, '1615', 'd. 1615'],
+      ['Chokha (Indian, active c. 1799–1824)', '1770', '1830', '1770–1830'],
+      // Not published: only the end of the range is the end of activity.
+      ['A Painter (French, active 1493–1517)', '1470', '1517', 'b. 1470'],
+    ];
+    for (const [description, birth, death, expected] of cases) {
+      expect(lifespanFor(description, birth, death), description).toBe(expected);
+    }
+  });
+
+  it('keeps life dates that stand beside a place of activity', () => {
+    const cases: Array<[string, string, string, string]> = [
+      ['Hans Holbein the Younger (German, active England and Switzerland, 1497/98–1543)', '1497', '1543', '1497–1543'],
+      ['Giambologna (Flemish, active Italy, 1529–1608)', '1529', '1608', '1529–1608'],
+      ['Johann Christian Neuber (German, 1736–1808; active Dresden 1762-c.1800)', '1736', '1808', '1736–1808'],
+      ['Jean Geiser (Swiss, 1848–1923, active in Algeria)', '1848', '1923', '1848–1923'],
+    ];
+    for (const [description, birth, death, expected] of cases) {
+      expect(lifespanFor(description, birth, death), description).toBe(expected);
+    }
   });
 });
