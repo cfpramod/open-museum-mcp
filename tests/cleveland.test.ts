@@ -298,7 +298,7 @@ describe('Cleveland attribution qualifier (creators[].qualifier)', () => {
   });
 
   it('treats any qualifier it does not recognise as a qualified attribution, not as named', () => {
-    for (const qualifier of ['probably by', 'style of', 'manner of', 'near the', 'circle or workshop of', 'a new wording']) {
+    for (const qualifier of ['probably by', 'signed by', 'school of', 'or', 'near the', 'circle or workshop of', 'a new wording', 'constructor']) {
       const result = clevelandFetcher.normalize(withQualifier(qualifier));
       expect(result.status, qualifier).toBe('accepted');
       if (result.status !== 'accepted') continue;
@@ -320,6 +320,85 @@ describe('Cleveland attribution qualifier (creators[].qualifier)', () => {
     expect(result.status).toBe('accepted');
     if (result.status !== 'accepted') return;
     expect(result.artwork.artist.attributionType).toBe('named');
+  });
+
+  it('reads work in a maker\'s manner, not by the maker, as follower', () => {
+    for (const qualifier of ['style of', 'manner of', 'imitator of']) {
+      const result = clevelandFetcher.normalize(withQualifier(qualifier));
+      if (result.status !== 'accepted') throw new Error('expected accepted');
+      expect(result.artwork.artist.attributionType, qualifier).toBe('follower');
+      expect(result.artwork.artist.attributionQualifier, qualifier).toBe(qualifier);
+    }
+  });
+
+  it('reads "style of" on live record 170892 and "attributed to" on live record 170784', () => {
+    const styleOf = clevelandFetcher.normalize(fixture('cleveland-accepted-style-of.json'));
+    const attributed = clevelandFetcher.normalize(fixture('cleveland-accepted-attributed-abd-al-samad.json'));
+    if (styleOf.status !== 'accepted' || attributed.status !== 'accepted') throw new Error('expected accepted');
+    expect(styleOf.artwork.id).toBe('cleveland:170892');
+    expect(styleOf.artwork.artist).toMatchObject({
+      name: 'Hunhar II',
+      attributionType: 'follower',
+      attributionQualifier: 'style of',
+    });
+    expect(attributed.artwork.id).toBe('cleveland:170784');
+    expect(attributed.artwork.artist).toMatchObject({
+      name: 'Abd al-Samad',
+      attributionType: 'attributed',
+      attributionQualifier: 'attributed to',
+    });
+  });
+
+  it('reads "assisted by" as naming a maker', () => {
+    const result = clevelandFetcher.normalize(withQualifier('assisted by'));
+    if (result.status !== 'accepted') throw new Error('expected accepted');
+    expect(result.artwork.artist.attributionType).toBe('named');
+    expect(result.artwork.artist.attributionQualifier).toBe('assisted by');
+  });
+
+  it('reads "and" beside an unqualified lead maker as named (live record 124702, Ives and Currier)', () => {
+    const result = clevelandFetcher.normalize(fixture('cleveland-accepted-and-partner.json'));
+    if (result.status !== 'accepted') throw new Error('expected accepted');
+    expect(result.artwork.artist).toMatchObject({
+      name: 'James Merritt Ives',
+      attributionType: 'named',
+      attributionQualifier: 'and',
+    });
+  });
+
+  it('carries the lead maker\'s qualifier over to a maker joined by "and"', () => {
+    const cases: Array<[string, string]> = [
+      ['attributed to', 'attributed'],
+      ['possibly by', 'attributed'],
+      ['workshop of', 'workshop'],
+      ['style of', 'follower'],
+      ['after', 'after'],
+      ['firm of', 'named'],
+    ];
+    for (const [lead, type] of cases) {
+      const raw = structuredClone(fixture('cleveland-accepted-and-partner.json')) as {
+        data: { creators: Array<Record<string, unknown>> };
+      };
+      // A second joined maker between the two must not hide the lead.
+      raw.data.creators.splice(1, 0, { ...raw.data.creators[0], qualifier: 'And' });
+      raw.data.creators[2].qualifier = lead;
+      const result = clevelandFetcher.normalize(raw);
+      if (result.status !== 'accepted') throw new Error('expected accepted');
+      expect(result.artwork.artist.attributionType, lead).toBe(type);
+      expect(result.artwork.artist.attributionQualifier, lead).toBe('and');
+    }
+  });
+
+  it('reads "and" with no other maker, or beside a malformed entry, as named without throwing', () => {
+    for (const rest of [[], [null], ['text']]) {
+      const raw = structuredClone(fixture('cleveland-accepted-and-partner.json')) as {
+        data: { creators: unknown[] };
+      };
+      raw.data.creators = [raw.data.creators[0], ...rest];
+      const result = clevelandFetcher.normalize(raw);
+      if (result.status !== 'accepted') throw new Error('expected accepted');
+      expect(result.artwork.artist.attributionType).toBe('named');
+    }
   });
 
   it('falls back to the description when no qualifier is published', () => {
