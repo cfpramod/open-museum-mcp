@@ -116,6 +116,7 @@ describe('detectAttributionType', () => {
       'Example Maker (Chinese, active after c. 1336)',
       'Example Maker (Greek, after ca. 540 BCE)',
       'Example Maker (Italian, after circa 1500)',
+      'Max Koch (German, active after about 1895)',
     ]) {
       expect(detectAttributionType(s), s).toBe('named');
     }
@@ -142,6 +143,8 @@ describe('detectAttributionType', () => {
       'After Joshua Johnson (American, c. 1763–after 1825)',
       'Example Printmaker (Italian, 1500–after 1560), after Raphael (Italian, 1483–1520)',
       'Unknown maker, after 1500s model',
+      'Unknown maker, after about 1500s model',
+      'Unknown maker, after about ten designs',
       'Example Maker, after 18th-century design',
     ]) {
       expect(detectAttributionType(s), s).toBe('after');
