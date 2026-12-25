@@ -1,0 +1,163 @@
+{
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "@type": "sc:Manifest",
+  "@id": "https://manifests.collections.yale.edu/v2/ycba/obj/1965",
+  "label": "Print made by Matthew Dubourg, active 1786–1838, The Marquis of Anglesea Wounded Whilst Leading a Charge of Heavy Cavalry at the Close of the Battle of Waterloo, June 18, 1815, 1815",
+  "metadata": [
+    {
+      "label": "Copyright Statement",
+      "value": "Public Domain"
+    },
+    {
+      "label": "Creator",
+      "value": "Matthew Dubourg, active 1786–1838"
+    },
+    {
+      "label": "Title",
+      "value": "The Marquis of Anglesea Wounded Whilst Leading a Charge of Heavy Cavalry at the Close of the Battle of Waterloo, June 18, 1815"
+    },
+    {
+      "label": "Medium",
+      "value": "Aquatint with hand coloring on moderately thick, slightly textured, cream wove paper"
+    },
+    {
+      "label": "Physical Description",
+      "value": "Sheet: 9 7/8 × 12 5/8 inches (25.1 × 32 cm)"
+    },
+    {
+      "label": "Credit Line",
+      "value": "Yale Center for British Art, Paul Mellon Collection"
+    },
+    {
+      "label": "Institution",
+      "value": "Yale Center for British Art"
+    },
+    {
+      "label": "Collection",
+      "value": "Prints and Drawings"
+    },
+    {
+      "label": "Call Number",
+      "value": "B1986.29.324"
+    }
+  ],
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "Metadata describing Yale Center for British Art collections is public domain under CC0. Copyright or other restrictions may apply to cultural works or images of those works in this record.",
+  "logo": "https://static.britishart.yale.edu/images/ycba_logo.jpg",
+  "related": {
+    "@id": "https://collections.britishart.yale.edu/catalog/tms:1965",
+    "format": "text/html"
+  },
+  "seeAlso": [
+    {
+      "@id": "https://harvester-bl.britishart.yale.edu/oaicatmuseum/OAIHandler?verb=GetRecord\u0026identifier=oai:tms.ycba.yale.edu:1965\u0026metadataPrefix=lido",
+      "foramt": "text/xml",
+      "profile": "http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd"
+    },
+    {
+      "@id": "http://collection.britishart.yale.edu/id/page/object/1965",
+      "foramt": "text/rdf+n3",
+      "profile": ""
+    }
+  ],
+  "sequences": [
+    {
+      "@id": "https://manifests.collections.yale.edu/v2/ycba/obj/1965/sequence/0",
+      "@type": "sc:Sequence",
+      "canvases": [
+        {
+          "@id": "https://manifests.collections.yale.edu/canvas/ycba/3f828b18-6837-4a4e-b29c-76288eb3bdbd",
+          "@type": "sc:Canvas",
+          "label": "recto",
+          "height": 4673,
+          "width": 5993,
+          "images": [
+            {
+              "@type": "oa:Annotation",
+              "@id": "https://manifests.collections.yale.edu/annotation/ycba/3f828b18-6837-4a4e-b29c-76288eb3bdbd",
+              "motivation": "sc:painting",
+              "resource": {
+                "@id": "https://images.collections.yale.edu/iiif/2/ycba:3f828b18-6837-4a4e-b29c-76288eb3bdbd/full/full/0/default.jpg",
+                "@type": "dctypes:Image",
+                "format": "image/jpeg",
+                "service": {
+                  "@context": "http://iiif.io/api/image/2/context.json",
+                  "@id": "https://images.collections.yale.edu/iiif/2/ycba:3f828b18-6837-4a4e-b29c-76288eb3bdbd",
+                  "profile": "http://iiif.io/api/image/2/level2.json"
+                },
+                "height": 4673,
+                "width": 5993
+              },
+              "on": "https://manifests.collections.yale.edu/canvas/ycba/3f828b18-6837-4a4e-b29c-76288eb3bdbd"
+            }
+          ],
+          "rendering": [
+            {
+              "@id": "https://media.collections.yale.edu/tiff/ycba/3f828b18-6837-4a4e-b29c-76288eb3bdbd.tif",
+              "label": "TIFF for download",
+              "format": "image/tiff"
+            }
+          ],
+          "thumbnail": {
+            "@id": "https://media.collections.yale.edu/thumbnail/ycba/3f828b18-6837-4a4e-b29c-76288eb3bdbd",
+            "@type": "dctypes:Image",
+            "width": 480,
+            "height": 374
+          },
+          "metadata": [
+            {
+              "label": "Image Use Rights",
+              "value": "No Copyright: You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission. (CC0 1.0)"
+            }
+          ]
+        },
+        {
+          "@id": "https://manifests.collections.yale.edu/canvas/ycba/d4c08a46-6bb4-43c3-825c-bea846fe2bfa",
+          "@type": "sc:Canvas",
+          "label": "recto",
+          "height": 6116,
+          "width": 8078,
+          "images": [
+            {
+              "@type": "oa:Annotation",
+              "@id": "https://manifests.collections.yale.edu/annotation/ycba/d4c08a46-6bb4-43c3-825c-bea846fe2bfa",
+              "motivation": "sc:painting",
+              "resource": {
+                "@id": "https://images.collections.yale.edu/iiif/2/ycba:d4c08a46-6bb4-43c3-825c-bea846fe2bfa/full/full/0/default.jpg",
+                "@type": "dctypes:Image",
+                "format": "image/jpeg",
+                "service": {
+                  "@context": "http://iiif.io/api/image/2/context.json",
+                  "@id": "https://images.collections.yale.edu/iiif/2/ycba:d4c08a46-6bb4-43c3-825c-bea846fe2bfa",
+                  "profile": "http://iiif.io/api/image/2/level2.json"
+                },
+                "height": 6116,
+                "width": 8078
+              },
+              "on": "https://manifests.collections.yale.edu/canvas/ycba/d4c08a46-6bb4-43c3-825c-bea846fe2bfa"
+            }
+          ],
+          "rendering": [
+            {
+              "@id": "https://media.collections.yale.edu/tiff/ycba/d4c08a46-6bb4-43c3-825c-bea846fe2bfa.tif",
+              "label": "TIFF for download",
+              "format": "image/tiff"
+            }
+          ],
+          "thumbnail": {
+            "@id": "https://media.collections.yale.edu/thumbnail/ycba/d4c08a46-6bb4-43c3-825c-bea846fe2bfa",
+            "@type": "dctypes:Image",
+            "width": 480,
+            "height": 363
+          },
+          "metadata": [
+            {
+              "label": "Image Use Rights",
+              "value": "No Copyright: You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission. (CC0 1.0)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

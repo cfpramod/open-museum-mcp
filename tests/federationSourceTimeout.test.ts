@@ -14,7 +14,6 @@ import { smithsonianFetcher } from '../src/fetchers/smithsonian.js';
 import { smkFetcher } from '../src/fetchers/smk.js';
 import { wellcomeFetcher } from '../src/fetchers/wellcome.js';
 import { wikimediaFetcher } from '../src/fetchers/wikimedia.js';
-import { ycbaFetcher } from '../src/fetchers/ycba.js';
 import type { Artwork } from '../src/types.js';
 
 function makeArtwork(id: string): Artwork {
@@ -261,7 +260,6 @@ describe('every live fetcher forwards the abort signal to its search request', (
     ['smk', smkFetcher],
     ['wellcome', wellcomeFetcher],
     ['wikimedia', wikimediaFetcher],
-    ['ycba', ycbaFetcher],
   ];
 
   it('covers every source that searches live', () => {

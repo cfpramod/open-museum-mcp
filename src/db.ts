@@ -75,6 +75,7 @@ export class Cache {
     this.db.exec('PRAGMA journal_mode = WAL');
     this.init();
     this.pruneExpired();
+    this.dropRetiredIds();
   }
 
   private init(): void {
@@ -370,6 +371,17 @@ export class Cache {
     return Array.from(byTag.entries())
       .map(([tag, coverage]) => ({ tag, label: titleCase(tag), coverage }))
       .sort((a, b) => a.tag.localeCompare(b.tag));
+  }
+
+  /**
+   * Remove rows under an id form an adapter no longer issues, so a cache filled
+   * by an earlier version cannot serve a record the adapter now reports as not
+   * found. YCBA ids were LUX UUIDs; they are now object numbers.
+   */
+  private dropRetiredIds(): void {
+    const uuid = 'ycba:________-____-____-____-____________';
+    this.db.prepare(`DELETE FROM objects WHERE id LIKE ?`).run(uuid);
+    this.db.prepare(`DELETE FROM query_cache WHERE ids_json LIKE ?`).run(`%"${uuid}"%`);
   }
 
   pruneExpired(): { objects: number; queries: number } {

@@ -113,7 +113,7 @@ export async function checkSource(fetcher, options = {}, env = process.env) {
     return {
       code,
       status: 'snapshot',
-      detail: `bundled snapshot, not a live check (${ids.length} results, record fetched and accepted)`,
+      detail: `bundled snapshot, search not checked live (${ids.length} results, record fetched and accepted)`,
     };
   }
   return { code, status: 'ok', detail: `${ids.length} results, record fetched and accepted` };
@@ -179,7 +179,7 @@ export function summarize(results) {
 export function formatSummary(results) {
   const c = summarize(results);
   const parts = [`${c.verified} verified live`];
-  if (c.snapshot) parts.push(`${c.snapshot} bundled snapshot (not a live check)`);
+  if (c.snapshot) parts.push(`${c.snapshot} bundled snapshot (search not checked live)`);
   if (c.skipped) parts.push(`${c.skipped} skipped (no key, not checked)`);
   parts.push(`${c.failing} failing`);
   return `${c.total} sources: ${parts.join(', ')}.`;
