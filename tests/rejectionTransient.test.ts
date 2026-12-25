@@ -17,7 +17,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const responses = JSON.parse(
   readFileSync(join(here, 'fixtures', 'rijksmuseum-attributed-dodo.json'), 'utf-8'),
 ).responses as Record<string, unknown>;
-const DODO = 'rijksmuseum:200109794';
+const DODO = 'rijksmuseum:200489255';
 const INFO = 'https://iiif.micr.io/docNe/info.json';
 
 let dir: string;
