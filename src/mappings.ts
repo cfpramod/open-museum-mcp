@@ -52,9 +52,10 @@ const ATTRIBUTION_PATTERNS: Array<{
 export function detectAttributionType(
   artistName: string | null | undefined,
 ): 'named' | 'anonymous' | 'workshop' | 'after' | 'attributed' | 'circle' | 'follower' {
-  if (!artistName || !artistName.trim()) return 'anonymous';
+  const credit = artistName?.trim();
+  if (!credit) return 'anonymous';
   for (const { test, type } of ATTRIBUTION_PATTERNS) {
-    if (test.test(artistName)) return type;
+    if (test.test(credit)) return type;
   }
   return 'named';
 }

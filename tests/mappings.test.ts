@@ -132,6 +132,10 @@ describe('detectAttributionType', () => {
       // A more exact word in the same credit still decides.
       ['Possibly after Raphael', 'after'],
       ['Possibly workshop of Rubens', 'workshop'],
+      // Space or a line break before the first word does not hide it.
+      ['\nPossibly John Hayter (English, 1800-after 1891)', 'attributed'],
+      ['  Style of Jacob van der Ulft', 'follower'],
+      [' Unknown maker', 'anonymous'],
       // Only at the start: here it hedges a second maker, not the first.
       ['Christoph Schwarz (German, 1545-1592)\nor possibly Jan Swart (Netherlandish, c. 1500-after 1533)', 'named'],
     ];
