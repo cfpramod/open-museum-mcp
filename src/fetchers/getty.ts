@@ -168,8 +168,8 @@ interface GettyRaw {
  * The media entity that carries an image's rights, or null where the Getty no
  * longer has it (404 or 410): normalize then keeps the record with its image
  * closed. Any other failure (network error, other status, a body that is not a
- * JSON object) throws, since a temporary failure must not be cached as "this
- * image is not open".
+ * VisualItem record, such as an error object sent with a 200) throws, since a
+ * temporary failure must not be cached as "this image is not open".
  */
 async function fetchMedia(id: string, url: string): Promise<unknown> {
   try {
@@ -177,7 +177,9 @@ async function fetchMedia(id: string, url: string): Promise<unknown> {
     if (res.status === 404 || res.status === 410) return null;
     if (!res.ok) throw new Error(`status ${res.status}`);
     const media: unknown = await res.json();
-    if (!media || typeof media !== 'object' || Array.isArray(media)) throw new Error('body is not a JSON object');
+    if (!media || typeof media !== 'object' || (media as { type?: unknown }).type !== 'VisualItem') {
+      throw new Error('body is not a VisualItem record');
+    }
     return media;
   } catch (err) {
     throw new Error(`Getty image rights request failed for ${id}: ${err instanceof Error ? err.message : String(err)}`);

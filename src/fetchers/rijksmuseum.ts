@@ -272,8 +272,9 @@ function placeName(placeLd: unknown): string {
 
 /**
  * The name of a production place, or '' where the museum has none to give: a 404
- * or 410, or a place record that carries no name. Any other failure throws, since
- * a temporary failure must not be cached as a work with no region.
+ * or 410, or a place record that carries no name. Any other failure, a body that
+ * is not a Place record included, throws, since a temporary failure must not be
+ * cached as a work with no region.
  */
 async function fetchPlaceName(id: string, uri: string): Promise<string> {
   try {
@@ -281,7 +282,7 @@ async function fetchPlaceName(id: string, uri: string): Promise<string> {
     if (res.status === 404 || res.status === 410) return '';
     if (!res.ok) throw new Error(`status ${res.status}`);
     const place: unknown = await res.json();
-    if (!isObj(place) || Array.isArray(place)) throw new Error('body is not a JSON object');
+    if (!isObj(place) || place.type !== 'Place') throw new Error('body is not a Place record');
     return placeName(place);
   } catch (err) {
     throw new Error(`Rijksmuseum place request failed for ${id}: ${err instanceof Error ? err.message : String(err)}`);
