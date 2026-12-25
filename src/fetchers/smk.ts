@@ -35,7 +35,6 @@ const SMK_FIELDS = [
 const reject = (id: string, reason: string, rawSnapshot: unknown): ValidationResult =>
   rejectFor('smk', id, reason, rawSnapshot);
 
-/** Pick a title: prefer an English title, else the first present. */
 // An empty list says SMK has nothing that matches; a body with no list says
 // nothing, so search and record requests both read their body here.
 async function readItems(res: Response, what: string): Promise<unknown[]> {
@@ -44,6 +43,7 @@ async function readItems(res: Response, what: string): Promise<unknown[]> {
   return body.items;
 }
 
+/** Pick a title: prefer an English title, else the first present. */
 function pickTitle(titles: unknown): string {
   if (!Array.isArray(titles)) return '';
   const entries = titles.filter((t): t is Record<string, unknown> => !!t && typeof t === 'object');

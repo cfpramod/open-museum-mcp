@@ -40,12 +40,6 @@ const DISPLAYABLE_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/gif',
 // MediaWiki never upscales past the original, so this is an upper bound, not a force.
 const WIKIMEDIA_DISPLAY_WIDTH = 2048;
 
-/**
- * Stable Commons render URL for a file at a given width. `Special:FilePath` 302s
- * to the rendered thumbnail; for a non-web original (TIFF/DjVu) that thumbnail is
- * a JPEG/PNG, so this yields a browser-displayable `full` without the upload-path
- * hash. Used as the fallback when imageinfo's `thumburl` is absent.
- */
 // MediaWiki reports its own failures (replication lag, search too busy,
 // internal errors) inside a 200. That answers nothing, so search and record
 // requests both read their body here.
@@ -56,6 +50,12 @@ async function readAnswer(res: Response, what: string): Promise<unknown> {
   return body;
 }
 
+/**
+ * Stable Commons render URL for a file at a given width. `Special:FilePath` 302s
+ * to the rendered thumbnail; for a non-web original (TIFF/DjVu) that thumbnail is
+ * a JPEG/PNG, so this yields a browser-displayable `full` without the upload-path
+ * hash. Used as the fallback when imageinfo's `thumburl` is absent.
+ */
 function commonsRenderUrl(pageTitle: string, width: number): string {
   const file = pageTitle.replace(/^File:/i, '').trim();
   if (!file) return '';
