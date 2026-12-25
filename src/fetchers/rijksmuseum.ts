@@ -17,7 +17,7 @@
 import { cleanArtistName, detectAttributionType, normalizeRegion } from '../mappings.js';
 import { normalizeMedium } from '../medium.js';
 import { isRightsUri, validateCommercialRights } from '../rights/commercialRights.js';
-import { fetchInfoJson, meetsPrintResolution } from '../iiif/client.js';
+import { fetchInfoJson, IiifHttpError, meetsPrintResolution } from '../iiif/client.js';
 import type { Artwork, ValidationResult } from '../types.js';
 import { derivePeriodFromYears, httpGet, pickMaxResolution, rejectFor } from './helpers.js';
 import { ARTIST_NAME_MAX, TITLE_MAX } from './sanitize.js';
@@ -366,8 +366,12 @@ export const rijksmuseumFetcher: Fetcher = {
               const info = await fetchInfoJson(serviceBase);
               width = info.width;
               height = info.height;
-            } catch {
-              /* dims unavailable — normalize will reject on the resolution gate */
+            } catch (err) {
+              // "The image is not there" is an answer: with no dimensions,
+              // normalize rejects on the print floor. Any other failure is
+              // temporary and fails this fetch, so no rejection is remembered.
+              const gone = err instanceof IiifHttpError && (err.status === 404 || err.status === 410);
+              if (!gone) throw err;
             }
             image = { serviceBase, fullUrl: accessPoint, width, height };
           }

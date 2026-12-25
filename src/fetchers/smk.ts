@@ -35,6 +35,14 @@ const SMK_FIELDS = [
 const reject = (id: string, reason: string, rawSnapshot: unknown): ValidationResult =>
   rejectFor('smk', id, reason, rawSnapshot);
 
+// An empty list says SMK has nothing that matches; a body with no list says
+// nothing, so search and record requests both read their body here.
+async function readItems(res: Response, what: string): Promise<unknown[]> {
+  const body = (await res.json()) as { items?: unknown } | null;
+  if (!Array.isArray(body?.items)) throw new Error(`SMK ${what}: no result list`);
+  return body.items;
+}
+
 /** Pick a title: prefer an English title, else the first present. */
 function pickTitle(titles: unknown): string {
   if (!Array.isArray(titles)) return '';
@@ -69,8 +77,7 @@ export const smkFetcher: Fetcher = {
 
     const res = await httpGet(url, { signal: options.signal });
     if (!res.ok) throw new Error(`SMK search failed: ${res.status}`);
-    const json = (await res.json()) as { items?: Array<{ object_number?: unknown }> };
-    const items = json.items ?? [];
+    const items = (await readItems(res, 'search failed')) as Array<{ object_number?: unknown }>;
     return items
       .map((it) => (typeof it.object_number === 'string' && it.object_number.length > 0
         ? `smk:${it.object_number}`
@@ -86,8 +93,8 @@ export const smkFetcher: Fetcher = {
     url.searchParams.set('fields', SMK_FIELDS);
     const res = await httpGet(url);
     if (!res.ok) throw new Error(`SMK get failed for ${id}: ${res.status}`);
-    const json = (await res.json()) as { items?: unknown[] };
-    return Array.isArray(json.items) && json.items[0] ? json.items[0] : null;
+    const items = await readItems(res, `get failed for ${id}`);
+    return items[0] ?? null;
   },
 
   normalize(raw: unknown): ValidationResult {

@@ -6,6 +6,7 @@ import { clevelandFetcher } from '../src/fetchers/cleveland.js';
 import { europeanaFetcher } from '../src/fetchers/europeana.js';
 import { gettyFetcher } from '../src/fetchers/getty.js';
 import { harvardFetcher } from '../src/fetchers/harvard.js';
+import { parismuseesFetcher } from '../src/fetchers/parismusees.js';
 import { metFetcher } from '../src/fetchers/met.js';
 import { FETCHER_REGISTRY } from '../src/fetchers/registry.js';
 import { rijksmuseumFetcher } from '../src/fetchers/rijksmuseum.js';
@@ -13,7 +14,6 @@ import { smithsonianFetcher } from '../src/fetchers/smithsonian.js';
 import { smkFetcher } from '../src/fetchers/smk.js';
 import { wellcomeFetcher } from '../src/fetchers/wellcome.js';
 import { wikimediaFetcher } from '../src/fetchers/wikimedia.js';
-import { ycbaFetcher } from '../src/fetchers/ycba.js';
 import type { Artwork } from '../src/types.js';
 
 function makeArtwork(id: string): Artwork {
@@ -215,7 +215,10 @@ describe('per-source search timeout', () => {
   it.each([2 ** 31, 2 ** 31 + 1, 1e12, Number.MAX_VALUE])(
     'a bound above the largest timer delay (%s) does not fire at once',
     async (huge) => {
-      const { federation } = build([hangsIgnoringSignal('met'), answers('aic', ['aic:2'])], { sourceTimeoutMs: huge });
+      const { federation } = build([hangsIgnoringSignal('met'), answers('aic', ['aic:2'])], {
+        sourceTimeoutMs: huge,
+        searchDeadlineMs: huge,
+      });
       let settled = false;
       const pending = federation.search(params()).then((r) => {
         settled = true;
@@ -231,7 +234,10 @@ describe('per-source search timeout', () => {
   );
 
   it('the largest timer delay itself is accepted unchanged', async () => {
-    const { federation } = build([hangsIgnoringSignal('met'), answers('aic', ['aic:2'])], { sourceTimeoutMs: 2 ** 31 - 1 });
+    const { federation } = build([hangsIgnoringSignal('met'), answers('aic', ['aic:2'])], {
+      sourceTimeoutMs: 2 ** 31 - 1,
+      searchDeadlineMs: 2 ** 31 - 1,
+    });
     const pending = federation.search(params());
     await vi.advanceTimersByTimeAsync(60_000);
     await vi.advanceTimersByTimeAsync(2 ** 31 - 1);
@@ -248,12 +254,12 @@ describe('every live fetcher forwards the abort signal to its search request', (
     ['getty', gettyFetcher],
     ['harvard', harvardFetcher],
     ['met', metFetcher],
+    ['parismusees', parismuseesFetcher],
     ['rijksmuseum', rijksmuseumFetcher],
     ['smithsonian', smithsonianFetcher],
     ['smk', smkFetcher],
     ['wellcome', wellcomeFetcher],
     ['wikimedia', wikimediaFetcher],
-    ['ycba', ycbaFetcher],
   ];
 
   it('covers every source that searches live', () => {
@@ -264,6 +270,7 @@ describe('every live fetcher forwards the abort signal to its search request', (
   beforeEach(() => {
     vi.stubEnv('EUROPEANA_API_KEY', 'test-key');
     vi.stubEnv('HARVARD_API_KEY', 'test-key');
+    vi.stubEnv('PARISMUSEES_API_KEY', 'test-key');
     vi.stubEnv('SMITHSONIAN_API_KEY', 'test-key');
   });
   afterEach(() => {

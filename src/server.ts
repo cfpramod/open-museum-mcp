@@ -7,7 +7,6 @@ import {
   ListToolsRequestSchema,
   ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
-import dotenv from 'dotenv';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -30,6 +29,7 @@ import { clevelandFetcher } from './fetchers/cleveland.js';
 import { europeanaFetcher } from './fetchers/europeana.js';
 import { gettyFetcher } from './fetchers/getty.js';
 import { harvardFetcher } from './fetchers/harvard.js';
+import { parismuseesFetcher } from './fetchers/parismusees.js';
 import { metFetcher } from './fetchers/met.js';
 import { ngaFetcher } from './fetchers/nga.js';
 import { rijksmuseumFetcher } from './fetchers/rijksmuseum.js';
@@ -40,16 +40,11 @@ import { wellcomeFetcher } from './fetchers/wellcome.js';
 import { wikimediaFetcher } from './fetchers/wikimedia.js';
 import { ycbaFetcher } from './fetchers/ycba.js';
 import type { Fetcher } from './fetchers/types.js';
+import { loadEnv } from './loadEnv.js';
 import { VERSION } from './version.js';
 
-// Load env vars before reading any keys. Cwd `.env` (developer flow) wins
-// over `~/.open-museum-mcp/.env` (production / MCP-client-launched flow);
-// dotenv ignores files that don't exist, so missing-file is not an error.
-// `quiet: true` suppresses dotenv's "◇ injected env" stdout chatter, which
-// otherwise corrupts the MCP stdio transport (any non-JSON-RPC stdout
-// breaks the client's parser).
-dotenv.config({ quiet: true });
-dotenv.config({ quiet: true, path: join(homedir(), '.open-museum-mcp', '.env') });
+// Load env vars before reading any keys (see loadEnv for the order and why).
+loadEnv();
 
 const FETCHERS: Record<string, Fetcher> = {
   [metFetcher.code]: metFetcher,
@@ -74,8 +69,9 @@ const FETCHERS: Record<string, Fetcher> = {
   // Getty Museum — FEDERATE via the public SPARQL endpoint (no REST search or
   // bulk dump exists); per-record REST hydration, keyless, no key required.
   [gettyFetcher.code]: gettyFetcher,
-  // Yale Center for British Art: FEDERATE via Yale's LUX search API; rights read
-  // per object from the YCBA IIIF manifest, keyless, no key required.
+  // Yale Center for British Art: search runs over a bundled index harvested from
+  // the museum's OAI-PMH service; rights and images are read live per object from
+  // its IIIF manifest. Keyless.
   [ycbaFetcher.code]: ycbaFetcher,
 };
 
@@ -110,6 +106,17 @@ if (process.env.HARVARD_API_KEY) {
 } else {
   console.error(
     '[open-museum-mcp] HARVARD_API_KEY not set; Harvard Art Museums fetcher disabled. Set it in ~/.open-museum-mcp/.env or your shell to enable.',
+  );
+}
+
+// Paris Musées requires a free account token. The public API allows 1,000
+// requests a day, so the fetcher batches: normally two requests per search,
+// whatever the result count. Rights are per image (CC0 only).
+if (process.env.PARISMUSEES_API_KEY) {
+  FETCHERS[parismuseesFetcher.code] = parismuseesFetcher;
+} else {
+  console.error(
+    '[open-museum-mcp] PARISMUSEES_API_KEY not set; Paris Musées fetcher disabled. Set it in ~/.open-museum-mcp/.env or your shell to enable.',
   );
 }
 
@@ -170,6 +177,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
       name: 'search_artworks',
+      title: 'Search open-access artworks',
+      annotations: { readOnlyHint: true, openWorldHint: true },
       description:
         'Search across registered open-access museum collections. Returns artwork records that pass source-specific rights verification (ambiguous records excluded by default). Supports an optional date-range filter for researcher queries like "Dutch genre painting 1640–1680".',
       inputSchema: {
@@ -179,7 +188,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           museum: {
             type: 'string',
             description:
-              'Optional museum code. Always available: met, cleveland, aic, rijksmuseum, walters, smk, wellcome, nga, getty, ycba, wikimedia (Commons). Key-gated: europeana (EUROPEANA_API_KEY), smithsonian (SMITHSONIAN_API_KEY), harvard (HARVARD_API_KEY). Omit to search every registered source.',
+              'Optional museum code. Always available: met, cleveland, aic, rijksmuseum, walters, smk, wellcome, nga, getty, ycba, wikimedia (Commons). Key-gated: europeana (EUROPEANA_API_KEY), smithsonian (SMITHSONIAN_API_KEY), harvard (HARVARD_API_KEY), parismusees (PARISMUSEES_API_KEY). Omit to search every registered source.',
           },
           has_image: {
             type: 'boolean',
@@ -225,6 +234,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'get_artwork',
+      title: 'Get an artwork by ID',
+      annotations: { readOnlyHint: true, openWorldHint: true },
       description: 'Fetch a single artwork by its normalized ID (e.g. met:436533).',
       inputSchema: {
         type: 'object',
@@ -236,6 +247,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'cite',
+      title: 'Cite an artwork',
+      annotations: { readOnlyHint: true, openWorldHint: true },
       description:
         'Render a citation for an artwork. Styles: "full" (artist, title, date, museum, license, URL), "caption" (image caption form), "short" (inline reference).',
       inputSchema: {
@@ -253,6 +266,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'discover_random',
+      title: 'Discover a random artwork',
+      annotations: { readOnlyHint: true, openWorldHint: true },
       description:
         'Pick one random artwork from the local cache that matches the given constraints. Useful for breaking out of repetitive search territory (e.g. surface a random Edo-period work to satisfy a no-back-to-back-European-pre-1900 pairing rule). On a cold cache with `region` or `period` constraints provided, auto-seeds via a small search_artworks call derived from those constraints before sampling — so first-time use works without manually warming the cache. Without constraints, returns a hint to run search_artworks first.',
       inputSchema: {
@@ -280,6 +295,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'list_traditions',
+      title: 'List cached regions and periods',
+      annotations: { readOnlyHint: true, openWorldHint: false },
       description:
         'List the regions and periods present in non-expired cached records, with per-museum record counts. Helps you see which traditions are well-represented before searching, and where holdings are sparse. Returns { regions, periods } where each entry has { tag, label, coverage: { museumCode: count } }. On an empty cache, returns a hint to run search_artworks first — list_traditions is a meta-tool over what you have already collected, not a search trigger.',
       inputSchema: {
@@ -289,6 +306,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'facets',
+      title: 'Facet counts for a search',
+      annotations: { readOnlyHint: true, openWorldHint: true },
       description:
         'Return available facet values and counts for a query: medium categories, century date-buckets, top artists, and colour families. Counts are computed over a BOUNDED candidate window of up to ~150 rights-verified records per museum (not the entire corpus), so they reflect the head of the result set, not exhaustive totals. Only values actually present in that window are returned (no empty buckets). Use the returned medium/colorFamily values with search_artworks({ ..., medium, color_family }) to drill down.',
       inputSchema: {
@@ -305,6 +324,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'clearance_record',
+      title: 'Get a Clearance Manifest',
+      annotations: { readOnlyHint: true, openWorldHint: true },
       description:
         'Emit a portable, fail-closed Clearance Manifest (rights-clearance + provenance + citation) for an artwork id, wrapped in a byte-exact Tier-0 integrity envelope: the manifest is carried as an exact UTF-8 JSON string in `payload`, with a SHA-256 over those exact bytes in `integrity.hash`. Consumers hash the payload string verbatim, then JSON.parse it to read. A non-cleared work — rejected by the rights gate, an unknown museum, or an invalid id — returns a definitive DENY manifest, not an error: a deny is a valid answer. Conforms to the in-repo Clearance Manifest spec at spec/clearance/v0.1 (openclearance.org/v0.1).',
       inputSchema: {
@@ -326,7 +347,7 @@ async function handleSearch(args: unknown) {
   const params = SearchParamsSchema.parse(args);
   try {
     const result = await federation.search(params);
-    const failed = totalFailureResult('search_artworks', result.sources);
+    const failed = totalFailureResult('search_artworks', result.sources, result.count);
     if (failed) return failed;
     return {
       content: [
@@ -348,7 +369,8 @@ async function handleFacets(args: unknown) {
   const params = SearchParamsSchema.parse(args);
   try {
     const result = await federation.facets(params);
-    const failed = totalFailureResult('facets', result.sources);
+    const counted = result.medium.reduce((n, m) => n + m.count, 0);
+    const failed = totalFailureResult('facets', result.sources, counted);
     if (failed) return failed;
     return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] };
   } catch (err) {

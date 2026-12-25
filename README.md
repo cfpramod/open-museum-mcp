@@ -31,7 +31,7 @@ There are excellent single-museum servers (`metmuseum-mcp`, `rijksmuseum-mcp`, `
 
 ## What you get
 
-- **Many museums, one query.** The Met, Rijksmuseum (direct), the Smithsonian, Cleveland, the Art Institute of Chicago, SMK (National Gallery of Denmark), the Walters, Wellcome Collection, the National Gallery of Art (Washington), Harvard Art Museums, the J. Paul Getty Museum, the Yale Center for British Art, Wikimedia Commons, and Europeana are live, keyless where the museum allows it and opt-in via a free API key where required, and the list keeps growing.
+- **Many museums, one query.** The Met, Rijksmuseum (direct), the Smithsonian, Cleveland, the Art Institute of Chicago, SMK (National Gallery of Denmark), the Walters, Wellcome Collection, the National Gallery of Art (Washington), Harvard Art Museums, the J. Paul Getty Museum, the Yale Center for British Art, the 14 museums of Paris Musées, Wikimedia Commons, and Europeana are live, keyless where the museum allows it and opt-in via a free API key where required, and the list keeps growing.
 - **Strict deny on ambiguity.** Records are validated against per-museum rights rules in code. Missing or unclear indicators drop the record; nothing is defaulted to "open".
 - **Catalog-grade metadata.** A dynasty-aware date parser handles Tang, Edo, Safavid, Mughal and the rest. Regions normalize across museums. Attribution separates named artists from anonymous, workshop, "after", and attributed works. Date-range filter on `search_artworks` for queries like *Dutch genre painting 1640–1680*.
 - **Citation-ready output.** Three citation styles (`full`, `caption`, `short`) generated deterministically from the same record — paste straight into a paper, a slide caption, or an inline reference.
@@ -96,6 +96,23 @@ For supported clients, no JSON, no Node, no npm — pick your client:
 - **Claude Desktop:** [Download `open-museum-mcp.mcpb`](https://github.com/cfpramod/open-museum-mcp/releases/latest/download/open-museum-mcp.mcpb) from the latest release and double-click it. Claude Desktop opens the bundle and installs the server in one step.
 - **VS Code:** [Install in VS Code](vscode:mcp/install?%7B%22name%22%3A%22open-museum-mcp%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22open-museum-mcp%22%5D%7D) — opens VS Code with the install dialog prefilled (requires the GitHub Copilot Chat extension).
 - **Cursor:** [Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=open-museum-mcp&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9wZW4tbXVzZXVtLW1jcCJdfQ==) — same idea, Cursor-flavoured (MCP support is built in).
+
+### Claude Code
+
+Install it as a plugin. This repository is its own single-plugin marketplace:
+
+```sh
+claude plugin marketplace add cfpramod/open-museum-mcp
+claude plugin install open-museum-mcp@open-museum
+```
+
+Or add just the server, without the plugin wrapper:
+
+```sh
+claude mcp add open-museum -- npx -y open-museum-mcp
+```
+
+Either way, `npx` fetches and runs the published package on first launch. The plugin pins an exact version, so an update arrives when the plugin does; the `claude mcp add` form follows the latest release.
 
 ### JSON config (any MCP client)
 
@@ -193,7 +210,8 @@ For anonymous works (e.g. a Tang dynasty funerary vessel), the artist field beco
 
 - The Met API has no batch endpoint for object retrieval. A `search_artworks` call with `limit: 10` makes one search request plus up to ten parallel object fetches (eleven HTTP round trips total on a cold cache). On warm cache the search is one round trip and most objects are local.
 - Where possible, search-side filters are pushed to the museum (`isPublicDomain=true` is sent with every Met search) so the rights gate has fewer rejections to handle.
-- Object records are cached for 90 days (artworks don't change). Search result IDs are cached for 14 days (museums add new open-access objects regularly).
+- Object records are cached for 90 days (artworks don't change). Search result IDs are cached for 14 days (museums add new open-access objects regularly). A record the rights gate turns down is remembered for one hour, by the engine version that rejected it, so repeat searches do not download it again; a failed request is never remembered as a rejection.
+- A `search_artworks` or `facets` call answers within 30 seconds by default (`searchDeadlineMs` for library hosts), with the records that have arrived; a source still owing records is listed as `timeout`. At most 8 record fetches run at once across all sources.
 
 ## Verification model
 
@@ -214,6 +232,7 @@ This is the heart of the project. Each museum exposes rights information in its 
 | National Gallery of Art (Washington) | `published_images.openaccess` (CSV flag) | `=== "1"` on the primary image (NGA's CC0 open-access programme); image-bearing required |
 | Harvard Art Museums | `imagepermissionlevel` (integer) | `=== 0` (open access). Harvard publishes no CC0/PD declaration, so the rights are surfaced honestly as `OTHER` / open-access — not promoted to CC0/PD. Records are never cached (Harvard ToS) |
 | J. Paul Getty Museum | two independent checks: the object's own `subject_to` (collection metadata), and the shown image's own media-entity `subject_to` (Open Content Program) | both must classify as the CC0 URI to accept an open, embeddable image; metadata-only records (object CC0, image not) are still accepted, with `imageOpenAccess: false` and no `imageUrls.full` — never inherited from one level to the other |
+| Paris Musées | each image's `fieldImageLibre` (boolean) and `fieldImageDroits` (rights statement), per image in `fieldVisuels` | an image must have `fieldImageLibre === true` **and** a `fieldImageDroits` that matches in full one of the CC0 wordings seen on live records, with an https image URL on the collections host; that image is the one surfaced. Either signal alone rejects, as does a qualified statement such as `CC0-NC`. `metadataOpenAccess` is `false`: the CC0 release covers the image reproductions, and no licence for the catalogue metadata is published |
 | Yale Center for British Art | two checks in the object's own IIIF manifest: the manifest's `Copyright Statement` and the image canvas's `Image Use Rights` | the Copyright Statement must be exactly `Public Domain` **and** the Image Use Rights must be exactly YCBA's CC0 1.0 statement; if either is missing, unreadable, or the two disagree, the record is rejected. Accepted records are emitted as `CC0`, the museum's own dedication of the image. The manifest-level `license` is not read as a rights signal, because it describes the catalogue metadata |
 
 The Walters is the one INGEST source: its API closed in 2023, so it ships as a committed CC0 bundle (`src/data/walters.json`, regenerated by `scripts/build-walters-index.ts`) rather than a live API. Because the dump carries no per-object rights flag, the accept condition substitutes the museum's blanket CC0 grant **plus a defensive pre-1928 + image gate** — strict on the ambiguous modern tail.
@@ -239,15 +258,16 @@ This is what "rights-verified" means here: validated against published museum me
 | Art Institute of Chicago | `aic` | none | ✅ v0.2 — `imageUrls.hotlinkRestricted: true` (IIIF CDN is browser-only; use `source.pageUrl` in server contexts) |
 | Wikimedia Commons | `wikimedia` | none | ✅ v0.3 |
 | Europeana | `europeana` | API key (free, per-user) | ✅ v0.4 |
+| Smithsonian Open Access | `smithsonian` | API key (free) | ✅ v0.11 |
+| Rijksmuseum | `rijksmuseum` | none | ✅ v0.12 |
 | Walters Art Museum | `walters` | none (bundled CC0 dataset) | ✅ v0.14 |
 | SMK (National Gallery of Denmark) | `smk` | none | ✅ v0.14 |
 | Wellcome Collection | `wellcome` | none | ✅ v0.14 |
 | National Gallery of Art (Washington) | `nga` | none (bundled CC0 dataset) | ✅ v0.15 |
 | Harvard Art Museums | `harvard` | API key (free) | ✅ v0.15 |
 | J. Paul Getty Museum | `getty` | none | ✅ v0.17 — two-tier rights: collection metadata is CC0, but each image's rights are verified independently (~91k of ~168k objects have an Open Content Program image; the rest are metadata-only) |
-| Yale Center for British Art | `ycba` | none | ✅ Unreleased: federated through Yale's LUX platform; rights read per object from the YCBA IIIF manifest |
-| Smithsonian Open Access | `si` | API key (free) | 📋 v2 |
-| Rijksmuseum | `rijks` | API key (free) | 📋 v2 |
+| Paris Musées (14 City of Paris museums) | `parismusees` | API key (free account token) | ✅ v0.22: per-image CC0 gate; normally two requests per search (public quota is 1,000 a day) |
+| Yale Center for British Art | `ycba` | none | ✅ bundled search index (OAI-PMH); rights and images read per object from the YCBA IIIF manifest when a record is fetched, then cached |
 
 **On Wikimedia Commons:** Commons is a federation, not a single museum. Rights are per-file. The adapter accepts only `cc0` and the worldwide public-domain templates (`pd`, `pd-art`, `pd-old*`, `pdm`, `pdm-*`); CC-BY, CC-BY-SA, and other attribution-or-restriction licences are rejected even though they're "free", because the per-museum gate model doesn't carry the obligations they impose. Jurisdiction-scoped public-domain tokens (`pd-us*`, `pd-1923`, and similar US-only templates) are also rejected: an accepted record is stamped as a worldwide determination, so a US-only signal must not be promoted to a worldwide claim — the same strict-default-deny reason the Europeana gate rejects `NoC-US`. Adding Commons unlocks works whose home museums don't have public APIs (Bruegel at the Royal Museums of Fine Arts of Belgium, the National Gallery in London pre-API, regional museums worldwide) — at the cost of a thinner metadata layer than the structured-API museums provide. Region and period are not surfaced for Wikimedia records until v0.7 adds Wikidata enrichment.
 
@@ -255,7 +275,9 @@ This is what "rights-verified" means here: validated against published museum me
 
 **On the Getty Museum:** Getty publishes its collection as Linked.Art (CIDOC-CRM) JSON-LD, not a flat REST search API — there is no keyword-search or bulk-list endpoint, only fetch-by-known-ID and a public SPARQL endpoint. The adapter searches via SPARQL (title and artist-name text matching) and hydrates each result over REST, same per-result cost model as the Met's per-object fan-out — never a full-collection crawl. Rights are genuinely two-tier: collection metadata (title, artist, date) is CC0 across the dataset, but each image is independently rights-checked against its own media entity, since Getty's Open Content Program covers roughly 91,000 of the museum's ~168,000 objects — the remainder have open metadata but a still-copyrighted image. Records in that remainder are accepted (not rejected) with `imageOpenAccess: false` and no `imageUrls.full`, matching how this project treats every genuinely two-tier source.
 
-**On the Yale Center for British Art:** YCBA's collection is searched through LUX, Yale's Linked Art platform, using its JSON search API, with every query scoped to works YCBA holds. A LUX record carries no rights field of its own, so each result is hydrated in two hops: the LUX record, then the YCBA IIIF manifest it links to. YCBA publishes rights at two levels of that manifest, a per-object Copyright Statement and a per-image Image Use Rights statement, and the gate requires both to say the work is open (`Public Domain` and CC0 1.0) before it accepts the record. Works YCBA lists as in copyright, or with copyright undetermined, are rejected. Images are served from Yale's IIIF image server. The adapter keeps its own request concurrency below the federation default and retries transient upstream errors with backoff.
+**On the Yale Center for British Art:** search runs over a bundled index (`src/data/ycba.json.gz`) of catalogue metadata harvested from the museum's OAI-PMH (LIDO) service: paintings, sculpture, prints and drawings that the museum records as public domain and that link an image manifest. The index decides nothing about rights. When a record is fetched it is checked against the object's IIIF manifest, read from Yale at that moment; an accepted record is then served from the cache, with the time of that check in `license.verifiedAt`, until the entry expires (90 days in the bundled SQLite cache). Yale publishes rights at two levels, a per-object Copyright Statement and a per-image Image Use Rights statement; the gate requires both to say the work is open (`Public Domain` and CC0 1.0). Ids are the museum's object numbers, as in its collection URLs (`ycba:5007`). A work that is not in the index is answered as not found in it, which says nothing about its rights. To refresh the index, run `npx tsx scripts/harvest-ycba.ts <dir>` and then `npx tsx scripts/build-ycba-index.ts <dir>`. Use a new, empty directory for each full harvest: a directory that holds completion markers counts as already harvested, so nothing is fetched again. After a rebuild, set the adapter's `searchRevision` to the value the test expects (the harvest date and a digest of the entries), so cached answers from the previous index are not reused. A full harvest takes a few hours. Images are served from Yale's IIIF image server.
+
+**On Paris Musées:** one adapter covers the City of Paris's 14 museums, including the Petit Palais, Carnavalet, the Musée d'Art Moderne de Paris, Palais Galliera and the Maisons de Victor Hugo, through their GraphQL API. Create an account at [apicollections.parismusees.paris.fr](https://apicollections.parismusees.paris.fr/), add a token under *Mon compte* > *Modifier* > *Auth Tokens*, and set `PARISMUSEES_API_KEY`; without it the fetcher silently disables itself. Records are in French, so French queries (`cheval`, `soleil couchant`) recall far better than English ones. Rights are per image: only images in the museum's CC0 Open Content release are accepted, and the full image is the original file (about 3MB for a painting), because the public API offers no smaller derivative. The public API allows 1,000 requests a day, so a search normally costs two (a full-text search, then one batched fetch of every hit that keeps only CC0 records), one when nothing matches, and one more for each request retried after a server error; a lookup by id not seen in a recent search costs one. The museums' terms of use ask anyone reusing their images or texts to credit "Paris Musées" and link to the collections site, so the `full` and `caption` citations read `Paris Musées / <museum>` and end with the work's page there.
 
 ## Suggest a museum
 
