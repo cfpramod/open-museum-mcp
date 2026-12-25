@@ -42,7 +42,7 @@ const ATTRIBUTION_PATTERNS: Array<{
   { test: /\bcircle of\b/i, type: 'circle' },
   { test: /\bfollower of\b/i, type: 'follower' },
   // Not "after <year>": that is a maker's date ("Joshua Johnson (American, c. 1763–after 1825)"), not a copy.
-  { test: /\bafter\b(?!\s+(?:c\.?\s*|ca\.?\s*|circa\s+)?\d{3,4}\b)/i, type: 'after' },
+  { test: /\bafter\b(?!\s+(?:c\.?\s*|ca\.?\s*|circa\s+|about\s+)?\d{3,4}\b)/i, type: 'after' },
   // A credit that opens with a hedge is never the maker's own work outright. Listed late, so a more exact word wins.
   { test: /^(style|manner|imitator) of\b/i, type: 'follower' },
   { test: /^(possibly|probably)\b/i, type: 'attributed' },
