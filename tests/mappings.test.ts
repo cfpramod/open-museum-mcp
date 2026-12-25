@@ -109,6 +109,45 @@ describe('detectAttributionType', () => {
     expect(detectAttributionType('After Goya')).toBe('after');
   });
 
+  it('does not read "after <year>" in a maker\'s dates as a copy (live AIC records)', () => {
+    for (const s of [
+      'Joshua Johnson (American, c. 1763–after 1825)',
+      'Francesco Durantino\nItalian, active 1543-after 1553',
+      'Example Maker (Chinese, active after c. 1336)',
+      'Example Maker (Greek, after ca. 540 BCE)',
+      'Example Maker (Italian, after circa 1500)',
+    ]) {
+      expect(detectAttributionType(s), s).toBe('named');
+    }
+  });
+
+  it('does not read a credit that opens with a hedge as named (live AIC records)', () => {
+    const cases: Array<[string, string]> = [
+      ['Possibly John Hayter \nEnglish, 1800-after 1891', 'attributed'],
+      ['Probably by William Hough', 'attributed'],
+      ['Style of Jacob van der Ulft\nDutch, 1627-after 1688', 'follower'],
+      ['Manner of Rembrandt', 'follower'],
+      ['Imitator of Turner', 'follower'],
+      // A more exact word in the same credit still decides.
+      ['Possibly after Raphael', 'after'],
+      ['Possibly workshop of Rubens', 'workshop'],
+      // Only at the start: here it hedges a second maker, not the first.
+      ['Christoph Schwarz (German, 1545-1592)\nor possibly Jan Swart (Netherlandish, c. 1500-after 1533)', 'named'],
+    ];
+    for (const [s, type] of cases) expect(detectAttributionType(s), s).toBe(type);
+  });
+
+  it('still reads a real "after" beside dates, or before a century or decade', () => {
+    for (const s of [
+      'After Joshua Johnson (American, c. 1763–after 1825)',
+      'Example Printmaker (Italian, 1500–after 1560), after Raphael (Italian, 1483–1520)',
+      'Unknown maker, after 1500s model',
+      'Example Maker, after 18th-century design',
+    ]) {
+      expect(detectAttributionType(s), s).toBe('after');
+    }
+  });
+
   it('returns "named" for null/undefined', () => {
     // Type-relaxed call to exercise the runtime guard.
     expect(detectAttributionType(null)).toBe('anonymous');
