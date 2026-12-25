@@ -14,14 +14,16 @@
  *   artistName   ≤ 200 chars   — full attribution strings incl. birth/death
  */
 
-const HTML_ENTITIES: Record<string, string> = {
-  amp: '&',
-  quot: '"',
-  apos: "'",
-  lt: '<',
-  gt: '>',
-  nbsp: ' ',
-};
+// A Map, not an object: an object also answers to names it inherits, so
+// "&constructor;" would decode to the source text of a function.
+const HTML_ENTITIES: ReadonlyMap<string, string> = new Map([
+  ['amp', '&'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['lt', '<'],
+  ['gt', '>'],
+  ['nbsp', ' '],
+]);
 
 // Decode a numeric character reference only when it names a Unicode scalar
 // value (0..0x10FFFF, excluding the surrogate range 0xD800..0xDFFF). Anything
@@ -34,7 +36,7 @@ function decodeCodePoint(ref: string, codePoint: number): string {
 
 function decodeEntities(s: string): string {
   return s
-    .replace(/&([a-z]+);/gi, (m, name: string) => HTML_ENTITIES[name.toLowerCase()] ?? m)
+    .replace(/&([a-z]+);/gi, (m, name: string) => HTML_ENTITIES.get(name.toLowerCase()) ?? m)
     .replace(/&#(\d+);/g, (m, code: string) => decodeCodePoint(m, parseInt(code, 10)))
     .replace(/&#x([0-9a-f]+);/gi, (m, hex: string) => decodeCodePoint(m, parseInt(hex, 16)));
 }
