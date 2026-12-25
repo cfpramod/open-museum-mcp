@@ -11,6 +11,8 @@ import { rijksmuseumFetcher } from '../src/fetchers/rijksmuseum.js';
 import { wikimediaFetcher } from '../src/fetchers/wikimedia.js';
 import { europeanaFetcher } from '../src/fetchers/europeana.js';
 import { smkFetcher } from '../src/fetchers/smk.js';
+import { createYcbaFetcher } from '../src/fetchers/ycba.js';
+import { parseYcbaLidoPage } from '../scripts/ycba-lido.js';
 import type { Fetcher } from '../src/fetchers/types.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -128,6 +130,52 @@ describe('an error inside a successful search response is not "no results"', () 
       expect(result.sources).toMatchObject([{ museum, status: 'error' }]);
       expect(requests).toBe(call);
     }
+  });
+});
+
+describe('a failed manifest request at YCBA is not a rejection', () => {
+  const records = parseYcbaLidoPage(readFileSync(join(here, 'fixtures', 'ycba-lido-listrecords.xml'), 'utf-8'));
+  const manifest = readFileSync(join(here, 'fixtures', 'ycba-manifest-5007.json'), 'utf-8');
+  const ID = 'ycba:5007';
+
+  /** Serves the manifest, answering the first `times` requests with `failure`. */
+  function searchStubbs(failure: () => Response, times: number) {
+    let remaining = times;
+    vi.stubGlobal('fetch', async () => (remaining-- > 0 ? failure() : new Response(manifest, { status: 200 })));
+    const ycba = createYcbaFetcher(() => ({ meta: {}, objects: records }));
+    return () =>
+      createFederation({ fetchers: { ycba: { ...ycba, search: async () => [ID] } }, cache }).search(
+        SearchParamsSchema.parse({ query: 'horse' }),
+      );
+  }
+
+  const status = (code: number) => () => new Response('', { status: code });
+  // The count is every attempt one search makes: retried statuses get three.
+  const failures: [string, () => Response, number][] = [
+    ['429', status(429), 3],
+    ['503', status(503), 3],
+    ['403', status(403), 1],
+    ['a bot challenge (202, no JSON)', () => new Response('<html>', { status: 202 }), 3],
+    ['a 200 that is not a manifest', () => new Response('{"error":"unavailable"}', { status: 200 }), 1],
+    [
+      'a timeout',
+      () => {
+        throw new DOMException('timed out', 'TimeoutError');
+      },
+      3,
+    ],
+  ];
+
+  it.each(failures)('finds the work on the next search after %s', async (_name, failure, times) => {
+    const search = searchStubbs(failure, times);
+    expect((await search()).count).toBe(0);
+    expect(cache.getRejection(ID)).toBeNull();
+    expect((await search()).count).toBe(1);
+  });
+
+  it.each([404, 410])('remembers the rejection when the manifest is withdrawn (%i)', async (code) => {
+    await searchStubbs(status(code), 1)();
+    expect(cache.getRejection(ID)).not.toBeNull();
   });
 });
 
