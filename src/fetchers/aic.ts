@@ -185,9 +185,9 @@ function splitCredits(display: string): Credit[] {
       const newline = display.indexOf('\n', i);
       const end = newline < 0 ? display.length : newline;
       const line = display.slice(i, end).trim();
-      const named = credits.slice(creditsBeforeName);
+      const named = isNationalityAndDates(line) ? credits.slice(creditsBeforeName) : [];
       // "Utagawa Kunisada I (Toyokuni III)": a bracket without dates is part of the name.
-      if (named.length > 0 && isNationalityAndDates(line) && named.every((n) => !/[\d,]/.test(n.bracket ?? ''))) {
+      if (named.length > 0 && named.every((n) => !/[\d,]/.test(n.bracket ?? ''))) {
         credits.splice(creditsBeforeName, named.length, {
           text: name,
           // "Dutch, 1571–1628)"
@@ -221,7 +221,10 @@ function splitCredits(display: string): Credit[] {
 
 // Words that say nothing about who a credit names.
 const NAME_PARTICLES = new Set(
-  'a after and by da de der des di du in la le of the van von attributed designed made possibly printed probably published'.split(' '),
+  (
+    'a after and by da de der des di du in la le of the van von attributed circle designed follower imitator made ' +
+    'manner possibly printed probably published pupil style'
+  ).split(' '),
 );
 
 function nameWords(s: string): Set<string> {

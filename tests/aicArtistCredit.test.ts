@@ -366,6 +366,22 @@ describe('AIC credits with the nationality and dates on the line below the name'
     expect(artistOf(display, title).lifespan).toBe(lifespan);
   });
 
+  it.each(['Circle', 'Follower', 'Imitator', 'Manner', 'Pupil', 'Style'])(
+    'does not match "%s of" one artist with the same words before another (as in aic:112615)',
+    (word) => {
+      const { nationality, lifespan } = artistOf(
+        `${word} of Stefano della Bella\nItalian, 1610-1664`,
+        `${word} of Jacques Callot`,
+      );
+      expect({ nationality, lifespan }).toEqual({ nationality: undefined, lifespan: undefined });
+    },
+  );
+
+  it('finds the artist a follower is named after (aic:82678)', () => {
+    const display = 'Attributed to William Blake (English, 1757-1827)\nor a follower of William Blake';
+    expect(artistOf(display, 'Follower of William Blake').lifespan).toBe('1757-1827');
+  });
+
   it('drops a closing bracket that was never opened (aic:267842)', () => {
     expect(artistOf('Jan Harmensz Muller \nDutch, 1571–1628)', 'Jan Harmensz. Muller').lifespan).toBe('1571–1628');
   });
@@ -384,6 +400,8 @@ describe('AIC credits with the nationality and dates on the line below the name'
     artistOf('a\nFrench, 1\n'.repeat(30_000), 'a');
     artistOf('\n'.repeat(200_000), 'a');
     artistOf(`a\nFrench${' ('.repeat(100_000)}, 1700-1750`, 'a');
+    // Lines that name nobody, after many makers.
+    artistOf('a (1) b (2) '.repeat(40_000) + '\n'.repeat(40_000), 'a');
     expect(performance.now() - started).toBeLessThan(2_000);
   });
 });
