@@ -684,10 +684,8 @@ export const validateGettyImageLicense: LicenseValidator = (mediaRaw) => {
   return reject('getty-image: subject_to is not CC0 (image restricted; strict default reject)');
 };
 
-// The Yale Center for British Art is federated through Yale's LUX platform,
-// which aggregates several collections. A LUX object record carries no rights
-// signal of its own; YCBA publishes rights per object in the record's IIIF v2
-// manifest, at two levels that must AGREE before an image is accepted:
+// Yale Center for British Art publishes rights per object in the object's IIIF
+// v2 manifest, at two levels that must AGREE before an image is accepted:
 //   1. the manifest `metadata[]` entry labelled "Copyright Statement", which
 //      must be exactly "Public Domain" (other values seen: "© The Artist",
 //      "© Estate of the Artist", "Copyright Undetermined"), and
@@ -700,9 +698,10 @@ export const validateGettyImageLicense: LicenseValidator = (mediaRaw) => {
 // CC0, so the record is emitted as CC0 (the institution's own assertion), not
 // as a PD determination of our own. Any missing field, duplicate entry with a
 // differing value, non-string value, unexpected IIIF version, a manifest that
-// is not the one the record links to, or a record held by a different
-// collection rejects (strict default deny).
-export const YCBA_GROUP_ID = 'https://lux.collections.yale.edu/data/group/0e8bc04a-6538-4792-b82a-9e0751857e7d';
+// is not the record's own, or an `Institution` other than the Center rejects
+// (strict default deny).
+export const YCBA_MANIFEST_BASE = 'https://manifests.collections.yale.edu/v2/ycba/obj/';
+const YCBA_INSTITUTION = 'Yale Center for British Art';
 export const YCBA_MANIFEST_URL_RE = /^https:\/\/manifests\.collections\.yale\.edu\/v2\/ycba\/obj\/\d+$/;
 const IIIF_PRESENTATION_2_CONTEXT = 'http://iiif.io/api/presentation/2/context.json';
 const YCBA_PUBLIC_DOMAIN_STATEMENT = 'Public Domain';
@@ -727,12 +726,6 @@ function singleIiif2MetadataValue(metadata: unknown, label: string): string | un
   return typeof only === 'string' ? only : undefined;
 }
 
-function heldByYcba(record: Record<string, unknown>): boolean {
-  const owners = record.current_owner;
-  if (!Array.isArray(owners)) return false;
-  return owners.some((o) => o && typeof o === 'object' && (o as Record<string, unknown>).id === YCBA_GROUP_ID);
-}
-
 /** First canvas of a IIIF v2 manifest's first sequence, if any. */
 export function firstIiif2Canvas(manifest: Record<string, unknown>): Record<string, unknown> | undefined {
   const sequences = manifest.sequences;
@@ -743,20 +736,22 @@ export function firstIiif2Canvas(manifest: Record<string, unknown>): Record<stri
 }
 
 // Takes the combined `{ record, manifest, manifestUrl }` the YCBA fetcher
-// assembles in getRaw, because the rights decision needs both hops.
+// assembles in getRaw: the bundled record names the object, and only the
+// manifest read from Yale carries a rights signal.
 export const validateYcbaLicense: LicenseValidator = (raw) => {
   if (!raw || typeof raw !== 'object') {
     return reject('ycba: object missing or not an object');
   }
   const { record, manifest, manifestUrl } = raw as Record<string, unknown>;
   if (!record || typeof record !== 'object') {
-    return reject('ycba: LUX record missing or not an object');
+    return reject('ycba: record missing or not an object');
   }
-  if (!heldByYcba(record as Record<string, unknown>)) {
-    return reject('ycba: record is not held by the Yale Center for British Art (outside federated scope)');
-  }
+  const objectNumber = (record as Record<string, unknown>).i;
   if (typeof manifestUrl !== 'string' || !YCBA_MANIFEST_URL_RE.test(manifestUrl)) {
-    return reject('ycba: record links no YCBA IIIF v2 manifest (strict default reject)');
+    return reject('ycba: no YCBA IIIF manifest address (strict default reject)');
+  }
+  if (manifestUrl !== `${YCBA_MANIFEST_BASE}${String(objectNumber)}`) {
+    return reject("ycba: manifest address is not the record's own (strict default reject)");
   }
   if (!manifest || typeof manifest !== 'object') {
     return reject('ycba: IIIF manifest missing or unreadable (strict default reject)');
@@ -764,6 +759,9 @@ export const validateYcbaLicense: LicenseValidator = (raw) => {
   const m = manifest as Record<string, unknown>;
   if (m['@context'] !== IIIF_PRESENTATION_2_CONTEXT || m['@id'] !== manifestUrl) {
     return reject('ycba: manifest is not the IIIF v2 manifest the record links to (strict default reject)');
+  }
+  if (singleIiif2MetadataValue(m.metadata, 'Institution') !== YCBA_INSTITUTION) {
+    return reject('ycba: manifest Institution is not the Yale Center for British Art (outside federated scope)');
   }
   const copyrightStatement = singleIiif2MetadataValue(m.metadata, 'Copyright Statement');
   if (copyrightStatement !== YCBA_PUBLIC_DOMAIN_STATEMENT) {

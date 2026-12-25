@@ -34,6 +34,16 @@ function normalizeEuropeanaId(raw: string): string {
   return raw.replace(/^\/+/, '');
 }
 
+// Europeana can report its own failures inside a 200. That answers nothing, so
+// search and record requests both read their body here.
+async function readAnswer(res: Response, what: string): Promise<unknown> {
+  const body: unknown = await res.json();
+  if ((body as { success?: unknown } | null)?.success === false) {
+    throw new Error(`Europeana ${what}: the API reported an error`);
+  }
+  return body;
+}
+
 // Europeana lang-aware fields look like `{ "def": ["..."], "en": ["..."] }`.
 // Prefer English when available, fall back to first non-empty value.
 function pickLangAware(obj: unknown, langPreference: string[] = ['en', 'def']): string {
@@ -159,7 +169,7 @@ export const europeanaFetcher: Fetcher = {
 
     const res = await httpGet(url, { signal: options.signal });
     if (!res.ok) throw new Error(`Europeana search failed: ${res.status}`);
-    const json = (await res.json()) as { items?: Array<{ id?: unknown }> };
+    const json = (await readAnswer(res, 'search failed')) as { items?: Array<{ id?: unknown }> };
     const items = json.items ?? [];
     return items
       .map((it) => (typeof it.id === 'string' ? `europeana:${normalizeEuropeanaId(it.id)}` : null))
@@ -184,11 +194,7 @@ export const europeanaFetcher: Fetcher = {
     url.searchParams.set('profile', 'standard');
     const res = await httpGet(url);
     if (!res.ok) throw new Error(`Europeana get failed for ${id}: ${res.status}`);
-    const body: unknown = await res.json();
-    if ((body as { success?: unknown } | null)?.success === false) {
-      throw new Error(`Europeana get failed for ${id}: the API reported an error`);
-    }
-    return body;
+    return readAnswer(res, `get failed for ${id}`);
   },
 
   normalize(raw: unknown): ValidationResult {

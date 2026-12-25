@@ -46,6 +46,16 @@ const WIKIMEDIA_DISPLAY_WIDTH = 2048;
  * a JPEG/PNG, so this yields a browser-displayable `full` without the upload-path
  * hash. Used as the fallback when imageinfo's `thumburl` is absent.
  */
+// MediaWiki reports its own failures (replication lag, search too busy,
+// internal errors) inside a 200. That answers nothing, so search and record
+// requests both read their body here.
+async function readAnswer(res: Response, what: string): Promise<unknown> {
+  const body: unknown = await res.json();
+  const apiError = (body as { error?: { code?: unknown } } | null)?.error;
+  if (apiError) throw new Error(`Wikimedia ${what}: ${String(apiError.code ?? 'API error')}`);
+  return body;
+}
+
 function commonsRenderUrl(pageTitle: string, width: number): string {
   const file = pageTitle.replace(/^File:/i, '').trim();
   if (!file) return '';
@@ -213,7 +223,9 @@ export const wikimediaFetcher: Fetcher = {
 
     const res = await httpGet(url, { signal: options.signal });
     if (!res.ok) throw new Error(`Wikimedia search failed: ${res.status}`);
-    const json = (await res.json()) as { query?: { search?: Array<{ pageid?: unknown }> } };
+    const json = (await readAnswer(res, 'search failed')) as {
+      query?: { search?: Array<{ pageid?: unknown }> };
+    };
     const results = json.query?.search ?? [];
     return results
       .map((r) => (typeof r.pageid === 'number' ? `wikimedia:${r.pageid}` : null))
@@ -246,12 +258,7 @@ export const wikimediaFetcher: Fetcher = {
 
     const res = await httpGet(url);
     if (!res.ok) throw new Error(`Wikimedia get failed for ${id}: ${res.status}`);
-    const body: unknown = await res.json();
-    // MediaWiki reports its own failures (replication lag, internal errors)
-    // inside a 200: not an answer about this file.
-    const apiError = (body as { error?: { code?: unknown } } | null)?.error;
-    if (apiError) throw new Error(`Wikimedia get failed for ${id}: ${String(apiError.code ?? 'API error')}`);
-    return body;
+    return readAnswer(res, `get failed for ${id}`);
   },
 
   normalize(raw: unknown): ValidationResult {

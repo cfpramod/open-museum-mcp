@@ -69,8 +69,9 @@ const FETCHERS: Record<string, Fetcher> = {
   // Getty Museum — FEDERATE via the public SPARQL endpoint (no REST search or
   // bulk dump exists); per-record REST hydration, keyless, no key required.
   [gettyFetcher.code]: gettyFetcher,
-  // Yale Center for British Art: FEDERATE via Yale's LUX search API; rights read
-  // per object from the YCBA IIIF manifest, keyless, no key required.
+  // Yale Center for British Art: search runs over a bundled index harvested from
+  // the museum's OAI-PMH service; rights and images are read live per object from
+  // its IIIF manifest. Keyless.
   [ycbaFetcher.code]: ycbaFetcher,
 };
 
