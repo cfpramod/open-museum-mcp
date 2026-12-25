@@ -210,7 +210,8 @@ For anonymous works (e.g. a Tang dynasty funerary vessel), the artist field beco
 
 - The Met API has no batch endpoint for object retrieval. A `search_artworks` call with `limit: 10` makes one search request plus up to ten parallel object fetches (eleven HTTP round trips total on a cold cache). On warm cache the search is one round trip and most objects are local.
 - Where possible, search-side filters are pushed to the museum (`isPublicDomain=true` is sent with every Met search) so the rights gate has fewer rejections to handle.
-- Object records are cached for 90 days (artworks don't change). Search result IDs are cached for 14 days (museums add new open-access objects regularly).
+- Object records are cached for 90 days (artworks don't change). Search result IDs are cached for 14 days (museums add new open-access objects regularly). A record the rights gate turns down is remembered for one hour, by the engine version that rejected it, so repeat searches do not download it again; a failed request is never remembered as a rejection.
+- A `search_artworks` or `facets` call answers within 30 seconds by default (`searchDeadlineMs` for library hosts), with the records that have arrived; a source still owing records is listed as `timeout`. At most 8 record fetches run at once across all sources.
 
 ## Verification model
 
