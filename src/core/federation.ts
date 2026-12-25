@@ -14,7 +14,12 @@ import { filterByYearRange } from '../yearFilter.js';
 import type { CacheStore } from './cache.js';
 import { wrapTier0, type Tier0Envelope } from './clearance/envelope.js';
 import { buildClearancePayload } from './clearance/manifest.js';
-import { failedSource, type SourceStatus } from './sourceStatus.js';
+import {
+  failedRecords,
+  failedSource,
+  isMissingRecord,
+  type SourceStatus,
+} from './sourceStatus.js';
 
 // Museum IDs follow `<code>:<segment>(/<segment>)*`. Each segment is
 // alphanumeric, underscore, or hyphen. The four numeric-ID museums (Met,
@@ -183,7 +188,8 @@ export interface FederationOptions {
   onReject?: (id: string, reason: string) => void;
   /**
    * Invoked once for each source whose search failed (error or timeout), or
-   * whose records were not all fetched by the search deadline. Like
+   * whose records were not all fetched, because a fetch failed or the search
+   * deadline passed. Like
    * {@link FederationOptions.onReject} it is a diagnostic hook: the failure is
    * also returned in the result's `sources`. The message is already sanitised
    * (no URLs beyond the origin, no keys, tokens, headers or stack traces).
@@ -524,6 +530,8 @@ export function createFederation(opts: FederationOptions): Federation {
       /** Set once the search has answered or failed. */
       status?: SourceStatus;
       records: (Artwork | undefined)[];
+      /** What each failed record fetch threw, at the record's rank. */
+      failures: unknown[];
       /** IDs handed to a fetch, fetches running now, and fetches finished. */
       next: number;
       inFlight: number;
@@ -534,6 +542,7 @@ export function createFederation(opts: FederationOptions): Federation {
     const tracks: Track[] = fetcherList.map((fetcher) => ({
       fetcher,
       records: [],
+      failures: [],
       next: 0,
       inFlight: 0,
       settled: 0,
@@ -581,7 +590,10 @@ export function createFederation(opts: FederationOptions): Federation {
         t.inFlight += 1;
         running += 1;
         void getArtwork(id)
-          .catch(() => undefined)
+          .catch((err: unknown) => {
+            if (!isMissingRecord(err)) t.failures[rank] = err;
+            return undefined;
+          })
           .then((out) => {
             t.inFlight -= 1;
             running -= 1;
@@ -640,12 +652,22 @@ export function createFederation(opts: FederationOptions): Federation {
     const ms = Date.now() - started;
     const sources = tracks.map((t): SourceStatus => {
       const left = t.ids ? t.ids.length - t.settled : undefined;
-      if (t.status && (t.status.status !== 'ok' || left === 0)) return t.status;
+      if (t.status && t.status.status !== 'ok') return t.status;
+      // `filter` skips the holes, leaving the failures in result order.
+      const errors = t.failures.filter(() => true);
+      const failed = errors.length
+        ? failedRecords(t.fetcher.code, errors, t.ids?.length ?? 0, t.status?.ms)
+        : undefined;
+      if (t.status && left === 0) {
+        if (!failed) return t.status;
+        notifySourceFailure(failed);
+        return failed;
+      }
       const owing = left === undefined ? 'the search still running' : `${left} of ${t.ids?.length} records still to fetch`;
       const late: SourceStatus = {
         museum: t.fetcher.code,
         status: 'timeout',
-        error: `search deadline of ${searchDeadlineMs}ms reached with ${owing}`,
+        error: `search deadline of ${searchDeadlineMs}ms reached with ${owing}${failed ? `; ${failed.error}` : ''}`,
         ms,
       };
       notifySourceFailure(late);

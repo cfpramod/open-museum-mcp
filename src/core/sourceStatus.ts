@@ -4,7 +4,9 @@
  * Federation tolerates a failing museum (the others still answer), but a source
  * that errors must not read as "no results": every search and facets result
  * carries one {@link SourceStatus} per source queried, so a client can tell a
- * museum with nothing to show from a museum that is down.
+ * museum with nothing to show from a museum that is down. A source whose search
+ * answered but whose records could not all be fetched is not `ok` either; its
+ * records that did arrive are still returned.
  */
 
 /** The status vocabulary for a queried source. Hosts may extend it with their own states. */
@@ -56,6 +58,21 @@ export function classifyFailure(err: unknown): 'error' | 'timeout' {
   }
   const message = err instanceof Error ? err.message : String(err);
   return /\btim(ed|e)[ -]?out\b/i.test(message) ? 'timeout' : 'error';
+}
+
+// The two shapes an adapter gives a record that is not there: its record request
+// answering 404 or 410 (or, for Paris Musées, "not found"). Anchored on the
+// record wording, so a 404 from a search or quoted inside another message does
+// not count.
+const MISSING_RECORD = /(?:\bget failed for [a-z]+:\S+: (?:404|410|not found)$)|(?:^Rijksmuseum fetch failed \((?:404|410)\))/;
+
+/**
+ * True when a record fetch failed because the museum no longer has the record.
+ * That is an answer about one record, not a failing source: a search index may
+ * list a work the museum has since withdrawn.
+ */
+export function isMissingRecord(err: unknown): boolean {
+  return err instanceof Error && MISSING_RECORD.test(err.message);
 }
 
 const URL_PATTERN = /\bhttps?:\/\/[^\s"'<>)\]]+/gi;
@@ -134,6 +151,18 @@ export function sanitizeSourceError(err: unknown): string {
     .trim();
   const text = cleaned || 'source failed';
   return text.length > MAX_ERROR_LENGTH ? `${text.slice(0, MAX_ERROR_LENGTH - 1)}…` : text;
+}
+
+/**
+ * Build the entry for a source whose search answered but whose record fetches did
+ * not all succeed. `errors` holds the thrown values in result order; `asked` is
+ * how many records the source named. `timeout` only when every failure was one.
+ */
+export function failedRecords(museum: string, errors: readonly unknown[], asked: number, ms?: number): SourceStatus {
+  const status = errors.every((e) => classifyFailure(e) === 'timeout') ? 'timeout' : 'error';
+  const count = `${errors.length} of ${asked} records could not be fetched`;
+  const error = sanitizeSourceError(`${count}: ${sanitizeSourceError(errors[0])}`);
+  return ms === undefined ? { museum, status, error } : { museum, status, error, ms };
 }
 
 /** Build the failed-source entry for a thrown search error. */
