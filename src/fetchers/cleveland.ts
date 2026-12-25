@@ -45,11 +45,14 @@ const QUALIFIER_TYPES: ReadonlyMap<string, AttributionType> = new Map<string, At
   ['circle of', 'circle'],
   ['workshop of', 'workshop'],
   ['studio of', 'workshop'],
+  // An unnamed hand from the maker's own shop.
+  ['assistant of', 'workshop'],
   ['follower of', 'follower'],
   // Work in a maker's manner, not by the maker.
   ['style of', 'follower'],
   ['manner of', 'follower'],
   ['imitator of', 'follower'],
+  ['school of', 'follower'],
   ['after', 'after'],
   // These name a maker outright.
   ['firm of', 'named'],
@@ -94,22 +97,84 @@ function attributionFor(creators: ReadonlyArray<Record<string, unknown>>, name: 
   return qualifier ? typeOfQualifier(qualifier) : detectAttributionType(name);
 }
 
+/** The parenthesised part of a creator description, from the first "(": nationality, places and dates. */
+const captionOf = (description: string): string =>
+  description.includes('(') ? description.slice(description.indexOf('(')) : '';
+
 /**
- * The founding year of an institution, read only from the museum's own "est. YYYY" marker in the creator
- * description ("Gobelins Manufactory (France, Paris, est. 1662)"). No name list or other heuristic: a creator
- * counts as an institution only when the museum says it was established.
+ * The founding year of an institution, with the museum's "c." kept, read only from its own marker in the creator
+ * description: "est. 1662", "est. c. 1710", "established 1880", "founded 1747". No name list or other heuristic:
+ * a creator counts as an institution only when the museum says it was established.
  */
-function foundingYearOf(description: string): string | undefined {
-  return /\(([^)]*)\)/.exec(description)?.[1].match(/\best\.\s*(\d{3,4})\b/)?.[1];
+function foundingYearOf(caption: string): string | undefined {
+  const m = /\b(?:est\.|established|founded)\s*(c\.\s*)?(\d{3,4})\b/i.exec(caption);
+  return m ? `${m[1] ? 'c. ' : ''}${m[2]}` : undefined;
+}
+
+/** "1460–80" or "c. 1799–1824": a range between two plain years, the second of which can be shortened. */
+const YEAR_RANGE = /\b(\d{3,4})\s*[–-]\s*(?:(?:c\.|about)\s*)?(\d{1,4})\b/g;
+/** Wording that makes a working period vague: "1460s", "mid-1700s", "16th century", "after 1364". */
+const VAGUE_PERIOD = /\d0s\b|\bcentury\b|\b(?:after|before)\b/i;
+
+/**
+ * Whether a published birth or death year only restates the maker's working period. For a maker known from
+ * their work alone, the museum can fill birth_year and death_year from the active dates ("active 1493–1517",
+ * death_year 1517), which says when the work stops and not when the maker died.
+ *
+ * With an exact period, that is a year equal to its start or end. With a vague one ("active 1460s", death_year
+ * 1499) the year is an estimate, so any year in the same century is treated this way, and so is the other half
+ * of its pair. A year outside the working period is the museum's own statement about a life and is kept.
+ */
+function workingPeriodTest(caption: string, birth: string, death: string): (year: string) => boolean {
+  const none = (): boolean => false;
+  const start = caption.search(/\bactive\b/i);
+  if (start < 0) return none;
+  const active = caption.slice(start);
+  // "active in Delft, d. 1615": the caption itself says which year is a death.
+  if (/\b(?:b\.|d\.|born|died)\s*(?:c\.\s*)?\d/i.test(active)) return none;
+  // "active Italy, 1529–1608" with both years published: the dates stand apart from the activity and are a life.
+  // With only a death year ("active Rouen, 1460–80") the museum has not called the first one a birth.
+  if (birth && death && /^active\s[^\d,]*,\s*(?:c\.\s*)?\d/i.test(active)) return none;
+
+  const sign = /\bBCE?\b/.test(active) ? -1 : 1;
+  const ranges = [...active.matchAll(YEAR_RANGE)];
+  if (ranges.length > 0 && !VAGUE_PERIOD.test(active)) {
+    const ends = new Set(
+      ranges.flatMap(([, from, to]) => [
+        sign * Number(from),
+        // "1460–80" ends in 1480.
+        sign * Number(to.length < from.length && sign > 0 ? from.slice(0, -to.length) + to : to),
+      ]),
+    );
+    return (year) => year !== '' && ends.has(Number(year));
+  }
+
+  const years = [
+    ...[...active.matchAll(/\b(\d{3,4})s?\b/g)].map((m) => Number(m[1])),
+    ...[...active.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)\b/g)].map((m) => (Number(m[1]) - 1) * 100),
+  ];
+  if (years.length === 0) return none;
+  const bounds = [Math.floor(Math.min(...years) / 100) * 100, Math.floor(Math.max(...years) / 100) * 100 + 100].map(
+    (y) => sign * y,
+  );
+  const inPeriod = (year: string): boolean =>
+    year !== '' && Number(year) >= Math.min(...bounds) && Number(year) <= Math.max(...bounds);
+  const estimated = inPeriod(birth) || inPeriod(death);
+  return () => estimated;
 }
 
 /**
  * "1853–1890", "b. 1738" or "d. 1799": a one-sided span is marked so a single year is not read as a date.
  * An institution is dated by its founding ("est. 1662") and never by a death year: the museum gives Gobelins
  * Manufactory a death_year of 1799, and "d. 1799" would tell a reader that a still-operating manufactory closed.
+ * A year that only marks a working period is left out: it is neither a birth nor a death.
  */
-function lifespanOf(birth: string, death: string, founded?: string): string | undefined {
+function lifespanOf(birthYear: string, deathYear: string, caption: string): string | undefined {
+  const founded = foundingYearOf(caption);
   if (founded) return `est. ${founded}`;
+  const isWorkingPeriod = workingPeriodTest(caption, birthYear, deathYear);
+  const birth = isWorkingPeriod(birthYear) ? '' : birthYear;
+  const death = isWorkingPeriod(deathYear) ? '' : deathYear;
   if (birth && death) return `${birth}–${death}`;
   if (birth) return `b. ${birth}`;
   if (death) return `d. ${death}`;
@@ -199,7 +264,7 @@ export const clevelandFetcher: Fetcher = {
 
     const birth = asString(primary?.birth_year);
     const death = asString(primary?.death_year);
-    const lifespan = lifespanOf(birth, death, foundingYearOf(description));
+    const lifespan = lifespanOf(birth, death, captionOf(description));
 
     const cultureArr = Array.isArray(r.culture) ? (r.culture as unknown[]) : [];
     const cultureStr = asString(cultureArr[0]);
