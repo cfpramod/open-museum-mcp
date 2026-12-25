@@ -59,10 +59,11 @@ export const AIC_FIELDS = [
 const reject = (id: string, reason: string, rawSnapshot: unknown): ValidationResult =>
   rejectFor('aic', id, reason, rawSnapshot);
 
-// AIC's `artist_display` format mirrors Cleveland's: "Name (Nationality,
-// birthYear–deathYear)". The structured `artist_title` field gives us the
-// canonical name without the parenthetical, so we use that and only mine
-// the display string for nationality and lifespan.
+// AIC's `artist_display` holds every maker of the work, usually one per line:
+// "Nicolas Beatrizet (French, 1515-after 1565)\nafter Michelangelo Buonarroti
+// (Italian, 1475-1564)". `artist_title` names one of them, not always the first.
+// The name comes from `artist_title`, so nationality and lifespan must come from
+// that maker's own bracket and no other.
 function looksLikeNationality(token: string): boolean {
   // Nationality words are short, alphabetic, no digits, and don't start with
   // "born" (which AIC sometimes uses for living artists, e.g.
@@ -71,15 +72,142 @@ function looksLikeNationality(token: string): boolean {
   return token.length > 0 && !/\d/.test(token) && !/^born\b/i.test(token);
 }
 
-function parseArtistDisplay(display: string): { nationality?: string; lifespan?: string } {
-  const parenStart = display.indexOf('(');
-  if (parenStart < 0) return {};
-  const parenEnd = display.lastIndexOf(')');
-  const inside = parenEnd > parenStart ? display.slice(parenStart + 1, parenEnd) : '';
-  const tokens = inside.split(',').map((t) => t.trim()).filter(Boolean);
+function parseBracket(bracket: string): { nationality?: string; lifespan?: string } {
+  const tokens = sanitizeArtistName(bracket).split(',').map((t) => t.trim()).filter(Boolean);
   const nationality = tokens[0] && looksLikeNationality(tokens[0]) ? tokens[0] : undefined;
-  const yearLine = tokens.find((t) => /^\d{1,4}/.test(t) || /^born\b/i.test(t));
-  return { nationality, lifespan: yearLine || undefined };
+  const yearLine = tokens.find((t) => /^\d/.test(t) || /^born\b/i.test(t));
+  // A capitalised word after the year is a second person in the same bracket
+  // ("1814–1876 and Auguste-Rosalie Bisson"), so the years are not one life.
+  const shared =
+    yearLine !== undefined &&
+    /^\d/.test(yearLine) &&
+    /\p{Lu}/u.test(yearLine.replace(/\b(?:Century|B\.?C\.?|A\.?D\.?)(?!\p{L})/gu, ''));
+  return { nationality, lifespan: shared ? undefined : yearLine };
+}
+
+type Credit = { text: string; bracket?: string };
+
+// What may follow a maker's bracket on the same line when the next words are not
+// the rest of that maker's name.
+const NEXT_CREDIT = /^\s*([,;:.&[]|(and|or|after|with|by|for|from|in|at|published|printed|painted|written|designed|engraved|made)\b)/i;
+
+// Splits a credit into its makers, each with the bracket that follows their name.
+// A bracket may hold another one, and may open the line after the name.
+function splitCredits(display: string): Credit[] {
+  const credits: Credit[] = [];
+  let text = '';
+  let depth = 0;
+  let bracketStart = 0;
+  let sameLine = false;
+
+  const close = (bracket?: string): void => {
+    const last = credits.at(-1);
+    const words = text.trim();
+    // "August (Ágost) Canzi (Austrian, ...)" and "Scaldis (?) (French, ...)": the
+    // first bracket belongs to the name.
+    const continuesName =
+      bracket !== undefined &&
+      sameLine &&
+      last?.bracket !== undefined &&
+      !/[\d,]/.test(last.bracket) &&
+      !NEXT_CREDIT.test(text);
+    // The bracket opens the line after the name, or follows a lone nationality
+    // there: "Pietro da Cortona\nItalian (1596-1669)".
+    const completesLast =
+      bracket !== undefined &&
+      last !== undefined &&
+      last.bracket === undefined &&
+      (!words || (/^\p{L}+$/u.test(words) && /^\d/.test(bracket)));
+    if (last && continuesName) {
+      last.text += ` ${last.bracket} ${words}`;
+      last.bracket = bracket;
+    } else if (last && completesLast) {
+      last.bracket = bracket;
+    } else if (words) {
+      credits.push({ text: words, bracket });
+    }
+    text = '';
+    sameLine = bracket !== undefined;
+  };
+
+  for (let i = 0; i < display.length; i++) {
+    const c = display[i];
+    if (c === '(') {
+      if (depth++ === 0) bracketStart = i + 1;
+    } else if (depth > 0) {
+      if (c === ')' && --depth === 0) close(display.slice(bracketStart, i));
+    } else if (c === '\n') {
+      close();
+    } else {
+      text += c;
+    }
+  }
+  close();
+  return credits;
+}
+
+// Words that say nothing about who a credit names.
+const NAME_PARTICLES = new Set(
+  'a after and by da de der des di du in la le of the van von attributed designed made possibly printed probably published'.split(' '),
+);
+
+function nameWords(s: string): Set<string> {
+  const plain = s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  // A credit says "the elder" where the title says "I".
+  const words = (plain.match(/[\p{L}\d]+/gu) ?? []).map((w) =>
+    w === 'elder' ? 'i' : w === 'younger' ? 'ii' : w,
+  );
+  return new Set(words.filter((w) => !NAME_PARTICLES.has(w)));
+}
+
+const KIN = /^(brothers?|sisters?|freres?)$/;
+// After "and", these make a firm or a workshop, not a second named person.
+const FIRM = /^(sons?|fils|co|company|cie|compe|firm|factory|manufactory|workshop)$/;
+
+// "Southworth & Hawes" credited as "Albert Sands Southworth (...)" and, apart from
+// him, "Josiah Johnson Hawes (...)": neither life is the pair's.
+function namesOneOfSeveral(credit: string, artistTitle: string): boolean {
+  const credited = nameWords(credit);
+  if ([...nameWords(artistTitle)].some((w) => KIN.test(w) && !credited.has(w))) return true;
+  const joined = /\S\s+(?:&|and|et)\s+(\S.*)/i;
+  const second = [...nameWords(joined.exec(artistTitle)?.[1] ?? '')];
+  if (second.length === 0 || second.some((w) => FIRM.test(w)) || joined.test(credit)) return false;
+  return !second.some((w) => credited.has(w));
+}
+
+function parseArtistDisplay(
+  display: string,
+  artistTitle: string,
+): { nationality?: string; lifespan?: string } {
+  const credits = splitCredits(display);
+  const wanted = nameWords(artistTitle);
+  if (wanted.size === 0) {
+    // The name is then the text before the first bracket.
+    return parseBracket(credits.find((c) => c.bracket !== undefined)?.bracket ?? '');
+  }
+
+  // The credit sharing most words with the title; the first one if several do.
+  let best: Credit | undefined;
+  let bestShared = 0;
+  for (const credit of credits) {
+    const words = nameWords(credit.text);
+    // "Ceramist unknown (Zia Pueblo, ...)" is titled "Zia Pueblo".
+    if (words.has('unknown') && credit.bracket) {
+      for (const w of nameWords(credit.bracket)) words.add(w);
+    }
+    let shared = 0;
+    for (const w of wanted) if (words.has(w)) shared++;
+    if (shared > bestShared) {
+      best = credit;
+      bestShared = shared;
+    }
+  }
+  // The title is in no credit: an unnamed maker filed under a school or a people
+  // still describes this work, but a named maker's life belongs to someone else.
+  best ??= credits.find((c) => c.bracket !== undefined && nameWords(c.text).has('unknown'));
+  const { nationality, lifespan } = parseBracket(best?.bracket ?? '');
+  const onePerson = best !== undefined && !namesOneOfSeveral(best.text, artistTitle);
+  return { nationality, lifespan: onePerson ? lifespan : undefined };
 }
 
 export const aicFetcher: Fetcher = {
@@ -168,7 +296,7 @@ export const aicFetcher: Fetcher = {
     // Prefer `artist_title` (canonical name without the parenthetical).
     // Fall back to mining `artist_display` if artist_title is missing.
     const cleanName = cleanArtistName(sanitizeArtistName(artistTitle) || artistDisplay.split('(')[0].trim());
-    const { nationality, lifespan } = parseArtistDisplay(artistDisplay);
+    const { nationality, lifespan } = parseArtistDisplay(asString(r.artist_display), artistTitle);
 
     const region = normalizeRegion(asString(r.place_of_origin));
 
