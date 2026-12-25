@@ -40,35 +40,58 @@ function parseCreatorDescription(description: string): { name: string; nationali
 }
 
 // Cleveland publishes the attribution qualifier in its own field, creators[].qualifier, not in the description.
-// Qualifiers with an exact controlled type map to it.
-const EXACT_QUALIFIERS: Readonly<Record<string, AttributionType>> = {
-  'attributed to': 'attributed',
-  'circle of': 'circle',
-  'workshop of': 'workshop',
-  'studio of': 'workshop',
-  'follower of': 'follower',
-  after: 'after',
-};
-// Qualifiers that still name the maker outright.
-const NAMING_QUALIFIERS: ReadonlySet<string> = new Set(['firm of']);
+const QUALIFIER_TYPES: ReadonlyMap<string, AttributionType> = new Map<string, AttributionType>([
+  ['attributed to', 'attributed'],
+  ['circle of', 'circle'],
+  ['workshop of', 'workshop'],
+  ['studio of', 'workshop'],
+  ['follower of', 'follower'],
+  // Work in a maker's manner, not by the maker.
+  ['style of', 'follower'],
+  ['manner of', 'follower'],
+  ['imitator of', 'follower'],
+  ['after', 'after'],
+  // These name a maker outright.
+  ['firm of', 'named'],
+  ['assisted by', 'named'],
+]);
+/** Joins a maker to the lead maker of the same record ("Currier and Ives"), so it says nothing by itself. */
+const JOINING_QUALIFIER = 'and';
+
+const qualifierOf = (creator: Record<string, unknown> | undefined): string =>
+  sanitizeArtistName(asString(creator?.qualifier)).trim();
 
 /**
- * The attribution type for a creator, from its published qualifier first and its description otherwise.
- * A qualifier that copies another maker's design is 'after'. Any other qualifier ("possibly by", "probably by", "style of", or a wording not seen before) is a hedged
- * attribution with no exact controlled type, so it goes to 'attributed' and never to 'named'. 'attributed'
- * is a stronger claim than "possibly"; the verbatim `attributionQualifier` is what keeps a printed credit
- * exact. When the controlled vocabulary gains a 'possibly' type, remap "possibly by" here.
+ * The attribution type a published qualifier states.
+ * A qualifier that copies another maker's design is 'after'. Any other qualifier ("possibly by", "probably by",
+ * "signed by", or a wording not seen before) is a hedged attribution with no exact controlled type, so it goes
+ * to 'attributed' and never to 'named'. 'attributed' is a stronger claim than "possibly"; the verbatim
+ * `attributionQualifier` is what keeps a printed credit exact. When the controlled vocabulary gains a
+ * 'possibly' type, remap "possibly by" here.
  */
-function attributionFor(qualifier: string, description: string): AttributionType {
+function typeOfQualifier(qualifier: string): AttributionType {
   const q = qualifier.toLowerCase();
-  if (!q) return detectAttributionType(description);
-  if (NAMING_QUALIFIERS.has(q)) return 'named';
-  const exact = EXACT_QUALIFIERS[q];
-  if (exact) return exact;
+  const known = QUALIFIER_TYPES.get(q);
+  if (known) return known;
   // "after a design by", "cast after a model by", "possibly after": the work follows another maker's design,
   // which 'attributed' would misstate as probably by that maker.
   if (/\bafter\b/.test(q)) return 'after';
   return 'attributed';
+}
+
+/**
+ * The attribution type of the credited (first) creator: from its qualifier when there is one, else from its
+ * name. `name` is the description without its parentheses: dates there can hold "after" ("1795–after 1843"),
+ * which would read as a copy after the maker. The museum can list a joined maker before the lead maker (Ives,
+ * "and", then Currier with no qualifier), so "and" takes the qualifier of the first creator not itself joined.
+ */
+function attributionFor(creators: ReadonlyArray<Record<string, unknown>>, name: string): AttributionType {
+  const own = qualifierOf(creators[0]);
+  const joined = own.toLowerCase() === JOINING_QUALIFIER;
+  const qualifier = joined
+    ? qualifierOf(creators.find((c) => qualifierOf(c).toLowerCase() !== JOINING_QUALIFIER))
+    : own;
+  return qualifier ? typeOfQualifier(qualifier) : detectAttributionType(name);
 }
 
 /**
@@ -169,9 +192,9 @@ export const clevelandFetcher: Fetcher = {
       : [];
     const primary = creators[0];
     const description = sanitizeArtistName(asString(primary?.description));
-    const qualifier = sanitizeArtistName(asString(primary?.qualifier)).trim();
-    const attributionType = attributionFor(qualifier, description);
+    const qualifier = qualifierOf(primary);
     const parsed = parseCreatorDescription(description);
+    const attributionType = attributionFor(creators, parsed.name);
     const cleanName = cleanArtistName(parsed.name);
 
     const birth = asString(primary?.birth_year);
