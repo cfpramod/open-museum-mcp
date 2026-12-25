@@ -94,6 +94,7 @@ const FAILURES: Record<string, () => Response> = {
   'a 200 that is not JSON': () => new Response('<html>maintenance</html>', { status: 200 }),
   'a 200 holding null': () => new Response('null', { status: 200 }),
   'a 200 holding a list': () => new Response('[]', { status: 200 }),
+  'a 200 holding an error object': () => new Response('{"error":"backend unavailable"}', { status: 200 }),
 };
 
 function setUp(c: Case) {
