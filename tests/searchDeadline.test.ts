@@ -147,7 +147,7 @@ describe('the search deadline covers the record fetches', () => {
     expect(out.sources.map((s) => s.status)).toEqual(['ok', 'timeout']);
   });
 
-  it('gives each source its own fetch slots, so a stuck source starves no other', async () => {
+  it('leaves a healthy source its share, so a stuck source starves no other', async () => {
     const stuck = source('aic', { ids: ids('aic', 6), recordMs: () => Infinity });
     const healthy = source('met', { ids: ids('met', 6), recordMs: () => 10 });
     const { fed } = federation([stuck, healthy], { concurrency: 4 });
@@ -155,21 +155,85 @@ describe('the search deadline covers the record fetches', () => {
     const out = await atDeadline(fed.search(params({ limit: 10 })));
 
     expect(out.results).toHaveLength(6);
-    expect(stuck.fetched).toEqual(['aic:1', 'aic:2']);
+    expect(stuck.fetched).toEqual(['aic:1', 'aic:2', 'aic:3', 'aic:4']);
   });
 
-  it.each([
-    [1, 8],
-    [4, 2],
-    [13, 1],
-  ])('splits the fetch slots between %i sources, so no museum is hit harder for it', async (n, each) => {
-    const codes = 'abcdefghijklm'.slice(0, n).split('');
-    const sources = codes.map((c) => source(c, { ids: ids(c, 12), recordMs: () => Infinity }));
+  // Records in flight across every source, and the most there ever were.
+  function counted(code: string, n: number, ms: number, gauge: { now: number; peak: number }) {
+    const s = source(code, { ids: ids(code, n) });
+    s.fetcher.getRaw = async (id: string) => {
+      s.fetched.push(id);
+      gauge.peak = Math.max(gauge.peak, ++gauge.now);
+      await wait(ms);
+      gauge.now -= 1;
+      return { id };
+    };
+    return s;
+  }
+  const codes = (n: number) => 'abcdefghijklm'.slice(0, n).split('');
+
+  it.each([1, 3, 5, 7, 8, 13])('never has more than 8 record fetches in flight with %i sources', async (n) => {
+    const gauge = { now: 0, peak: 0 };
+    const { fed } = federation(codes(n).map((c) => counted(c, 10, 5, gauge)));
+
+    const out = await atDeadline(fed.search(params()));
+
+    expect(gauge.peak).toBe(8);
+    expect(out.sources.map((s) => s.status)).toEqual(codes(n).map(() => 'ok'));
+  });
+
+  it.each([5, 11])('hands the slots of finished sources to a slow one among %i', async (n) => {
+    const gauge = { now: 0, peak: 0 };
+    const sources = codes(n).map((c, i) => counted(c, 24, i === 0 ? 100 : 1, gauge));
     const { fed } = federation(sources);
+
+    // 24 records at 100ms: 3 rounds on 8 slots, 12 or more on a fixed share.
+    const out = await atDeadline(fed.search(params({ limit: 20 })), 500);
+
+    expect(out.sources[0].status).toBe('ok');
+    expect(sources[0].fetched).toHaveLength(24);
+  });
+
+  it('keeps a slot for a source whose search answers late', async () => {
+    const stuck = source('aic', { ids: ids('aic', 20), recordMs: () => Infinity });
+    const late = source('met', { ids: ids('met', 2), searchMs: 500, recordMs: () => 10 });
+    const { fed } = federation([stuck, late]);
+
+    const out = await atDeadline(fed.search(params({ limit: 10 })));
+
+    expect(out.results.map((r) => r.id)).toEqual(['met:1', 'met:2']);
+  });
+
+  it('gives a source that stops searching with nothing its reserved slots back', async () => {
+    const busy = source('aic', { ids: ids('aic', 8), recordMs: () => Infinity });
+    const empty = source('met', { ids: [], searchMs: 100 });
+    const { fed } = federation([busy, empty]);
 
     await atDeadline(fed.search(params()));
 
-    expect(sources.map((s) => s.fetched.length)).toEqual(codes.map(() => each));
+    expect(busy.fetched).toHaveLength(8);
+  });
+
+  it('does not start the searches when the cache answered after the deadline', async () => {
+    const src = source('met', { ids: ids('met', 1) });
+    const slow = memoryCache().store;
+    slow.getQuery = async () => {
+      await wait(1_500);
+      return null;
+    };
+    let searched = 0;
+    const search = src.fetcher.search;
+    src.fetcher.search = (...args) => {
+      searched += 1;
+      return search(...args);
+    };
+    const { fed } = federation([src], { cache: slow });
+
+    const out = await atDeadline(fed.search(params()));
+    await vi.advanceTimersByTimeAsync(2_000);
+
+    expect(out.sources[0].status).toBe('timeout');
+    expect(searched).toBe(0);
   });
 
   it('starts no further record fetch once the deadline has passed', async () => {

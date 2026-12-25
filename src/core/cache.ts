@@ -32,7 +32,9 @@ export interface CacheStore {
   getRejection?(id: string): Awaitable<string | null>;
   /**
    * Remember a rights-gate rejection. Keep it briefly (hours at most), so a
-   * record whose museum opens it, or a corrected gate, is picked up soon.
+   * record whose museum opens it is picked up soon, and do not serve one written
+   * by another engine version (put the version in the key), so that a corrected
+   * gate applies at once.
    */
   putRejection?(id: string, reason: string): Awaitable<void>;
 }

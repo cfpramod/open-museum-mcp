@@ -246,7 +246,12 @@ export const wikimediaFetcher: Fetcher = {
 
     const res = await httpGet(url);
     if (!res.ok) throw new Error(`Wikimedia get failed for ${id}: ${res.status}`);
-    return res.json();
+    const body: unknown = await res.json();
+    // MediaWiki reports its own failures (replication lag, internal errors)
+    // inside a 200: not an answer about this file.
+    const apiError = (body as { error?: { code?: unknown } } | null)?.error;
+    if (apiError) throw new Error(`Wikimedia get failed for ${id}: ${String(apiError.code ?? 'API error')}`);
+    return body;
   },
 
   normalize(raw: unknown): ValidationResult {

@@ -2,6 +2,7 @@ import { chmodSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Artwork, Tradition } from './types.js';
+import { VERSION } from './version.js';
 
 const OBJECT_TTL_DAYS = 90;
 const QUERY_TTL_DAYS = 14;
@@ -40,7 +41,8 @@ export interface DiscoverFilter {
  * TTL contract:
  *   - `objects` rows live for {@link OBJECT_TTL_DAYS} days. Artworks don't
  *     change once accessioned, so the long TTL keeps cold-cache HTTP cost low.
- *   - `rejections` rows (a record the rights gate turned down) live for one hour.
+ *   - `rejections` rows (a record the rights gate turned down) live for one hour,
+ *     and are read only by the engine version that wrote them.
  *   - `query_cache` rows live for {@link QUERY_TTL_DAYS} days. Museums add
  *     new open-access objects regularly, so queries refresh on a shorter cycle.
  *
@@ -76,6 +78,12 @@ export class Cache {
   }
 
   private init(): void {
+    // `rejections` is a one-hour scratch table: one without the version column
+    // is dropped rather than migrated.
+    const columns = this.db.prepare('PRAGMA table_info(rejections)').all() as { name: string }[];
+    if (columns.length > 0 && !columns.some((c) => c.name === 'engine_version')) {
+      this.db.exec('DROP TABLE rejections');
+    }
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS objects (
         id TEXT PRIMARY KEY,
@@ -110,7 +118,8 @@ export class Cache {
       CREATE TABLE IF NOT EXISTS rejections (
         id TEXT PRIMARY KEY,
         reason TEXT NOT NULL,
-        cached_at TEXT NOT NULL
+        cached_at TEXT NOT NULL,
+        engine_version TEXT NOT NULL
       );
 
       -- Forward-compat scaffold for v1.0 artist obscurity scoring across the
@@ -278,17 +287,20 @@ export class Cache {
   putRejection(id: string, reason: string): void {
     this.db
       .prepare(
-        `INSERT INTO rejections (id, reason, cached_at)
-         VALUES (?, ?, ?)
-         ON CONFLICT(id) DO UPDATE SET reason = excluded.reason, cached_at = excluded.cached_at`,
+        `INSERT INTO rejections (id, reason, cached_at, engine_version)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           reason = excluded.reason,
+           cached_at = excluded.cached_at,
+           engine_version = excluded.engine_version`,
       )
-      .run(id, reason, new Date().toISOString());
+      .run(id, reason, new Date().toISOString(), VERSION);
   }
 
   getRejection(id: string): string | null {
     const row = this.db
-      .prepare(`SELECT reason FROM rejections WHERE id = ? AND cached_at > ?`)
-      .get(id, this.rejectionsCutoff()) as { reason: string } | undefined;
+      .prepare(`SELECT reason FROM rejections WHERE id = ? AND cached_at > ? AND engine_version = ?`)
+      .get(id, this.rejectionsCutoff(), VERSION) as { reason: string } | undefined;
     return row?.reason ?? null;
   }
 

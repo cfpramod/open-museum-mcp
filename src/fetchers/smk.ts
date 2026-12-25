@@ -87,7 +87,9 @@ export const smkFetcher: Fetcher = {
     const res = await httpGet(url);
     if (!res.ok) throw new Error(`SMK get failed for ${id}: ${res.status}`);
     const json = (await res.json()) as { items?: unknown[] };
-    return Array.isArray(json.items) && json.items[0] ? json.items[0] : null;
+    // An empty list says SMK has no such object; a body with no list says nothing.
+    if (!Array.isArray(json.items)) throw new Error(`SMK get failed for ${id}: no result list`);
+    return json.items[0] ?? null;
   },
 
   normalize(raw: unknown): ValidationResult {
