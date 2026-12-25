@@ -159,6 +159,69 @@ describe('AIC credits with one maker keep what they had', () => {
     });
   });
 
+  it.each([
+    [
+      'the elder, titled "I", beside the younger (aic:133299)',
+      'François de Cuvilliés the younger (German, 1731-1777)\nafter François de Cuvilliés the elder (French, 1695-1768)',
+      'François de Cuvilliés, I',
+      '1695-1768',
+    ],
+    [
+      'a century with a capital C',
+      'Unknown artist (Italian, 19th Century)',
+      'Unknown Italian',
+      '19th Century',
+    ],
+    ['years B.C.', 'Terence (Roman, 195/185–c. 159 B.C.)', 'Terence', '195/185–c. 159 B.C.'],
+    ['years A.D.', 'Origen (Greek, 185-254 A.D.)', 'Origen', '185-254 A.D.'],
+    [
+      'a firm credited under its own name',
+      'Adler and Sullivan (American, 1883-1896)\nLouis Sullivan  (American, 1856–1924)',
+      'Adler & Sullivan, Architects',
+      '1883-1896',
+    ],
+    [
+      'a family firm credited under its own name',
+      'Herter Brothers (American, 1864–1906)\nNew York',
+      'Herter Brothers',
+      '1864–1906',
+    ],
+    [
+      'a factory whose title holds an "and" (aic:158981)',
+      'Sceaux Faience Manufactory (1748–1810)\nSceaux, France',
+      'Sceaux Pottery and Porcelain Factory',
+      '1748–1810',
+    ],
+  ])('gives the lifespan of %s', (_what, display, title, lifespan) => {
+    expect(artistOf(display, title).lifespan).toBe(lifespan);
+  });
+
+  it.each([
+    [
+      'two partners (aic:250200)',
+      'Albert Sands Southworth (American, 1811-1894)\nand Josiah Johnson Hawes (American, 1808-1901)',
+      'Southworth & Hawes',
+    ],
+    [
+      'a maker and a brother (aic:249964)',
+      'Edward Z. Webster (American, 1821-?) and\nIsrael B. Webster (American, 1826-?)',
+      'Webster & Brother',
+    ],
+    [
+      'brothers (aic:108919)',
+      'Joseph Gilmour (American, born Scottish, born 1805) or William Gilmour (American, born Scottish, born 1807)',
+      'Gilmour Brothers',
+    ],
+    [
+      'sisters (aic:49685)',
+      'Attributed to Elizabeth Patterson Saltmarsh (American, 1740–1816), Abigail Patterson (American, 1743/44–1808)',
+      'Sisters of the Honorable Amos Patterson',
+    ],
+  ])('does not give one person\'s life to %s', (_what, display, title) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    expect({ nationality, lifespan }).toEqual({ nationality: 'American', lifespan: undefined });
+  });
+
   it('still strips markup that is split across lines', () => {
     const { nationality } = artistOf('Jane Doe (<b\nonclick="x">American</b\n>, 1808-1866)', 'Jane Doe');
     expect(nationality).toBe('American');

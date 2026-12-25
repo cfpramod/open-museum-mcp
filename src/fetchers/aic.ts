@@ -78,7 +78,10 @@ function parseBracket(bracket: string): { nationality?: string; lifespan?: strin
   const yearLine = tokens.find((t) => /^\d/.test(t) || /^born\b/i.test(t));
   // A capitalised word after the year is a second person in the same bracket
   // ("1814–1876 and Auguste-Rosalie Bisson"), so the years are not one life.
-  const shared = yearLine !== undefined && /^\d/.test(yearLine) && /\p{Lu}/u.test(yearLine);
+  const shared =
+    yearLine !== undefined &&
+    /^\d/.test(yearLine) &&
+    /\p{Lu}/u.test(yearLine.replace(/\b(?:Century|B\.?C\.?|A\.?D\.?)(?!\p{L})/gu, ''));
   return { nationality, lifespan: shared ? undefined : yearLine };
 }
 
@@ -150,7 +153,26 @@ const NAME_PARTICLES = new Set(
 
 function nameWords(s: string): Set<string> {
   const plain = s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  return new Set((plain.match(/[\p{L}\d]+/gu) ?? []).filter((w) => !NAME_PARTICLES.has(w)));
+  // A credit says "the elder" where the title says "I".
+  const words = (plain.match(/[\p{L}\d]+/gu) ?? []).map((w) =>
+    w === 'elder' ? 'i' : w === 'younger' ? 'ii' : w,
+  );
+  return new Set(words.filter((w) => !NAME_PARTICLES.has(w)));
+}
+
+const KIN = /^(brothers?|sisters?|freres?)$/;
+// After "and", these make a firm or a workshop, not a second named person.
+const FIRM = /^(sons?|fils|co|company|cie|compe|firm|factory|manufactory|workshop)$/;
+
+// "Southworth & Hawes" credited as "Albert Sands Southworth (...)" and, apart from
+// him, "Josiah Johnson Hawes (...)": neither life is the pair's.
+function namesOneOfSeveral(credit: string, artistTitle: string): boolean {
+  const credited = nameWords(credit);
+  if ([...nameWords(artistTitle)].some((w) => KIN.test(w) && !credited.has(w))) return true;
+  const joined = /\S\s+(?:&|and|et)\s+(\S.*)/i;
+  const second = [...nameWords(joined.exec(artistTitle)?.[1] ?? '')];
+  if (second.length === 0 || second.some((w) => FIRM.test(w)) || joined.test(credit)) return false;
+  return !second.some((w) => credited.has(w));
 }
 
 function parseArtistDisplay(
@@ -183,7 +205,9 @@ function parseArtistDisplay(
   // The title is in no credit: an unnamed maker filed under a school or a people
   // still describes this work, but a named maker's life belongs to someone else.
   best ??= credits.find((c) => c.bracket !== undefined && nameWords(c.text).has('unknown'));
-  return parseBracket(best?.bracket ?? '');
+  const { nationality, lifespan } = parseBracket(best?.bracket ?? '');
+  const onePerson = best !== undefined && !namesOneOfSeveral(best.text, artistTitle);
+  return { nationality, lifespan: onePerson ? lifespan : undefined };
 }
 
 export const aicFetcher: Fetcher = {
