@@ -401,6 +401,23 @@ describe('Cleveland attribution qualifier (creators[].qualifier)', () => {
     }
   });
 
+  it('does not read "after" in a maker\'s dates as a copy after that maker (live record 135595)', () => {
+    const cases: Array<[string | null, string, string]> = [
+      [null, 'Zhang Wo (Chinese, active c.1336–after 1364)', 'named'],
+      ['and', 'Charles Louis Lesaint (French, 1795–after 1843)', 'named'],
+      [null, 'After Zhang Wo (Chinese, active c.1336–1364)', 'after'],
+      [null, 'Workshop of Jian Guzhai', 'workshop'],
+      [null, 'Unknown (American)', 'anonymous'],
+    ];
+    for (const [qualifier, description, type] of cases) {
+      const raw = withQualifier(qualifier) as { data: { creators: Array<Record<string, unknown>> } };
+      raw.data.creators[0].description = description;
+      const result = clevelandFetcher.normalize(raw);
+      if (result.status !== 'accepted') throw new Error('expected accepted');
+      expect(result.artwork.artist.attributionType, description).toBe(type);
+    }
+  });
+
   it('falls back to the description when no qualifier is published', () => {
     for (const q of [null, '']) {
       const result = clevelandFetcher.normalize(withQualifier(q as string | null));
