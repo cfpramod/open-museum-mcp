@@ -184,7 +184,11 @@ export const europeanaFetcher: Fetcher = {
     url.searchParams.set('profile', 'standard');
     const res = await httpGet(url);
     if (!res.ok) throw new Error(`Europeana get failed for ${id}: ${res.status}`);
-    return res.json();
+    const body: unknown = await res.json();
+    if ((body as { success?: unknown } | null)?.success === false) {
+      throw new Error(`Europeana get failed for ${id}: the API reported an error`);
+    }
+    return body;
   },
 
   normalize(raw: unknown): ValidationResult {

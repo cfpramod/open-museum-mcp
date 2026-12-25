@@ -150,8 +150,9 @@ export interface FederationOptions {
   fetchers: Record<string, Fetcher>;
   cache: CacheStore;
   /**
-   * Override how many record fetches a search runs at once (default 8). The
-   * slots are divided equally between the sources queried, at least one each.
+   * Override how many record fetches a search runs at once, across all the
+   * sources queried (default 8). Sources share the slots evenly while they all
+   * have records to fetch; a finished source's slots pass to the others.
    */
   concurrency?: number;
   /**
@@ -523,9 +524,20 @@ export function createFederation(opts: FederationOptions): Federation {
       /** Set once the search has answered or failed. */
       status?: SourceStatus;
       records: (Artwork | undefined)[];
+      /** IDs handed to a fetch, fetches running now, and fetches finished. */
+      next: number;
+      inFlight: number;
       settled: number;
+      /** Called once, when the last of the source's records has settled. */
+      done?: () => void;
     }
-    const tracks: Track[] = fetcherList.map((fetcher) => ({ fetcher, records: [], settled: 0 }));
+    const tracks: Track[] = fetcherList.map((fetcher) => ({
+      fetcher,
+      records: [],
+      next: 0,
+      inFlight: 0,
+      settled: 0,
+    }));
 
     async function searchTrack(t: Track): Promise<void> {
       try {
@@ -541,19 +553,60 @@ export function createFederation(opts: FederationOptions): Federation {
       }
     }
 
-    const slots = Math.max(1, Math.ceil(concurrency / tracks.length));
+    // One pool of `concurrency` record fetches for the whole call. A free slot
+    // goes to the source with the fewest fetches running, so slots that finished
+    // sources no longer need pass to those still owing records. A source holds
+    // more than its share only out of what is not reserved for sources still
+    // searching, so an early, stuck source cannot take a late one's place.
+    const share = Math.max(1, Math.floor(concurrency / tracks.length));
+    let running = 0;
 
-    async function fetchTrack(t: Track): Promise<void> {
-      await withConcurrency(t.ids ?? [], slots, async (id, rank) => {
-        if (expired) return;
-        const out = await getArtwork(id).catch(() => undefined);
-        t.settled += 1;
-        if (out?.ok) t.records[rank] = out.artwork;
+    function nextTrack(): Track | undefined {
+      const reserved = tracks.filter((t) => t.ids === undefined).length * share;
+      let best: Track | undefined;
+      for (const t of tracks) {
+        if (!t.ids || t.next >= t.ids.length) continue;
+        if (t.inFlight >= share && running >= concurrency - reserved) continue;
+        if (!best || t.inFlight < best.inFlight) best = t;
+      }
+      return best;
+    }
+
+    function fillSlots(): void {
+      while (!expired && running < concurrency) {
+        const t = nextTrack();
+        if (!t?.ids) return;
+        const rank = t.next++;
+        const id = t.ids[rank];
+        t.inFlight += 1;
+        running += 1;
+        void getArtwork(id)
+          .catch(() => undefined)
+          .then((out) => {
+            t.inFlight -= 1;
+            running -= 1;
+            t.settled += 1;
+            if (out?.ok) t.records[rank] = out.artwork;
+            if (t.settled === t.ids?.length) t.done?.();
+            fillSlots();
+          });
+      }
+    }
+
+    // Resolves when every record the source named has settled. Past the
+    // deadline no further fetch starts, and the call no longer waits on this.
+    function fetchTrack(t: Track): Promise<void> {
+      return new Promise<void>((resolve) => {
+        t.done = resolve;
+        if (!t.ids?.length) resolve();
+        fillSlots();
       });
     }
 
     async function run(): Promise<void> {
       const cached = await cache.getQuery(cacheKey);
+      // A slow cache can answer after the deadline: nothing is left to start.
+      if (expired) return;
       if (cached) {
         // A cached list is only ever written when every source answered, and the
         // key carries the exact source set, so each queried source was ok when it

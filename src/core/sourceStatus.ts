@@ -26,7 +26,8 @@ export interface SourceStatus {
    * Wall-clock milliseconds the source's search took. Absent when the answer
    * came from the query cache: a cache entry is keyed by the exact set of
    * sources queried and written only when every one of them answered, so a
-   * cached query reports each source as `ok` without a timing.
+   * cached query reports no search timing. Its sources read `ok`, or `timeout`
+   * when the deadline passes before their records arrive.
    */
   ms?: number;
 }
