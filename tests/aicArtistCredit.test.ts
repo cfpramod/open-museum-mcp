@@ -76,7 +76,7 @@ describe('AIC credits that name more than one maker', () => {
       'gives no life when one bracket holds two people (aic:123631)',
       'Bisson Frères (Louis-Auguste Bisson, French, 1814–1876 and\nAuguste-Rosalie Bisson, French, 1826–1900)',
       'Bisson Frères',
-      'Louis-Auguste Bisson',
+      'French',
       undefined,
     ],
   ])('%s', (_what, display, title, nationality, lifespan) => {
@@ -403,5 +403,103 @@ describe('AIC credits with the nationality and dates on the line below the name'
     // Lines that name nobody, after many makers.
     artistOf('a (1) b (2) '.repeat(40_000) + '\n'.repeat(40_000), 'a');
     expect(performance.now() - started).toBeLessThan(2_000);
+  });
+});
+
+describe('AIC nationalities that are something else', () => {
+  it.each([
+    ['a factory\'s French name (aic:241013)', 'Clichy Glassworks (Cristalleries de Clichy)\nClichy, France, 1837-1885', 'Clichy Glasshouse'],
+    ['a period of the factory (aic:222688)', 'Worcester Porcelain Factory (Warmstry House Period, 1751–1783)\nWorcester, England, founded 1751', 'Worcester Porcelain Factory'],
+    ['a present-day place name (aic:142766)', 'Roman; minted in Smyrna, Ionia (now Izmir, Turkey)', 'Ancient Roman'],
+    ['a country (aic:157557)', 'Johann Heinrich Hess (Germany, born 1746)\nafter Jean-Baptiste Pillement (French, 1728-1808)', 'Johann Heinrich Hess'],
+    ['a place of activity (aic:151562)', 'Marked by Matthäus Baur II (active Augsburg [now Germany], 1681–1728)\nAugsburg (now Germany)', 'Matthäus Baur, II'],
+    ['a place whose old name holds a nationality (aic:36628)', 'Poland (formerly German Silesia)', null],
+    ['a colony (aic:264796)', 'West Indies or Asia (possibly Dutch-colonized Indonesia)', null],
+    ['a question mark (aic:220750)', 'India, Coromandel Coast (?)\nFound in the Toraja area of Sulawesi, Indonesia', null],
+    ['years joined to a nationality', 'Marcantonio Raimondi (after 1510, Italian 1480-1534)', 'Marcantonio Raimondi'],
+    ['a remark', 'China (for the American market)', null],
+    ['a second name', 'Shunko (Harumitsu)\nJapanese, dates unknown', 'Shunko'],
+    ['the city of an unknown artist (aic:129300)', 'Unknown Artist (Augsburg, 15th century)', 'Unknown'],
+  ])('does not show %s', (_what, display, title) => {
+    expect(artistOf(display, title).nationality).toBeUndefined();
+  });
+
+  it.each([
+    ['El Greco (aic:87479)', 'El Greco (Doménikos Theotokópoulos; Greek, active in Spain, 1541–1614)', 'Domenico Theotokópoulos, called El Greco', 'Greek', '1541–1614'],
+    ['Clodion (aic:108580)', 'Clodion (Claude Michel; French, 1738–1814)', 'Clodion, (Claude Michel)', 'French', '1738–1814'],
+    ['Pisanello (aic:143945)', 'Pisanello (Antonio Pisano; Italian, c. 1395-c. 1455)', 'Pisanello', 'Italian', 'c. 1395-c. 1455'],
+    ['the Bisson brothers (aic:123631)', 'Bisson Frères (Louis-Auguste Bisson, French, 1814–1876 and\nAuguste-Rosalie Bisson, French, 1826–1900)', 'Bisson Frères', 'French', undefined],
+  ])('reads the nationality after the real name: %s', (_what, display, title, nationality, lifespan) => {
+    expect(artistOf(display, title)).toEqual({ name: title, nationality, lifespan });
+  });
+
+  it('reads the line below a name with two more names in brackets (aic:23821)', () => {
+    const { nationality, lifespan } = artistOf(
+      'Utagawa Kunisada III (Kunimasa IV, Toyokuni V)\nJapanese, 1848–1920',
+      'Utagawa Kunisada III (Kunimasa IV, Toyokuni V)',
+    );
+    expect({ nationality, lifespan }).toEqual({ nationality: 'Japanese', lifespan: '1848–1920' });
+  });
+
+  it.each([
+    ['Ceramist unknown (Moche)\nNorth coast, Peru', 'Moche', 'Moche'],
+    ['Navajo (Diné)\nArizona, New Mexico, and Utah, United States', 'Navajo (Diné)', 'Diné'],
+    ['Ceramist unknown (possibly Ancestral Puebloan)\nNew Mexico', 'Ancestral Pueblo', 'possibly Ancestral Puebloan'],
+    ['Ceramist unknown (Zia Pueblo, active 19th century)\nPueblo of Zia, New Mexico', 'Zia Pueblo', 'Zia Pueblo'],
+    ['Nampeyo (Hopi-Tewa Corn Clan, 1859–1942)\nHopi, First Mesa, Arizona', 'Nampeyo', 'Hopi-Tewa Corn Clan'],
+    ['Made by Olówè of Ìsè (Yoruba, born 1873–77; died 1938)\nNigeria', 'Olowe of Ise', 'Yoruba'],
+    ['Artist unknown (Southern Cheyenne, Tsistsistas)', 'Cheyenne', 'Southern Cheyenne'],
+    ['Unknown artist (Genoese ?, 18th century)', 'Unknown artist', 'Genoese ?'],
+    ['John Doe (Franco-Flemish, 1500-1550)', 'John Doe', 'Franco-Flemish'],
+    ['John Doe (Northern Netherlandish, 1500-1550)', 'John Doe', 'Northern Netherlandish'],
+    ['Nicholas of Verdun (French [Lorraine] or Mosan, active 1181–1205)', 'Nicholas of Verdun', 'French [Lorraine] or Mosan'],
+    ['Pierre Fromery (Prussian, born France, 1644-1738)', 'Pierre Fromery', 'Prussian'],
+  ])('keeps a people, a culture or a qualified nationality: %s', (display, title, nationality) => {
+    expect(artistOf(display, title).nationality).toBe(nationality);
+  });
+});
+
+describe('AIC credits where a firm and a person share a name', () => {
+  it.each([
+    ['a firm its founder\'s life (aic:71282)', 'Designed by Alexander Morton (Scottish, 1844–1921)', 'Alexander Morton & Co.'],
+    ['an incorporated firm its founder\'s life (aic:90908)', 'Theodore B. Starr\nAmerican, 1837–1907', 'Theodore B. Starr Inc.'],
+    ['a firm one partner\'s life (aic:228209)', 'Furne Fils and H. Tournier, French, Charles Paul Furne (1824-1880), Charles Furne (1794-1859)', 'Furne Fils & H. Tournier'],
+    ['a person the years of the family firm (aic:71766)', 'Enoch Wood & Sons\nEnglish, 1818–1846', 'Enoch Wood'],
+    ['a person the years of a manufactory (aic:55129)', 'Joseph Hannong Manufactory\nFrench, 1760-1781', 'Joseph Adam Hannong'],
+    ['a person the years of a company (aic:192781)', 'Tiffany Glass and Decorating Company (American, 1894–1902)', 'Louis Comfort Tiffany'],
+    ['one of two partners their firm\'s years (aic:135398)', 'J.T. and E.M. Edwards\nAmerican, 1852–1864\nChicago', 'E. M. Edwards'],
+    ['one of two brothers their years (aic:97682)', 'Johannes and Lucas van Doetecum (Flemish, active in Antwerp, 1554-1575)', 'Johannes van Doetecum'],
+  ])('does not give %s', (_what, display, title) => {
+    expect(artistOf(display, title).lifespan).toBeUndefined();
+  });
+
+  it.each([
+    ['the firm\'s own', 'Architect: D. H. Burnham & Co. (American, 1896-1912)', 'D.H. Burnham & Co.', '1896-1912'],
+    ['the firm\'s own, after its founder (aic:147464)', 'Manufactured by Christophe-Philippe Oberkampf (naturalized French, 1738-1815), Oberkampf Manufactory (French, 1760-1843)', 'Oberkampf Manufactory', '1760-1843'],
+    ['the firm\'s own, where only the title says it is one', 'A. & D. H. Chambers (American, 1841–1889)', 'A. & D. H. Chambers (firm)', '1841–1889'],
+    ['the studio\'s own (aic:260451)', 'Tiffany Studios (American, 1902–32)', 'Tiffany Studios (Firm)', '1902–32'],
+    ['a partnership\'s, named in another order', 'Newell Harding & Co.\nAmerican, 1859–1862', 'Harding, Newell and Company', '1859–1862'],
+    ['a firm\'s own, with a title in another language (aic:105798)', 'Sèvres Porcelain Manufactory (1756–present)\nSèvres, France', 'Manufacture nationale de Sèvres', '1756–present'],
+    ['a firm\'s own, titled as glass works (aic:187826)', 'Mount Washington Glass Co.\nAmerican, 1837-1900', 'Mount Washington Glass Works', '1837-1900'],
+    ['a person\'s, after a list of parts (aic:106263)', 'Crossguard and Pommel: attributed to Gottfried Christian Leygebe\nGerman, Nuremberg, 1630-1683', 'Gottfried Christian Leygebe', '1630-1683'],
+    ['a person\'s, for two tasks (aic:65167)', 'After a design by, and woven at the workshop of, Karel van Mander the Younger (1579–1623)', 'Karel van Mander, II', '1579–1623'],
+    ['the master of a workshop\'s', 'Workshop of Hendrick Goltzius \nDutch, 1558–1617', 'Hendrick Goltzius', '1558–1617'],
+    ['the master\'s, credited with his workshop', 'Michael Wolgemut and Workshop (German, 1434/37–1519)', 'Michel Wolgemut', '1434/37–1519'],
+    ['the master\'s, for his workshop', 'Rembrandt van Rijn (Dutch, 1606–1669)', 'Workshop of Rembrandt van Rijn', '1606–1669'],
+    ['a person\'s, reproduced by a firm', 'Printed by Smith & Co. after Peter Paul Rubens (Flemish, 1577-1640)', 'Peter Paul Rubens', '1577-1640'],
+    ['a person\'s, credited after others', 'Engraved by John Slack and others after Robert Smirke (English, 1752–1845)', 'Robert Smirke', '1752–1845'],
+    ['a person\'s, after works by them', 'After works by Guido Reni (Italian, 1575–1642) and other artists', 'Guido Reni', '1575–1642'],
+  ])('keeps %s', (_what, display, title, lifespan) => {
+    expect(artistOf(display, title).lifespan).toBe(lifespan);
+  });
+
+  it('stays quick on long names and brackets', () => {
+    const started = performance.now();
+    for (const part of ['a and ', 'a by ', 'a, French, ', 'a    ', 'possibly ', '; ', 'French-', ': ']) {
+      artistOf(`a ${part.repeat(40_000)} (French, 1700-1750)`, 'a');
+      artistOf(`a (${part.repeat(40_000)}, 1700-1750)`, 'a');
+      artistOf(`a (b, ${part.repeat(40_000)})\nFrench, 1700-1750`, 'a');
+    }
+    expect(performance.now() - started).toBeLessThan(4_000);
   });
 });
