@@ -131,6 +131,20 @@ describe('AIC credits with one maker keep what they had', () => {
       '1691- 1764',
     ],
     [
+      'years that follow the nationality on the next line',
+      'Pietro da Cortona\nItalian (1596-1669)',
+      'Pietro da Cortona',
+      undefined,
+      '1596-1669',
+    ],
+    [
+      'two brackets in a row',
+      'Scaldis (?) (French, 17th century)',
+      'Scaldis',
+      'French',
+      '17th century',
+    ],
+    [
       'a bracket inside the maker\'s bracket',
       'Jane Doe (American (born Prussia), 1808-1866)',
       'Jane Doe',
