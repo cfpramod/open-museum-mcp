@@ -1,4 +1,5 @@
 import type { Artwork } from './types.js';
+import { ownValue } from './ownValue.js';
 
 export type CiteStyle = 'short' | 'full' | 'caption';
 
@@ -83,9 +84,9 @@ const PER_MUSEUM_CAPTION: Record<string, (a: Artwork) => string> = {
 export function cite(artwork: Artwork, style: CiteStyle = 'full'): string {
   if (style === 'short') return shortStyle(artwork);
   if (style === 'caption') {
-    const fn = PER_MUSEUM_CAPTION[artwork.museum.code] ?? metCaption;
+    const fn = ownValue(PER_MUSEUM_CAPTION, artwork.museum.code) ?? metCaption;
     return fn(artwork);
   }
-  const fn = PER_MUSEUM_FULL[artwork.museum.code] ?? metFull;
+  const fn = ownValue(PER_MUSEUM_FULL, artwork.museum.code) ?? metFull;
   return fn(artwork);
 }

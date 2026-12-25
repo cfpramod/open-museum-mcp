@@ -22,6 +22,7 @@ import type { Artwork, ValidationResult } from '../types.js';
 import { derivePeriodFromYears, httpGet, pickMaxResolution, rejectFor } from './helpers.js';
 import { ARTIST_NAME_MAX, TITLE_MAX } from './sanitize.js';
 import type { Fetcher, SearchOptions } from './types.js';
+import { ownValue } from '../ownValue.js';
 
 const ID_RESOLVER = 'https://id.rijksmuseum.nl';
 const SEARCH_API = 'https://data.rijksmuseum.nl/search/collection';
@@ -289,7 +290,7 @@ const RIJKS_PLACE_REGION: Record<string, string> = {
 /** Resolve a region from a Rijks production-place name (normalizeRegion, then the city map). */
 function regionFromPlace(name: string): string | null {
   if (!name) return null;
-  return normalizeRegion(name) ?? RIJKS_PLACE_REGION[name.trim().toLowerCase()] ?? null;
+  return normalizeRegion(name) ?? ownValue(RIJKS_PLACE_REGION, name.trim().toLowerCase()) ?? null;
 }
 
 /** Object-type label -> medium category (e.g. "painting"). */

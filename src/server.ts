@@ -42,6 +42,7 @@ import { ycbaFetcher } from './fetchers/ycba.js';
 import type { Fetcher } from './fetchers/types.js';
 import { loadEnv } from './loadEnv.js';
 import { VERSION } from './version.js';
+import { ownValue } from './ownValue.js';
 
 // Load env vars before reading any keys (see loadEnv for the order and why).
 loadEnv();
@@ -397,7 +398,7 @@ async function handleCite(args: unknown) {
 
 async function handleDiscoverRandom(args: unknown) {
   const input = DiscoverInput.parse(args);
-  if (input.museum && !FETCHERS[input.museum]) {
+  if (input.museum && !ownValue(FETCHERS, input.museum)) {
     return errorResult(`unknown museum: ${input.museum}`);
   }
 
