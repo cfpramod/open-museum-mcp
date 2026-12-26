@@ -14,7 +14,13 @@ import { filterByYearRange } from '../yearFilter.js';
 import type { CacheStore } from './cache.js';
 import { wrapTier0, type Tier0Envelope } from './clearance/envelope.js';
 import { buildClearancePayload } from './clearance/manifest.js';
-import { failedSource, type SourceStatus } from './sourceStatus.js';
+import {
+  failedRecords,
+  failedSource,
+  isMissingRecord,
+  sanitizeSourceError,
+  type SourceStatus,
+} from './sourceStatus.js';
 
 // Museum IDs follow `<code>:<segment>(/<segment>)*`. Each segment is
 // alphanumeric, underscore, or hyphen. The four numeric-ID museums (Met,
@@ -183,7 +189,8 @@ export interface FederationOptions {
   onReject?: (id: string, reason: string) => void;
   /**
    * Invoked once for each source whose search failed (error or timeout), or
-   * whose records were not all fetched by the search deadline. Like
+   * whose records were not all fetched, because a fetch failed or the search
+   * deadline passed. Like
    * {@link FederationOptions.onReject} it is a diagnostic hook: the failure is
    * also returned in the result's `sources`. The message is already sanitised
    * (no URLs beyond the origin, no keys, tokens, headers or stack traces).
@@ -376,6 +383,17 @@ export function createFederation(opts: FederationOptions): Federation {
     }
   }
 
+  // Our cache failing is not a museum failing: a read becomes a miss and a write
+  // is skipped, so a fetched and cleared record is never lost to it.
+  async function cacheTry<T>(op: string, call: () => T | Promise<T>): Promise<T | undefined> {
+    try {
+      return await call();
+    } catch (err) {
+      console.error(`[open-museum-mcp] cache ${op} failed: ${sanitizeSourceError(err)}`);
+      return undefined;
+    }
+  }
+
   // One source's search under the time bound. At the bound the signal is aborted
   // (so a cooperating fetcher tears its request down) AND the wait is abandoned
   // (so a fetcher that ignores the signal cannot hold the federation either).
@@ -416,20 +434,20 @@ export function createFederation(opts: FederationOptions): Federation {
     // time. (The query-cache holds only object IDs, not the copyrighted records.)
     // A cached record whose fetcher is no longer registered is still served.
     if (!fetcher?.noCache) {
-      const cached = await cache.getObject(id);
+      const cached = await cacheTry('read', () => cache.getObject(id));
       if (cached) {
         // Backfill colour onto a record cached before it had any — a pre-v0.8b row
         // still within the 90-day TTL, or one written by a sharp-less/Workers
         // process. Without this, such rows would stay colourless until natural
         // expiry and silently under-return from colour search/facets.
-        if (await enrichColor(cached)) await cache.upsertObject(cached);
+        if (await enrichColor(cached)) await cacheTry('write', () => cache.upsertObject(cached));
         // Backfill hotlinkRestricted onto records cached before v0.16 added it.
         if (fetcher?.hotlinkRestricted) cached.imageUrls.hotlinkRestricted = true;
         return { ok: true, artwork: cached };
       }
       // A record the rights gate turned down a short while ago is not fetched
       // again: without this every repeat of a query re-downloads all of them.
-      const rejected = fetcher ? await cache.getRejection?.(id) : null;
+      const rejected = fetcher ? await cacheTry('read', () => cache.getRejection?.(id)) : null;
       if (rejected != null) return { ok: false, reason: rejected };
     }
 
@@ -439,7 +457,7 @@ export function createFederation(opts: FederationOptions): Federation {
     const result = fetcher.normalize(raw);
     if (result.status === 'rejected') {
       onReject?.(id, result.rejection.reason);
-      if (!fetcher.noCache) await cache.putRejection?.(id, result.rejection.reason);
+      if (!fetcher.noCache) await cacheTry('write', () => cache.putRejection?.(id, result.rejection.reason));
       return { ok: false, reason: result.rejection.reason };
     }
 
@@ -447,7 +465,7 @@ export function createFederation(opts: FederationOptions): Federation {
     if (fetcher.hotlinkRestricted) result.artwork.imageUrls.hotlinkRestricted = true;
 
     await enrichColor(result.artwork);
-    if (!fetcher.noCache) await cache.upsertObject(result.artwork);
+    if (!fetcher.noCache) await cacheTry('write', () => cache.upsertObject(result.artwork));
     return { ok: true, artwork: result.artwork };
   }
 
@@ -506,19 +524,25 @@ export function createFederation(opts: FederationOptions): Federation {
       /** Set once the search has answered or failed. */
       status?: SourceStatus;
       records: (Artwork | undefined)[];
+      /** What each failed record fetch threw, at the record's rank. */
+      failures: unknown[];
       /** IDs handed to a fetch, fetches running now, and fetches finished. */
       next: number;
       inFlight: number;
       settled: number;
+      /** Fetches that returned a record or a rights-gate rejection. */
+      answered: number;
       /** Called once, when the last of the source's records has settled. */
       done?: () => void;
     }
     const tracks: Track[] = fetcherList.map((fetcher) => ({
       fetcher,
       records: [],
+      failures: [],
       next: 0,
       inFlight: 0,
       settled: 0,
+      answered: 0,
     }));
 
     async function searchTrack(t: Track): Promise<void> {
@@ -563,11 +587,15 @@ export function createFederation(opts: FederationOptions): Federation {
         t.inFlight += 1;
         running += 1;
         void getArtwork(id)
-          .catch(() => undefined)
+          .catch((err: unknown) => {
+            if (!isMissingRecord(err)) t.failures[rank] = err;
+            return undefined;
+          })
           .then((out) => {
             t.inFlight -= 1;
             running -= 1;
             t.settled += 1;
+            if (out) t.answered += 1;
             if (out?.ok) t.records[rank] = out.artwork;
             if (t.settled === t.ids?.length) t.done?.();
             fillSlots();
@@ -586,7 +614,7 @@ export function createFederation(opts: FederationOptions): Federation {
     }
 
     async function run(): Promise<void> {
-      const cached = await cache.getQuery(cacheKey);
+      const cached = await cacheTry('read', () => cache.getQuery(cacheKey));
       // A slow cache can answer after the deadline: nothing is left to start.
       if (expired) return;
       if (cached) {
@@ -605,7 +633,8 @@ export function createFederation(opts: FederationOptions): Federation {
       // cacheable; only an actual failure suppresses the write.
       const remember = Promise.all(searches).then(async () => {
         if (tracks.every((t) => t.status?.status === 'ok')) {
-          await cache.putQuery(cacheKey, interleaveRoundRobin(tracks.map((t) => t.ids ?? [])));
+          const ids = interleaveRoundRobin(tracks.map((t) => t.ids ?? []));
+          await cacheTry('write', () => cache.putQuery(cacheKey, ids));
         }
       });
       await Promise.all([remember, ...tracks.map((t, i) => searches[i].then(() => fetchTrack(t)))]);
@@ -622,12 +651,27 @@ export function createFederation(opts: FederationOptions): Federation {
     const ms = Date.now() - started;
     const sources = tracks.map((t): SourceStatus => {
       const left = t.ids ? t.ids.length - t.settled : undefined;
-      if (t.status && (t.status.status !== 'ok' || left === 0)) return t.status;
+      if (t.status && t.status.status !== 'ok') return t.status;
+      // `filter` skips the holes, leaving the failures in result order.
+      const errors = t.failures.filter(() => true);
+      const asked = t.ids?.length ?? 0;
+      const counts = { asked, answered: t.answered, failed: errors.length };
+      // A missing record is ignored only when the source answered for another:
+      // if it has none of several, its record lookups are what is broken.
+      const noneFound = asked >= 2 && t.settled === asked && t.answered === 0;
+      const failed =
+        errors.length || noneFound ? failedRecords(t.fetcher.code, errors, counts, t.status?.ms) : undefined;
+      if (t.status && left === 0) {
+        if (!failed) return t.status;
+        notifySourceFailure(failed);
+        return failed;
+      }
       const owing = left === undefined ? 'the search still running' : `${left} of ${t.ids?.length} records still to fetch`;
       const late: SourceStatus = {
         museum: t.fetcher.code,
         status: 'timeout',
-        error: `search deadline of ${searchDeadlineMs}ms reached with ${owing}`,
+        error: `search deadline of ${searchDeadlineMs}ms reached with ${owing}${failed ? `; ${failed.error}` : ''}`,
+        ...(t.ids && { records: counts }),
         ms,
       };
       notifySourceFailure(late);
