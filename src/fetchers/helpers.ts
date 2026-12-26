@@ -193,9 +193,15 @@ export function rejectFor(
 
 const UTC_DATE_TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-/** A full UTC date-time, the form a clearance record's timestamps take. */
+/**
+ * A full UTC date-time, the form a clearance record's timestamps take. A date
+ * that does not exist is refused: Date.parse reads 30 February as 2 March, so
+ * the parsed time must give back the same date and time of day.
+ */
 export function isUtcDateTime(v: unknown): v is string {
-  return typeof v === 'string' && UTC_DATE_TIME_RE.test(v) && !Number.isNaN(Date.parse(v));
+  if (typeof v !== 'string' || !UTC_DATE_TIME_RE.test(v)) return false;
+  const ms = Date.parse(v);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 19) === v.slice(0, 19);
 }
 
 /**

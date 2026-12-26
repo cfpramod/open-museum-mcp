@@ -53,12 +53,26 @@ describe.each(SHIPPED)('$fetcher.code retrieval date', ({ fetcher, id, retrieved
     expect(verification.determinedAt).toBe(artwork.license.verifiedAt);
   });
 
-  it('follows an injected bundle', async () => {
-    const injected = await withMeta(fetcher.code, id, { retrievedAt: '2026-02-03T04:05:06Z' });
-    expect((await record(injected, id)).license.retrievedAt).toBe('2026-02-03T04:05:06Z');
-  });
+  it.each(['2026-02-03T04:05:06Z', '2026-02-03T04:05:06.5Z', '2028-02-29T23:59:59.123456Z'])(
+    'follows an injected bundle dated %s',
+    async (date) => {
+      const injected = await withMeta(fetcher.code, id, { retrievedAt: date });
+      expect((await record(injected, id)).license.retrievedAt).toBe(date);
+    },
+  );
 
-  it.each([undefined, '', '2026-06-25', 'yesterday', '2026-13-45T00:00:00Z', 1782382128000])(
+  it.each([
+    undefined,
+    '',
+    '2026-06-25',
+    'yesterday',
+    '2026-13-45T00:00:00Z',
+    // Date.parse reads these three as a later day.
+    '2026-02-30T10:00:00Z',
+    '2026-02-29T10:00:00Z',
+    '2026-06-25T24:00:00Z',
+    1782382128000,
+  ])(
     'fails the load when the bundle’s date is %j',
     async (bad) => {
       const injected = await withMeta(fetcher.code, id, { retrievedAt: bad });
