@@ -27,7 +27,14 @@ export interface ArtworkLicense {
   type: LicenseType;
   rawValue: string;
   verificationSource: string;
+  /** When the rights check ran. */
   verifiedAt: string;
+  /**
+   * When the data the check read was retrieved from the museum, for a source
+   * whose records ship in the package. Absent when it was fetched for the check,
+   * so that `verifiedAt` covers both.
+   */
+  retrievedAt?: string;
   confidence: RightsConfidence;
 }
 

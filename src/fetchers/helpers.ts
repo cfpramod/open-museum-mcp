@@ -190,3 +190,28 @@ export function rejectFor(
     rejection: { id, museumCode, reason, rawSnapshot },
   };
 }
+
+const UTC_DATE_TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+
+/**
+ * A full UTC date-time, the form a clearance record's timestamps take. A date
+ * that does not exist is refused: Date.parse reads 30 February as 2 March, so
+ * the parsed time must give back the same date and time of day.
+ */
+export function isUtcDateTime(v: unknown): v is string {
+  if (typeof v !== 'string' || !UTC_DATE_TIME_RE.test(v)) return false;
+  const ms = Date.parse(v);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 19) === v.slice(0, 19);
+}
+
+/**
+ * The date a bundled index was read from its museum. Throws when the index has
+ * none: its records would otherwise be dated to the request that reads them.
+ */
+export function bundleRetrievedAt(museumCode: string, meta: { retrievedAt?: unknown } | undefined): string {
+  const retrievedAt = meta?.retrievedAt;
+  if (!isUtcDateTime(retrievedAt)) {
+    throw new Error(`${museumCode}: the bundled index has no valid meta.retrievedAt (a UTC date-time)`);
+  }
+  return retrievedAt;
+}

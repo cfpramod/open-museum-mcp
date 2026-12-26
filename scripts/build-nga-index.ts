@@ -58,6 +58,8 @@ function toIntOrNull(v: string): number | null {
 }
 
 async function main() {
+  // Taken before the first request, so the date is never later than the data.
+  const retrievedAt = new Date().toISOString();
   console.error('Fetching NGA CSVs…');
   const [objects, images] = await Promise.all([fetchCsv('objects.csv'), fetchCsv('published_images.csv')]);
   console.error(`  objects=${objects.length} images=${images.length}`);
@@ -98,6 +100,7 @@ async function main() {
 
   const bundle = {
     meta: {
+      retrievedAt,
       source: 'github.com/NationalGalleryOfArt/opendata',
       license: 'CC0',
       rightsNote: 'NGA open-access images (published_images.openaccess=1, primary view) are CC0.',
