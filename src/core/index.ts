@@ -27,6 +27,7 @@ export type { CacheStore, Awaitable } from './cache.js';
 export {
   SOURCE_STATUSES,
   allSourcesFailed,
+  type SourceRecordCounts,
   type SourceStatus,
   type SourceStatusKind,
 } from './sourceStatus.js';
