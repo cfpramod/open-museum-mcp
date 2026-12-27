@@ -168,7 +168,7 @@ function buildAccepted(art: Artwork, opts: BuildOptions): ClearanceManifestPaylo
         type: 'api-field',
         field,
         url: art.source.apiUrl,
-        retrievedAt: art.license.verifiedAt,
+        retrievedAt: art.license.retrievedAt ?? art.license.verifiedAt,
       },
     },
     citation: {
