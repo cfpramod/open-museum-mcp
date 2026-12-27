@@ -19,6 +19,14 @@ export interface Artist {
   nationality?: string;
   lifespan?: string;
   attributionType: AttributionType;
+  /**
+   * The museum's own attribution qualifier, verbatim ("possibly by", "attributed to"), when it publishes one as
+   * a separate field. `attributionType` is the nearest controlled bucket and can be broader than the museum's
+   * wording, so a credit printed for a reader should use this text when present and `attributionType` is not
+   * 'named'; on a 'named' maker it can be a joining word ("and", "assisted by"). Absent when the museum
+   * publishes no qualifier. Not part of the Clearance Manifest.
+   */
+  attributionQualifier?: string;
 }
 
 export type RightsConfidence = 'high' | 'medium' | 'low';
