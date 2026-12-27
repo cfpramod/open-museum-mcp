@@ -172,6 +172,13 @@ function findPaintingImage(
   return { full: `${serviceId}/full/full/0/default.jpg`, service: serviceId, width, height };
 }
 
+/** A IIIF manifest of either Presentation version. Which one is the gate's decision. */
+function isManifest(body: unknown): boolean {
+  if (!body || typeof body !== 'object') return false;
+  const b = body as Record<string, unknown>;
+  return b['@type'] === 'sc:Manifest' || b.type === 'Manifest';
+}
+
 interface YcbaRaw {
   record: YcbaRecord;
   /** The object's IIIF v2 manifest, or null when Yale no longer publishes one. */
@@ -285,6 +292,11 @@ export function createYcbaFetcher(loadBundle: YcbaBundleLoader = defaultBundleLo
       // is reported as failing rather than as having nothing.
       if (status !== 404 && status !== 410 && (status < 200 || status >= 300)) {
         throw new Error(`YCBA manifest request failed for ${id}: ${status}`);
+      }
+      // A 2xx that is not a manifest at all (an error object, say) says nothing
+      // about the work's rights, so it is a failed request and not a rejection.
+      if (status >= 200 && status < 300 && !isManifest(body)) {
+        throw new Error(`YCBA manifest request failed for ${id}: the response is not a IIIF manifest`);
       }
       const raw: YcbaRaw = { record, manifest: body, manifestUrl };
       return raw;

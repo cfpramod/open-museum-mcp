@@ -186,10 +186,21 @@ export async function fetchManifest(url: string): Promise<IiifManifestParsed> {
   return parseManifest(await res.json());
 }
 
+/** An image server answered with an error status. */
+export class IiifHttpError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = 'IiifHttpError';
+  }
+}
+
 /** Fetch + parse an Image API info.json for a service base. */
 export async function fetchInfoJson(serviceId: string): Promise<IiifInfo> {
   const url = `${stripTrailingSlashes(serviceId)}/info.json`;
   const res = await httpGet(url, { headers: { Accept: 'application/ld+json,application/json' } });
-  if (!res.ok) throw new Error(`iiif: info.json fetch failed (${res.status}) for ${url}`);
+  if (!res.ok) throw new IiifHttpError(`iiif: info.json fetch failed (${res.status}) for ${url}`, res.status);
   return parseInfoJson(await res.json());
 }

@@ -2,9 +2,11 @@ import { chmodSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Artwork, Tradition } from './types.js';
+import { VERSION } from './version.js';
 
 const OBJECT_TTL_DAYS = 90;
 const QUERY_TTL_DAYS = 14;
+const REJECTION_TTL_MS = 60 * 60 * 1000;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // Title-cases the first letter of each whitespace/hyphen-bounded word in
@@ -39,6 +41,8 @@ export interface DiscoverFilter {
  * TTL contract:
  *   - `objects` rows live for {@link OBJECT_TTL_DAYS} days. Artworks don't
  *     change once accessioned, so the long TTL keeps cold-cache HTTP cost low.
+ *   - `rejections` rows (a record the rights gate turned down) live for one hour,
+ *     and are read only by the engine version that wrote them.
  *   - `query_cache` rows live for {@link QUERY_TTL_DAYS} days. Museums add
  *     new open-access objects regularly, so queries refresh on a shorter cycle.
  *
@@ -72,9 +76,16 @@ export class Cache {
     this.init();
     this.pruneExpired();
     this.dropRetiredIds();
+    this.dropUndatedBundleRows();
   }
 
   private init(): void {
+    // `rejections` is a one-hour scratch table: one without the version column
+    // is dropped rather than migrated.
+    const columns = this.db.prepare('PRAGMA table_info(rejections)').all() as { name: string }[];
+    if (columns.length > 0 && !columns.some((c) => c.name === 'engine_version')) {
+      this.db.exec('DROP TABLE rejections');
+    }
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS objects (
         id TEXT PRIMARY KEY,
@@ -104,6 +115,13 @@ export class Cache {
         cache_key TEXT PRIMARY KEY,
         ids_json TEXT NOT NULL,
         cached_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS rejections (
+        id TEXT PRIMARY KEY,
+        reason TEXT NOT NULL,
+        cached_at TEXT NOT NULL,
+        engine_version TEXT NOT NULL
       );
 
       -- Forward-compat scaffold for v1.0 artist obscurity scoring across the
@@ -268,6 +286,26 @@ export class Cache {
     }
   }
 
+  putRejection(id: string, reason: string): void {
+    this.db
+      .prepare(
+        `INSERT INTO rejections (id, reason, cached_at, engine_version)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           reason = excluded.reason,
+           cached_at = excluded.cached_at,
+           engine_version = excluded.engine_version`,
+      )
+      .run(id, reason, new Date().toISOString(), VERSION);
+  }
+
+  getRejection(id: string): string | null {
+    const row = this.db
+      .prepare(`SELECT reason FROM rejections WHERE id = ? AND cached_at > ? AND engine_version = ?`)
+      .get(id, this.rejectionsCutoff(), VERSION) as { reason: string } | undefined;
+    return row?.reason ?? null;
+  }
+
   /**
    * List the regions and periods present in non-expired cached records,
    * with per-museum coverage counts. Useful for the `list_traditions`
@@ -292,6 +330,10 @@ export class Cache {
 
   private queriesCutoff(): string {
     return new Date(Date.now() - QUERY_TTL_DAYS * MS_PER_DAY).toISOString();
+  }
+
+  private rejectionsCutoff(): string {
+    return new Date(Date.now() - REJECTION_TTL_MS).toISOString();
   }
 
   // Two literal SQL strings instead of `${column}` interpolation, so the
@@ -343,9 +385,22 @@ export class Cache {
     this.db.prepare(`DELETE FROM query_cache WHERE ids_json LIKE ?`).run(`%"${uuid}"%`);
   }
 
+  /**
+   * Remove NGA and Walters rows cached before their records carried the bundled
+   * data's retrieval date. Such a row would go on dating its clearance record to
+   * an earlier request for up to 90 days. JSON escapes quotes inside a value, so
+   * the pattern can only match the key itself.
+   */
+  private dropUndatedBundleRows(): void {
+    this.db
+      .prepare(`DELETE FROM objects WHERE museum_code IN ('nga', 'walters') AND full_record NOT LIKE '%"retrievedAt":%'`)
+      .run();
+  }
+
   pruneExpired(): { objects: number; queries: number } {
     const objects = this.db.prepare(`DELETE FROM objects WHERE cached_at < ?`).run(this.objectsCutoff());
     const queries = this.db.prepare(`DELETE FROM query_cache WHERE cached_at < ?`).run(this.queriesCutoff());
+    this.db.prepare(`DELETE FROM rejections WHERE cached_at < ?`).run(this.rejectionsCutoff());
     // node:sqlite types `RunResult.changes` as `number | bigint`; cast to
     // number since our row counts never overflow 32-bit (the prune query
     // is bounded by what fits in the local cache file).
