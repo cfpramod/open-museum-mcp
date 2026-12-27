@@ -76,6 +76,7 @@ export class Cache {
     this.init();
     this.pruneExpired();
     this.dropRetiredIds();
+    this.dropUndatedBundleRows();
   }
 
   private init(): void {
@@ -382,6 +383,18 @@ export class Cache {
     const uuid = 'ycba:________-____-____-____-____________';
     this.db.prepare(`DELETE FROM objects WHERE id LIKE ?`).run(uuid);
     this.db.prepare(`DELETE FROM query_cache WHERE ids_json LIKE ?`).run(`%"${uuid}"%`);
+  }
+
+  /**
+   * Remove NGA and Walters rows cached before their records carried the bundled
+   * data's retrieval date. Such a row would go on dating its clearance record to
+   * an earlier request for up to 90 days. JSON escapes quotes inside a value, so
+   * the pattern can only match the key itself.
+   */
+  private dropUndatedBundleRows(): void {
+    this.db
+      .prepare(`DELETE FROM objects WHERE museum_code IN ('nga', 'walters') AND full_record NOT LIKE '%"retrievedAt":%'`)
+      .run();
   }
 
   pruneExpired(): { objects: number; queries: number } {
