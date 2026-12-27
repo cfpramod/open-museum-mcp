@@ -345,14 +345,15 @@ describe('the search deadline covers the record fetches', () => {
     expect(out.results).toHaveLength(1);
   });
 
-  it('is not reported as a total failure when late sources still returned records', async () => {
+  it('is not reported as a total failure when late sources had answered for some records', async () => {
     const slow = source('met', { ids: ids('met', 2), recordMs: (id) => (id === 'met:1' ? 0 : Infinity) });
     const { fed } = federation([slow]);
 
     const out = await atDeadline(fed.search(params()));
 
     expect(totalFailureResult('search_artworks', out.sources, out.count)).toBeNull();
-    expect(totalFailureResult('search_artworks', out.sources, 0)).toMatchObject({ isError: true });
+    // Nor when a filter leaves nothing to show: the source did answer.
+    expect(totalFailureResult('search_artworks', out.sources, 0)).toBeNull();
   });
 });
 

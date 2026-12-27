@@ -2,7 +2,7 @@ import { parseDisplayDate } from '../dateParser.js';
 import { validateCleveland3DLicense, validateClevelandLicense } from '../licenseGate.js';
 import { cleanArtistName, detectAttributionType, normalizeRegion } from '../mappings.js';
 import { normalizeMedium } from '../medium.js';
-import type { Artwork, Model3D, ValidationResult } from '../types.js';
+import type { Artwork, AttributionType, Model3D, ValidationResult } from '../types.js';
 import {
   asFiniteNumber,
   asOptionalString,
@@ -37,6 +37,149 @@ function parseCreatorDescription(description: string): { name: string; nationali
   // ("Anonymous (1850)") and we should not surface it.
   const looksLikeYear = /^\d{2,4}$/.test(firstToken);
   return looksLikeYear || !firstToken ? { name } : { name, nationality: firstToken };
+}
+
+// Cleveland publishes the attribution qualifier in its own field, creators[].qualifier, not in the description.
+const QUALIFIER_TYPES: ReadonlyMap<string, AttributionType> = new Map<string, AttributionType>([
+  ['attributed to', 'attributed'],
+  ['circle of', 'circle'],
+  ['workshop of', 'workshop'],
+  ['studio of', 'workshop'],
+  // An unnamed hand from the maker's own shop.
+  ['assistant of', 'workshop'],
+  ['follower of', 'follower'],
+  // Work in a maker's manner, not by the maker.
+  ['style of', 'follower'],
+  ['manner of', 'follower'],
+  ['imitator of', 'follower'],
+  ['school of', 'follower'],
+  ['after', 'after'],
+  // These name a maker outright.
+  ['firm of', 'named'],
+  ['assisted by', 'named'],
+]);
+/** Joins a maker to the lead maker of the same record ("Currier and Ives"), so it says nothing by itself. */
+const JOINING_QUALIFIER = 'and';
+
+const qualifierOf = (creator: Record<string, unknown> | undefined): string =>
+  sanitizeArtistName(asString(creator?.qualifier)).trim();
+
+/**
+ * The attribution type a published qualifier states.
+ * A qualifier that copies another maker's design is 'after'. Any other qualifier ("possibly by", "probably by",
+ * "signed by", or a wording not seen before) is a hedged attribution with no exact controlled type, so it goes
+ * to 'attributed' and never to 'named'. 'attributed' is a stronger claim than "possibly"; the verbatim
+ * `attributionQualifier` is what keeps a printed credit exact. When the controlled vocabulary gains a
+ * 'possibly' type, remap "possibly by" here.
+ */
+function typeOfQualifier(qualifier: string): AttributionType {
+  const q = qualifier.toLowerCase();
+  const known = QUALIFIER_TYPES.get(q);
+  if (known) return known;
+  // "after a design by", "cast after a model by", "possibly after": the work follows another maker's design,
+  // which 'attributed' would misstate as probably by that maker.
+  if (/\bafter\b/.test(q)) return 'after';
+  return 'attributed';
+}
+
+/**
+ * The attribution type of the credited (first) creator: from its qualifier when there is one, else from its
+ * name. `name` is the description without its parentheses: dates there can hold "after" ("1795–after 1843"),
+ * which would read as a copy after the maker. The museum can list a joined maker before the lead maker (Ives,
+ * "and", then Currier with no qualifier), so "and" takes the qualifier of the first creator not itself joined.
+ */
+function attributionFor(creators: ReadonlyArray<Record<string, unknown>>, name: string): AttributionType {
+  const own = qualifierOf(creators[0]);
+  const joined = own.toLowerCase() === JOINING_QUALIFIER;
+  const qualifier = joined
+    ? qualifierOf(creators.find((c) => qualifierOf(c).toLowerCase() !== JOINING_QUALIFIER))
+    : own;
+  return qualifier ? typeOfQualifier(qualifier) : detectAttributionType(name);
+}
+
+/** The parenthesised part of a creator description, from the first "(": nationality, places and dates. */
+const captionOf = (description: string): string =>
+  description.includes('(') ? description.slice(description.indexOf('(')) : '';
+
+/**
+ * The founding year of an institution, with the museum's "c." kept, read only from its own marker in the creator
+ * description: "est. 1662", "est. c. 1710", "established 1880", "founded 1747". No name list or other heuristic:
+ * a creator counts as an institution only when the museum says it was established.
+ */
+function foundingYearOf(caption: string): string | undefined {
+  const m = /\b(?:est\.|established|founded)\s*(c\.\s*)?(\d{3,4})\b/i.exec(caption);
+  return m ? `${m[1] ? 'c. ' : ''}${m[2]}` : undefined;
+}
+
+/** "1460–80" or "c. 1799–1824": a range between two plain years, the second of which can be shortened. */
+const YEAR_RANGE = /\b(\d{3,4})\s*[–-]\s*(?:(?:c\.|about)\s*)?(\d{1,4})\b/g;
+/** Wording that makes a working period vague: "1460s", "mid-1700s", "16th century", "after 1364". */
+const VAGUE_PERIOD = /\d0s\b|\bcentury\b|\b(?:after|before)\b/i;
+
+/**
+ * Whether a published birth or death year only restates the maker's working period. For a maker known from
+ * their work alone, the museum can fill birth_year and death_year from the active dates ("active 1493–1517",
+ * death_year 1517), which says when the work stops and not when the maker died.
+ *
+ * That is any year the active dates print. With a vague period ("active 1460s", death_year 1499) it is also an
+ * estimate from it: a year in the same century that ends a decade (0), quarter (25, 75) or century (00, 99), with
+ * the other half of its pair if that is round too. A specific year ("after 1364", death_year 1369) can be a real
+ * one, so it is kept, with its pair, unless the pair spans more than 100 years ("mid-1500s", 1516 to 1636).
+ */
+function workingPeriodTest(caption: string, birth: string, death: string): (year: string) => boolean {
+  const none = (): boolean => false;
+  const start = caption.search(/\bactive\b/i);
+  if (start < 0) return none;
+  const active = caption.slice(start);
+  // "active in Delft, d. 1615": the caption itself says which year is a death.
+  if (/\b(?:b\.|d\.|born|died)\s*(?:c\.\s*)?\d/i.test(active)) return none;
+  // "active Italy, 1529–1608" with both years published: the dates stand apart from the activity and are a life.
+  // With only a death year ("active Rouen, 1460–80") the museum has not called the first one a birth.
+  if (birth && death && /^active\s[^\d,]*,\s*(?:c\.\s*)?\d/i.test(active)) return none;
+
+  const sign = /\bBCE?\b/.test(active) ? -1 : 1;
+  const plainYears = [...active.matchAll(/\b(\d{3,4})\b/g)].map((m) => Number(m[1]));
+  // "1460–80" ends in 1480.
+  const shortEnds = [...active.matchAll(YEAR_RANGE)]
+    .filter(([, from, to]) => to.length < from.length && sign > 0)
+    .map(([, from, to]) => Number(from.slice(0, -to.length) + to));
+  const printed = new Set([...plainYears, ...shortEnds].map((y) => sign * y));
+  const isPrinted = (year: string): boolean => year !== '' && printed.has(Number(year));
+  if (!VAGUE_PERIOD.test(active) && active.search(YEAR_RANGE) >= 0) return isPrinted;
+
+  const years = [
+    ...[...active.matchAll(/\b(\d{3,4})s?\b/g)].map((m) => Number(m[1])),
+    ...[...active.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)\b/g)].map((m) => (Number(m[1]) - 1) * 100),
+  ];
+  if (years.length === 0) return none;
+  const bounds = [Math.floor(Math.min(...years) / 100) * 100, Math.floor(Math.max(...years) / 100) * 100 + 100].map(
+    (y) => sign * y,
+  );
+  const inPeriod = (year: string): boolean =>
+    year !== '' && Number(year) >= Math.min(...bounds) && Number(year) <= Math.max(...bounds);
+  const isSpecific = (year: string): boolean => year !== '' && !isPrinted(year) && !/(?:0|25|75|99)$/.test(year);
+  const isTooLongForALife = birth !== '' && death !== '' && Number(death) - Number(birth) > 100;
+  const estimated =
+    isTooLongForALife || ((inPeriod(birth) || inPeriod(death)) && !isSpecific(birth) && !isSpecific(death));
+  return (year) => estimated || isPrinted(year);
+}
+
+/**
+ * "1853–1890", "b. 1738" or "d. 1799": a one-sided span is marked so a single year is not read as a date.
+ * An institution is dated by its founding ("est. 1662") and never by a death year: the museum gives Gobelins
+ * Manufactory a death_year of 1799, and "d. 1799" would tell a reader that a still-operating manufactory closed.
+ * A year that only marks a working period is left out: it is neither a birth nor a death.
+ */
+function lifespanOf(birthYear: string, deathYear: string, caption: string): string | undefined {
+  const founded = foundingYearOf(caption);
+  if (founded) return `est. ${founded}`;
+  const isWorkingPeriod = workingPeriodTest(caption, birthYear, deathYear);
+  const birth = isWorkingPeriod(birthYear) ? '' : birthYear;
+  const death = isWorkingPeriod(deathYear) ? '' : deathYear;
+  if (birth && death) return `${birth}–${death}`;
+  if (birth) return `b. ${birth}`;
+  if (death) return `d. ${death}`;
+  return undefined;
 }
 
 export const clevelandFetcher: Fetcher = {
@@ -115,13 +258,14 @@ export const clevelandFetcher: Fetcher = {
       : [];
     const primary = creators[0];
     const description = sanitizeArtistName(asString(primary?.description));
-    const attributionType = detectAttributionType(description);
+    const qualifier = qualifierOf(primary);
     const parsed = parseCreatorDescription(description);
+    const attributionType = attributionFor(creators, parsed.name);
     const cleanName = cleanArtistName(parsed.name);
 
     const birth = asString(primary?.birth_year);
     const death = asString(primary?.death_year);
-    const lifespan = birth || death ? `${birth}–${death}`.replace(/^–|–$/g, '') : undefined;
+    const lifespan = lifespanOf(birth, death, captionOf(description));
 
     const cultureArr = Array.isArray(r.culture) ? (r.culture as unknown[]) : [];
     const cultureStr = asString(cultureArr[0]);
@@ -224,6 +368,7 @@ export const clevelandFetcher: Fetcher = {
         nationality: parsed.nationality,
         lifespan,
         attributionType,
+        ...(qualifier ? { attributionQualifier: qualifier } : {}),
       },
       displayDate,
       yearStart: dateRange.yearStart,
