@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A failed follow-up request is no longer cached as a fact about the artwork.** Three sources complete a record with a second request: the Getty for the image's rights, Wellcome for the image's pixel size, and the Rijksmuseum for the name of the place a work was made. When that request failed for the moment (a network error, a 429 or 503, an unreadable body, an error object sent with a 200), the record was still accepted and cached for 90 days with the image marked not open, the size missing, or no region. The fetch now fails instead, nothing is cached, and the next call tries again. A 404 or 410 is still an answer: the record is kept without that field. Records already cached are not changed by this and expire as before.
 
+### Security
+
+- **The lockfile resolves `semver` 7.8.6 (was 7.8.5),** which fixes a medium-severity advisory where parsing a long crafted version range takes quadratic time (GHSA-rfgr-cjwv-66j6). It comes in through `sharp`, which parses only version strings from its own package and the installed Node.js and libvips, so no museum data or tool argument reaches it. The lockfile governs installs from a clone of this repository; an install from npm resolves `semver` within `sharp`'s own range, which already allows 7.8.6.
+
 ## [0.22.0] - 2026-11-26
 
 ### Added
