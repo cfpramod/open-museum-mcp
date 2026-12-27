@@ -3,7 +3,7 @@ import { validateNgaLicense } from '../licenseGate.js';
 import { cleanArtistName, detectAttributionType, normalizeRegion } from '../mappings.js';
 import { normalizeMedium } from '../medium.js';
 import type { Artwork, ValidationResult } from '../types.js';
-import { asOptionalString, pickMaxResolution, rejectFor } from './helpers.js';
+import { asOptionalString, bundleRetrievedAt, isUtcDateTime, pickMaxResolution, rejectFor } from './helpers.js';
 import { sanitizeArtistName, sanitizeTitle } from './sanitize.js';
 import type { Fetcher, SearchOptions } from './types.js';
 
@@ -32,7 +32,8 @@ interface NgaRecord {
 }
 
 export interface NgaBundle {
-  meta: Record<string, unknown>;
+  /** `retrievedAt`: when the data was read from the museum, as a UTC date-time. */
+  meta: { retrievedAt: string; [key: string]: unknown };
   objects: NgaRecord[];
 }
 
@@ -46,7 +47,11 @@ export interface NgaBundle {
  */
 export type NgaBundleLoader = () => NgaBundle | Promise<NgaBundle>;
 
+/** What `getRaw` returns: the bundled record and its bundle's retrieval date. */
+type NgaRaw = NgaRecord & { retrievedAt: string };
+
 interface LoadedIndex {
+  retrievedAt: string;
   byId: Map<string, NgaRecord>;
   records: NgaRecord[];
   blobs: string[];
@@ -94,6 +99,7 @@ export function createNgaFetcher(loadBundle: NgaBundleLoader = defaultBundleLoad
     if (!indexPromise) {
       indexPromise = (async () => {
         const bundle = await loadBundle();
+        const retrievedAt = bundleRetrievedAt('nga', bundle.meta);
         const objects = bundle.objects ?? [];
         const byId = new Map<string, NgaRecord>();
         const blobs: string[] = [];
@@ -101,7 +107,7 @@ export function createNgaFetcher(loadBundle: NgaBundleLoader = defaultBundleLoad
           byId.set(r.i, r);
           blobs.push(`${r.t} ${r.c} ${r.l} ${r.m} ${r.d}`.toLowerCase());
         }
-        return { byId, records: objects, blobs };
+        return { retrievedAt, byId, records: objects, blobs };
       })();
     }
     return indexPromise;
@@ -137,15 +143,16 @@ export function createNgaFetcher(loadBundle: NgaBundleLoader = defaultBundleLoad
 
     async getRaw(id: string): Promise<unknown> {
       const numeric = id.replace(/^nga:/, '');
-      const { byId } = await loadIndex();
-      return byId.get(numeric) ?? null;
+      const { byId, retrievedAt } = await loadIndex();
+      const record = byId.get(numeric);
+      return record ? ({ ...record, retrievedAt } satisfies NgaRaw) : null;
     },
 
     normalize(raw: unknown): ValidationResult {
       if (!raw || typeof raw !== 'object') {
         return reject('nga:unknown', 'nga: record not an object', raw);
       }
-      const r = raw as NgaRecord;
+      const r = raw as NgaRaw;
       const objectId = typeof r.i === 'string' && r.i.length > 0 ? r.i : '';
       const id = objectId ? `nga:${objectId}` : 'nga:unknown';
 
@@ -155,6 +162,9 @@ export function createNgaFetcher(loadBundle: NgaBundleLoader = defaultBundleLoad
       }
       if (!objectId) {
         return reject(id, 'nga: missing objectid', raw);
+      }
+      if (!isUtcDateTime(r.retrievedAt)) {
+        return reject(id, 'nga: record has no retrieval date', raw);
       }
 
       const displayDate = typeof r.d === 'string' ? r.d : '';
@@ -201,7 +211,7 @@ export function createNgaFetcher(loadBundle: NgaBundleLoader = defaultBundleLoad
         },
         imageOpenAccess: decision.imageOpenAccess,
         metadataOpenAccess: decision.metadataOpenAccess,
-        license: decision.license,
+        license: { ...decision.license, retrievedAt: r.retrievedAt },
         source: {
           apiUrl: 'https://github.com/NationalGalleryOfArt/opendata',
           pageUrl: `${NGA_PAGE}.${objectId}.html`,
