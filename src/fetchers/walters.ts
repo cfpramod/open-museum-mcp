@@ -3,7 +3,7 @@ import { validateWaltersLicense } from '../licenseGate.js';
 import { cleanArtistName, detectAttributionType, normalizeRegion } from '../mappings.js';
 import { normalizeMedium } from '../medium.js';
 import type { Artwork, ValidationResult } from '../types.js';
-import { asOptionalString, rejectFor } from './helpers.js';
+import { asOptionalString, bundleRetrievedAt, isUtcDateTime, rejectFor } from './helpers.js';
 import { sanitizeArtistName, sanitizeTitle } from './sanitize.js';
 import type { Fetcher, SearchOptions } from './types.js';
 
@@ -35,7 +35,8 @@ export interface WaltersRecord {
 }
 
 export interface WaltersBundle {
-  meta: Record<string, unknown>;
+  /** `retrievedAt`: when the data was read from the museum, as a UTC date-time. */
+  meta: { retrievedAt: string; [key: string]: unknown };
   objects: WaltersRecord[];
 }
 
@@ -48,7 +49,11 @@ export interface WaltersBundle {
  */
 export type WaltersBundleLoader = () => WaltersBundle | Promise<WaltersBundle>;
 
+/** What `getRaw` returns: the bundled record and its bundle's retrieval date. */
+type WaltersRaw = WaltersRecord & { retrievedAt: string };
+
 interface LoadedIndex {
+  retrievedAt: string;
   byId: Map<string, WaltersRecord>;
   /** Parallel arrays: record + its normalized searchable blob. */
   records: WaltersRecord[];
@@ -114,6 +119,7 @@ export function createWaltersFetcher(
     if (!indexPromise) {
       indexPromise = (async () => {
         const bundle = await loadBundle();
+        const retrievedAt = bundleRetrievedAt('walters', bundle.meta);
         const objects = bundle.objects ?? [];
         const byId = new Map<string, WaltersRecord>();
         const blobs: string[] = [];
@@ -123,7 +129,7 @@ export function createWaltersFetcher(
             normalizeText(`${r.t} ${r.c} ${r.l} ${r.m} ${r.p} ${r.y} ${r.k} ${r.r} ${r.d}`),
           );
         }
-        return { byId, records: objects, blobs };
+        return { retrievedAt, byId, records: objects, blobs };
       })();
     }
     return indexPromise;
@@ -168,15 +174,16 @@ export function createWaltersFetcher(
 
     async getRaw(id: string): Promise<unknown> {
       const numeric = id.replace(/^walters:/, '');
-      const { byId } = await loadIndex();
-      return byId.get(numeric) ?? null;
+      const { byId, retrievedAt } = await loadIndex();
+      const record = byId.get(numeric);
+      return record ? ({ ...record, retrievedAt } satisfies WaltersRaw) : null;
     },
 
     normalize(raw: unknown): ValidationResult {
       if (!raw || typeof raw !== 'object') {
         return reject('walters:unknown', 'walters: record not an object', raw);
       }
-      const r = raw as WaltersRecord;
+      const r = raw as WaltersRaw;
       const objectId = typeof r.i === 'string' && r.i.length > 0 ? r.i : '';
       const id = objectId ? `walters:${objectId}` : 'walters:unknown';
 
@@ -186,6 +193,9 @@ export function createWaltersFetcher(
       }
       if (!objectId) {
         return reject(id, 'walters: missing ObjectID', raw);
+      }
+      if (!isUtcDateTime(r.retrievedAt)) {
+        return reject(id, 'walters: record has no retrieval date', raw);
       }
 
       // Dates: trust the bundled integer years; fall back to parsing the display
@@ -236,7 +246,7 @@ export function createWaltersFetcher(
         },
         imageOpenAccess: decision.imageOpenAccess,
         metadataOpenAccess: decision.metadataOpenAccess,
-        license: decision.license,
+        license: { ...decision.license, retrievedAt: r.retrievedAt },
         source: {
           apiUrl: 'https://github.com/WaltersArtMuseum/api-thewalters-org',
           pageUrl: `${PURL_BASE}/${r.n}`,
