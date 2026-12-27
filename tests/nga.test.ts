@@ -86,7 +86,7 @@ describe('NGA adapter search + getRaw (gzipped bundle)', () => {
 import { createNgaFetcher, type NgaBundle } from '../src/fetchers/nga.js';
 
 const TINY_BUNDLE: NgaBundle = {
-  meta: { source: 'test' },
+  meta: { source: 'test', retrievedAt: '2026-01-01T00:00:00.000Z' },
   objects: [
     {
       i: '60', t: 'Girl with the Red Hat', d: 'c. 1665/1666', a: 1665, b: 1666,
