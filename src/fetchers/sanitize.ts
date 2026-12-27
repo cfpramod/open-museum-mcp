@@ -75,6 +75,14 @@ export function stripHtml(s: string): string {
     .trim();
 }
 
+// For a field that puts one entry on each line: the caller reads the lines.
+export function stripHtmlKeepingLines(s: string): string {
+  return decodeEntities(stripTags(s))
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .join('\n');
+}
+
 function cap(s: string, maxLen: number): string {
   return s.length > maxLen ? s.slice(0, maxLen) : s;
 }
