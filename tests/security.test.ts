@@ -537,6 +537,41 @@ describe('stripHtml — polynomial-ReDoS guard (CodeQL js/polynomial-redos)', ()
 });
 
 // ---------------------------------------------------------------------------
+// Entity names are looked up in a fixed list. A name that every JavaScript
+// object inherits ("constructor") is not in the list and must stay as written.
+// ---------------------------------------------------------------------------
+
+describe('stripHtml: entity names that objects inherit', () => {
+  it.each(['constructor', 'Constructor', 'CONSTRUCTOR', '__proto__', 'toString', 'valueOf', 'hasOwnProperty'])(
+    'leaves &%s; as written',
+    (name) => {
+      expect(stripHtml(`a &${name}; b`)).toBe(`a &${name}; b`);
+    },
+  );
+
+  it('leaves the reference as written in a title', () => {
+    expect(sanitizeTitle('Study &constructor; for a portrait')).toBe('Study &constructor; for a portrait');
+  });
+
+  it.each([
+    ['&amp;', '&'],
+    ['&quot;', '"'],
+    ['&apos;', "'"],
+    ['&lt;', '<'],
+    ['&gt;', '>'],
+    ['&nbsp;', ' '],
+    ['&AMP;', '&'],
+    ['&Quot;', '"'],
+  ])('still decodes %s', (entity, char) => {
+    expect(stripHtml(`a${entity}b`)).toBe(`a${char}b`);
+  });
+
+  it('still leaves an unknown entity as written', () => {
+    expect(stripHtml('caf&eacute;')).toBe('caf&eacute;');
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Numeric character references outside the Unicode range must not throw.
 // String.fromCodePoint raises RangeError above 0x10FFFF, so one malformed
 // escape in a museum field would make normalize() throw and hide a clear work.
