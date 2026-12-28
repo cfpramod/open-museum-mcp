@@ -21,6 +21,7 @@ import {
   sanitizeSourceError,
   type SourceStatus,
 } from './sourceStatus.js';
+import { ownValue } from '../ownValue.js';
 
 // Museum IDs follow `<code>:<segment>(/<segment>)*`. Each segment is
 // alphanumeric, underscore, or hyphen. The four numeric-ID museums (Met,
@@ -426,7 +427,7 @@ export function createFederation(opts: FederationOptions): Federation {
 
     // ID_REGEX guarantees a non-empty `[a-z]+` segment before ':'.
     const code = id.slice(0, id.indexOf(':'));
-    const fetcher = fetchers[code];
+    const fetcher = ownValue(fetchers, code);
 
     // Some sources' terms forbid caching their records (e.g. Harvard Art Museums:
     // no caching beyond two weeks). Those fetchers set `noCache`, so we never read
@@ -687,11 +688,8 @@ export function createFederation(opts: FederationOptions): Federation {
   async function gatherCandidates(
     params: SearchParams,
   ): Promise<{ candidates: Artwork[]; sources: SourceStatus[] }> {
-    const fetcherList = params.museum
-      ? fetchers[params.museum]
-        ? [fetchers[params.museum]]
-        : []
-      : Object.values(fetchers);
+    const named = params.museum ? ownValue(fetchers, params.museum) : undefined;
+    const fetcherList = params.museum ? (named ? [named] : []) : Object.values(fetchers);
     if (fetcherList.length === 0) {
       throw new UnknownMuseumError(params.museum ?? '');
     }
@@ -794,7 +792,7 @@ export function createFederation(opts: FederationOptions): Federation {
 
     if (!ID_REGEX.test(id)) return deny(`invalid artwork id: ${id}`);
 
-    const fetcher = fetchers[code];
+    const fetcher = ownValue(fetchers, code);
     if (!fetcher) return deny(`unknown museum code: ${code}`);
 
     // Determinations are cheap and version-bound, so the manifest path does not

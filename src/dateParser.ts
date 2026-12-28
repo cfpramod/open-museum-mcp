@@ -1,5 +1,6 @@
 import dynastiesData from './data/dynasties.json' with { type: 'json' };
 import type { DateRange } from './types.js';
+import { ownValue } from './ownValue.js';
 
 const dynasties = dynastiesData as unknown as Record<string, Record<string, [number, number]>>;
 
@@ -54,11 +55,11 @@ function ordinalToNumber(token: string): number | null {
   // Check the word dictionary BEFORE stripping suffixes — otherwise hyphenated
   // forms like "twenty-first" get mangled into "twenty-fir" by the suffix
   // regex and never match.
-  if (ORDINAL_WORDS[lower] !== undefined) return ORDINAL_WORDS[lower];
+  const word = ownValue(ORDINAL_WORDS, lower);
+  if (word !== undefined) return word;
   const stripped = lower.replace(/(st|nd|rd|th)$/, '');
   if (/^\d+$/.test(stripped)) return parseInt(stripped, 10);
-  if (ROMAN[stripped] !== undefined) return ROMAN[stripped];
-  return ORDINAL_WORDS[stripped] ?? null;
+  return ownValue(ROMAN, stripped) ?? ownValue(ORDINAL_WORDS, stripped) ?? null;
 }
 
 // 19th century CE = 1801–1900 (no year zero, century N spans years

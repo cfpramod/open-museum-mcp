@@ -1,5 +1,6 @@
 import { isCc0RightsUri } from './rights/commercialRights.js';
 import type { ArtworkLicense } from './types.js';
+import { ownValue } from './ownValue.js';
 
 export interface LicenseDecision {
   accepted: boolean;
@@ -997,7 +998,7 @@ const VALIDATORS: Record<string, LicenseValidator> = {
 };
 
 export function validateLicense(museumCode: string, raw: unknown): LicenseDecision {
-  const v = VALIDATORS[museumCode];
+  const v = ownValue(VALIDATORS, museumCode);
   if (!v) {
     return reject(`unknown museum '${museumCode}': strict default reject`);
   }
