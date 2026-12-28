@@ -16,14 +16,22 @@ const NUMERIC_INDEX = new Set([
 ]);
 
 function variableLookups(source: string): string[] {
-  const reads = source.matchAll(/\b[A-Z][A-Z0-9_]+(?:\?\.)?\[\s*(?!["'\d\]])[^\]]+\](?!\s*=(?!=))/g);
-  return [...reads].map(([read]) => read).filter((read) => !read.endsWith('[number]'));
+  // A key that is only a number or a quoted text is fixed. An empty bracket is a type.
+  const reads = source.matchAll(
+    /\b[A-Z][A-Z0-9_]+\s*!?\s*(?:\?\.)?\s*\[(?!\s*(?:\d+|'[^']*'|"[^"]*")?\s*\])[^\]]+\](?!\s*=(?!=))/g,
+  );
+  return [...reads].map(([read]) => read);
 }
 
 it('recognises a lookup by a variable, and nothing else', () => {
   expect(variableLookups('const a = LICENSES[type] ?? NAMES?.[code];')).toEqual(['LICENSES[type]', 'NAMES?.[code]']);
   expect(variableLookups('if (LICENSES[type] === x) {}')).toEqual(['LICENSES[type]']);
   expect(variableLookups("LICENSES[type] = x; LICENSES['cc0']; LIST[0]; type T = (typeof LIST)[number];")).toEqual([]);
+  // Any spacing, a key that only starts with text, and a type in the one place where it is a type.
+  expect(variableLookups('LICENSES [type]; NAMES\n  [code]; NAMES! [code]')).toHaveLength(3);
+  expect(variableLookups("LICENSES['cc' + key]; LICENSES[`cc${key}`]")).toHaveLength(2);
+  expect(variableLookups('LIST[ 0]; LIST[0 ]; NAMES[ "a" ]; NAMES[\'a]b\']')).toEqual([]);
+  expect(variableLookups('LIST[number]')).toEqual(['LIST[number]']);
 });
 
 it('reads no constant table by a variable key outside ownValue', () => {

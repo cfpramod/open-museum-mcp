@@ -92,8 +92,8 @@ const DATE_WORDS = new RegExp(
 const APPROXIMATION = new RegExp(String.raw`\b${APPROXIMATELY}(?=\d)`, 'gi');
 
 // "19th-century" and "1580-style" are one word, not a range. A range may stay open:
-// "1710–present", "1843- ?".
-const HYPHENATED = /^\D*\d[\d/]*(?:st|nd|rd|th|s)?[-–—](?!(?:present|today|now|after|before|about|unknown)\b)\p{Ll}{2,}\D*$/u;
+// "1710–present", "1900-living", "1843- ?".
+const HYPHENATED = /^\D*\d[\d/]*(?:st|nd|rd|th|s)?[-–—](?!(?:living|present|today|now|after|before|about|unknown)\b)\p{Ll}{2,}\D*$/u;
 
 function isLife(token: string): boolean {
   if (HYPHENATED.test(token)) return false;
@@ -156,11 +156,14 @@ function nationalityIn(token: string): string | undefined {
   if (!known(words[start]) || (/^\p{Lu}/u.test(next) && !known(next))) return undefined;
 
   // "Dutch draftsman and printmaker", "Chinese for the European market": the rest is
-  // a remark. "American (born Germany)" and "French [Lorraine] or Mosan" stay whole.
+  // a remark. "American (born Germany)" and "French [Lorraine] or Mosan" stay whole, and
+  // so do "German born American" and "Dutch and later American".
   let end = start + 1;
   for (let depth = 0; end < words.length; end++) {
     const w = words[end];
-    if (depth === 0 && /^\p{Ll}/u.test(w) && !NATIONALITY_QUALIFIERS.has(w) && !known(w)) break;
+    if (depth === 0 && /^\p{Ll}/u.test(w) && !NATIONALITY_QUALIFIERS.has(w) && !known(w)) {
+      if (!/^(?:born|later)$/.test(w) || !known(words[end + 1] ?? '')) break;
+    }
     depth += (w.match(/[([]/g)?.length ?? 0) - (w.match(/[)\]]/g)?.length ?? 0);
   }
   if (end < words.length) while (NATIONALITY_QUALIFIERS.has(words[end - 1])) end--;
@@ -201,16 +204,25 @@ function isNationality(text: string): boolean {
 }
 
 // A later maker on the same line, who has their own bracket: "French, 1700-1750;
-// printed by John Smith (English, 1600-1650)".
+// after a design by John Smith (English, 1600-1650)".
 const LATER_MAKER =
-  /(?:[,;]\s*|\s)(?:\p{Ll}+\s+)?(?:after|and|by|for|from|or|with)\s+(?=(\p{Lu}[^\s,;()]*)[^()\d]{0,200}\()/gu;
+  /(?:[,;]\s*|\s)(?:\p{Ll}+\s+){0,8}(?:after|and|by|for|from|or|with)\s+(?=(\p{Lu}[^()\d]{0,200})\(([^()]{0,200}))/gu;
 
 function laterMaker(line: string): number {
   let depth = 0;
   let read = 0;
   for (const match of line.matchAll(LATER_MAKER)) {
     for (; read < match.index; read++) depth += line[read] === '(' ? 1 : line[read] === ')' ? -1 : 0;
-    if (depth === 0 && !NATIONALITIES.has(match[1].toLowerCase())) return match.index;
+    if (depth !== 0) continue;
+    const [, name, bracket] = match;
+    // "French or Northern Italian (17th century)" goes on about the first maker.
+    const first = name.toLowerCase().split(/[\s,;]+/).find((w) => !NATIONALITY_QUALIFIERS.has(w)) ?? '';
+    if (NATIONALITIES.has(first)) continue;
+    if (/\d/.test(bracket)) return match.index;
+    // "active in Rome and Paris (France), 1700-1750" names a place, and "worked with
+    // Rubens (Flemish), 1600-1650" goes back to the first maker's years.
+    const rest = line.indexOf(')', match.index);
+    if (nationalityIn(bracket.split(',')[0].trim()) !== undefined && !/\d/.test(line.slice(rest))) return match.index;
   }
   return -1;
 }
@@ -291,7 +303,6 @@ function splitCredits(display: string): Credit[] {
           // "Dutch, 1571–1628)"
           bracket: facts.includes('(') ? facts : facts.replace(/\)$/, ''),
         });
-        creditsBeforeLine = credits.length;
         i = length === line.length ? end : display.indexOf(line, i) + length;
         if (i === display.length) break;
       }
@@ -327,7 +338,7 @@ const NAME_PARTICLES = new Set(
 );
 
 function nameWords(s: string): Set<string> {
-  const plain = s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const plain = s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('œ', 'oe');
   // A credit says "the elder" where the title says "I".
   const words = (plain.match(/[\p{L}\d]+/gu) ?? []).map((w) =>
     w === 'elder' ? 'i' : w === 'younger' ? 'ii' : w,
@@ -343,7 +354,9 @@ const UNNAMED = new Set(
 
 // Words that say how a work relates to the artist a credit names, and are no part of a name.
 // "Master" is one: "Master M.Z." is "Master MZ".
-const ROLES = new Set('assistant school studio to workshop'.split(' '));
+const ROLES = new Set(
+  'assistant associate atelier copy factory family firm formerly foundry office school shop studio to workshop'.split(' '),
+);
 
 // Words a people's or a school's title adds to its name: "Hopi Tribe", "Chinese
 // export porcelain", "Ancestral Pueblo" (credited as "Ancestral Puebloan").
@@ -374,6 +387,142 @@ const GENERATIONS = 'i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii 
 function otherGeneration(a: Set<string>, b: Set<string>): boolean {
   const [ofA, ofB] = [a, b].map((words) => GENERATIONS.filter((g) => words.has(g)));
   return ofA.length > 0 && ofB.length > 0 && !ofA.some((g) => ofB.includes(g));
+}
+
+// Capitalised words of a title or a credit that are no given name or surname. The
+// museum writes "Workshhop" once (aic:87458).
+const NOT_A_NAME = new Set(
+  (
+    'abbe ancient architect architects brothers co company count cristalleries decorating designed discard drawn ' +
+    'engraved engraving executed generic glass honorable il known lady limited lord madame manufacture manufactory ' +
+    'manufacturer master member mr mrs painted painting porcelain porzellan pottery produced publisher recto rev ' +
+    'reverend saint sir sons sr st jr verso workshhop woven'
+  ).split(' '),
+);
+
+// One given name in several languages or spellings.
+const GIVEN_NAMES = [
+  'hans jan jean johan johann johannes joannes john',
+  'giacomo jacob jacobus jacopo jacques',
+  'guillaume wilhelm willem william',
+  'girolamo hieronymous hieronymus jerome',
+  'claes nicolaes nicolas',
+  'bartel bartholomaus',
+  'frederick friedrich',
+  'anthonie anton antoine',
+  'hubert hubrecht',
+  'carl carle charles karl',
+].map((names) => new Set(names.split(' ')));
+
+// Pairs of a title and a name in a credit that the words alone would get wrong.
+const SAME_MAKER = [
+  ['Agostino dei Musi', 'Agostino Veneziano'],
+  ['Anne-Louis Girodet de Roussy-Trioson', 'Anne-Louis Girodet de Roucy-Trioson'],
+  ['Benoît Arlaud', 'Benjamin Arlaud'],
+  ['Cottfried Schalcken', 'Godfried Schalcken'],
+  ['Fitz Henry Lane', 'Fitz Hugh Lane'],
+  ['Gillian James', 'James Gillray'],
+  ['Girolamo Fagiuoli', 'Girolamo Faccioli'],
+  ['Girolamo Pennacchi', 'Girolamo da Treviso'],
+  ['Han Thomas', 'Jan Thomas'],
+  ['Henry Pierce Bone', 'Henry Price Bone'],
+  ['John Conrad Geiger', 'Hans Conrad Gyger'],
+  ['Julien de Parme', 'Jean-Antoine Julien'],
+  ['Keisai Eisen', 'Keisen Eisen'],
+  ['Lazzaro Tavarone', 'Lazzo Tavarone'],
+  ['Lieven Mehus', 'Livio Mehus'],
+  ['Marco Alvise Pitteri', 'Giovanni Marco Pitteri'],
+  ['Mariano Fortuny y Marsal', 'Mariano José María Bernardo Fortuny y Carbó'],
+  ['O. Mestral', 'Auguste Mestral'],
+  ['Suzuki Kiitsu', 'Suzuki Kiichi'],
+  ['Utagawa Yoshiiku', 'Ochiai Yoshiiku'],
+];
+// Father and son, uncle and nephew, master and pupil, and two of whom nothing shows
+// that they are one.
+const OTHER_MAKER = [
+  ['Pierre Drevet', 'Pierre-Imbert Drevet'],
+  ['Johann Heinrich Tischbein', 'Johann Heinrich Wilhelm Tischbein'],
+  ['Katsukawa Shuncho', 'Katsukawa Shunsho'],
+  ['Adam Schuyler', 'Adam Schuster'],
+];
+
+// Two given names written as one.
+const CONTRACTED = new Map([
+  ['giambattista', ['giovanni', 'battista']],
+  ['marcantonio', ['marco', 'antonio']],
+]);
+
+// The words of a text that may be names: capitalised, and no role or generation.
+function properNames(s: string): Set<string> {
+  const capitalised = (s.match(/[\p{L}\p{M}\d]+/gu) ?? []).filter((w) => /^\p{Lu}/u.test(w)).join(' ');
+  const words = [...nameWords(capitalised)].flatMap((w) => CONTRACTED.get(w) ?? [w]);
+  return new Set(words.filter((w) => !ROLES.has(w) && !NOT_A_NAME.has(w) && !GENERATIONS.includes(w)));
+}
+
+const sameWords = (a: Set<string>, b: Set<string>): boolean => a.size === b.size && [...a].every((w) => b.has(w));
+
+const [SAME_PAIRS, OTHER_PAIRS] = [SAME_MAKER, OTHER_MAKER].map((pairs) => pairs.map((pair) => pair.map(properNames)));
+
+// The names of a title, with those its maker also has and those of a known other maker.
+type Titled = { names: Set<string>; same: Set<string>[]; other: Set<string>[] };
+
+function titledNames(artistTitle: string): Titled {
+  const names = properNames(artistTitle);
+  const partners = (pairs: Set<string>[][]): Set<string>[] =>
+    pairs.flatMap(([a, b]) => (sameWords(a, names) ? [b] : sameWords(b, names) ? [a] : []));
+  return { names, same: partners(SAME_PAIRS), other: partners(OTHER_PAIRS) };
+}
+
+function editDistance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+
+// "Philips" and "Philip", "A." and "Adolphe", "Jan" and "Johannes", "Adolph" and "Adolf",
+// "Mytens" and "Mijtens", "Vanloo" and "Loo" (of "van Loo"), "Iwasa" and "Isawa".
+function sameName(a: string, b: string): boolean {
+  if (GIVEN_NAMES.some((names) => names.has(a) && names.has(b))) return true;
+  const [short, long] = [a, b]
+    .map((w) => w.replaceAll('ph', 'f').replaceAll('ij', 'y'))
+    .sort((x, y) => x.length - y.length);
+  if (long.length > 30) return false;
+  if (long.startsWith(short) && short.length !== 2) return true;
+  if (long.endsWith(short) && /^(?:van|de|du|la|le|ter)$/.test(long.slice(0, -short.length))) return true;
+  if ([...short].sort().join('') === [...long].sort().join('')) return true;
+  return short.length > 3 && editDistance(short, long) <= (short.length < 7 ? 1 : 2);
+}
+
+// More names than this are a text, not a person.
+const NAMES_MAX = 12;
+
+// Whether a credit shares a name with the title but each has another one that the other
+// side does not have: "Charles Williams", titled "Charles Knight". A name on one side
+// only ("Edgar Degas", titled "Hilaire Germain Edgar Degas") says nothing.
+function otherPerson(credit: string, { names: titled, same, other: others }: Titled): boolean {
+  let other = false;
+  // "Underhill and Vernon", "Battista Franco, called Il Semolei"
+  for (const part of credit.split(/,|\s(?:[&+]|and|et|or|called)\s/i)) {
+    const credited = properNames(part);
+    const shared = [...credited].filter((w) => titled.has(w));
+    if (shared.length === 0) continue;
+    if (same.some((names) => sameWords(names, credited))) return false;
+    if (!others.some((names) => sameWords(names, credited))) {
+      const ofCredit = [...credited].filter((w) => !titled.has(w));
+      const ofTitle = [...titled].filter((w) => !credited.has(w));
+      const unmatched = (own: string[], theirs: string[]): boolean => own.some((w) => !theirs.some((t) => sameName(w, t)));
+      if (ofCredit.length > NAMES_MAX || ofTitle.length > NAMES_MAX) return false;
+      if (!unmatched(ofCredit, ofTitle) || !unmatched(ofTitle, ofCredit)) return false;
+    }
+    other = true;
+  }
+  return other;
 }
 
 const KIN = /^(brothers?|sisters?|freres?)$/;
@@ -419,12 +568,16 @@ function namesSameMaker(credit: string, artistTitle: string): boolean {
   // him, "Josiah Johnson Hawes (...)": neither life is the pair's.
   if (second.length === 0 || second.some((w) => FIRM.test(w)) || creditedSecond.length > 0) return true;
   const first = [...nameWords(artistTitle.slice(0, artistTitle.search(JOINED) + 1))];
-  // Each partner by a word of their own. "Johannes and Lucas van Doetecum" and "John
-  // Smith & Jane Smith" share a surname, which names neither.
-  const surname = first.length === 1 && second.length > 1 ? [...second].reverse().find((w) => !GENERATIONS.includes(w)) : undefined;
-  const names = (partner: string[], other: string[]): boolean =>
-    partner.some((w) => credited.has(w) && !other.includes(w) && w !== surname);
-  return names(first, second) && names(second, first);
+  // "Smith & Smith" credited as "John Smith, Jane Smith": the surname itself comes twice.
+  if (first.length === 1 && second.length === 1 && first[0] === second[0]) {
+    return name.split(/[,;]/).filter((part) => nameWords(part).has(first[0])).length > 1;
+  }
+  // Each partner by a word of their own. "Johannes and Lucas van Doetecum", "Anna Maria
+  // and Jan van der Berg" and "John Smith & Jane Smith" share a surname, which names neither.
+  const surname = second.length > 1 ? [...second].reverse().find((w) => !GENERATIONS.includes(w)) : undefined;
+  const names = (partner: string[], other: Set<string>): boolean =>
+    partner.some((w) => credited.has(w) && !other.has(w) && w !== surname);
+  return names(first, new Set(second)) && names(second, new Set(first));
 }
 
 function parseArtistDisplay(
@@ -439,6 +592,12 @@ function parseArtistDisplay(
   }
 
   // The credit sharing most words with the title; the first one if several do.
+  // A title that names a firm, a pair, a school or a people has no given name to differ in.
+  const isPerson =
+    !JOINED.test(artistTitle) &&
+    (/^\p{L}+ (?:of|to|after) /u.test(artistTitle) || ![...wanted].some((w) => ROLES.has(w))) &&
+    ![...wanted].some((w) => COMPANY.test(w) || COMPANY_TITLE.test(w) || UNNAMED.has(w) || COLLECTIVE.has(w) || KIN.test(w));
+  const titled = isPerson ? titledNames(artistTitle) : undefined;
   let best: Credit | undefined;
   let bestShared = 0;
   let relativeShared = 0;
@@ -453,14 +612,14 @@ function parseArtistDisplay(
     }
     let shared = 0;
     for (const w of wanted) if (words.has(w) && !ROLES.has(w)) shared++;
-    if (otherGeneration(words, wanted)) {
+    if (otherGeneration(words, wanted) || (titled && shared > 0 && otherPerson(nearestName(credit.text), titled))) {
       relativeShared = Math.max(relativeShared, shared);
     } else if (shared > bestShared) {
       best = credit;
       bestShared = shared;
     }
   }
-  // The credit nearest to the title names the artist's father or son.
+  // The credit nearest to the title names a relative or a namesake.
   if (relativeShared > bestShared) best = undefined;
   // The title is in no credit: an unnamed maker filed under a school or a people
   // still describes this work. A named maker's life belongs to someone else, and

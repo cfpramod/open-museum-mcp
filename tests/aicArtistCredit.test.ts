@@ -798,3 +798,150 @@ describe('AIC credits: whose name it is', () => {
     expect(performance.now() - started).toBeLessThan(4_000);
   });
 });
+
+describe('AIC credits: a later maker on the line below a name', () => {
+  const factsOf = (display: string, title: string) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    return { nationality, lifespan };
+  };
+
+  it.each(
+    ['after a design by', 'after designs by', 'after a painting by', 'from a drawing by', 'and later by'].flatMap((words) =>
+      ['; ', ' ', ', '].map((separator) => [separator + words]),
+    ),
+  )('gives both makers their own facts around "%s"', (words) => {
+    const display = `Jane Doe\nFrench, 1700-1750${words} John Smith (English, 1600-1650)`;
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan: '1700-1750' });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality: 'English', lifespan: '1600-1650' });
+  });
+
+  it('ends the first maker\'s facts at a later maker who has a nationality only', () => {
+    const display = 'Jane Doe\nFrench, 1700-1750; after John Smith (English)';
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan: '1700-1750' });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality: 'English', lifespan: undefined });
+  });
+
+  it.each([
+    ['Dutch, active in Rome and Paris (France), 1700-1750', 'Dutch', '1700-1750'],
+    ['Dutch, worked with Rubens (Flemish), 1600-1650', 'Dutch', '1600-1650'],
+    ['French or Italian (Florence), 1700-1750', 'French or Italian (Florence)', '1700-1750'],
+    ['French or Northern Italian (Florence), 1700-1750', 'French or Northern Italian (Florence)', '1700-1750'],
+    ['Dutch, 1600-1650 (worked with Piet Bol (Haarlem))', 'Dutch', undefined],
+  ])('takes no place, remark or nationality for a later maker: %s', (line, nationality, lifespan) => {
+    const facts = factsOf(`Jane Doe\n${line}`, 'Jane Doe');
+    expect(facts.nationality?.startsWith(nationality)).toBe(true);
+    if (lifespan) expect(facts.lifespan).toBe(lifespan);
+  });
+
+  it.each(['French or Italian', 'French or Northern Italian'])('reads the century of an unknown maker after "%s" (aic:81823)', (words) => {
+    expect(factsOf(`Unknown artist\n${words} (17th century)`, 'French School').lifespan).toBe('17th century');
+  });
+
+  it('reads a life that is still open', () => {
+    expect(factsOf('Jane Doe (Irish, 1900-living)', 'Jane Doe').lifespan).toBe('1900-living');
+    expect(factsOf('Jane Doe (Irish, 1900-present)', 'Jane Doe').lifespan).toBe('1900-present');
+  });
+
+  it('takes a month without a day or year for a second person', () => {
+    expect(factsOf('Jane Doe (French, 1800–May)', 'Jane Doe').lifespan).toBeUndefined();
+  });
+
+  it.each([
+    ['German born American', 'German born American'],
+    ['Dutch and later American', 'Dutch and later American'],
+    ['American born Germany', 'American'],
+    ['Dutch draftsman and printmaker', 'Dutch'],
+    ['Chinese for the European market', 'Chinese'],
+  ])('keeps a second nationality, and only that: %s', (words, nationality) => {
+    expect(factsOf(`Jane Doe (${words}, 1700-1750)`, 'Jane Doe')).toEqual({ nationality, lifespan: '1700-1750' });
+  });
+});
+
+describe('AIC credits: another maker who shares a name', () => {
+  const factsOf = (display: string, title: string) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    return { nationality, lifespan };
+  };
+  const none = { nationality: undefined, lifespan: undefined };
+
+  it('does not give a pair the life of a first partner with two given names', () => {
+    const title = 'Anna Maria and Jan van der Berg';
+    expect(factsOf('Anna Maria van der Berg (Dutch, 1600-1650)', title).lifespan).toBeUndefined();
+    expect(factsOf('Jan van der Berg (Dutch, 1600-1650)', title).lifespan).toBeUndefined();
+    expect(factsOf(`${title} (Dutch, 1600-1650)`, title).lifespan).toBe('1600-1650');
+  });
+
+  it('keeps the years of a pair with one surname when the credit names both', () => {
+    expect(factsOf('John Smith, Jane Smith (American, 1800-1850)', 'Smith & Smith').lifespan).toBe('1800-1850');
+    expect(factsOf('John Smith (American, 1800-1850)', 'Smith & Smith').lifespan).toBeUndefined();
+  });
+
+  it.each([
+    'Formerly attributed to', 'Factory of', 'Firm of', 'Office of', 'Shop of', 'Atelier of', 'Family of',
+    'Associate of', 'Foundry of', 'Copy after',
+  ])('does not match "%s" one artist with the same words before another', (words) => {
+    expect(factsOf(`${words} Jane Doe\nFrench, 1700-1750`, `${words} John Smith`)).toEqual(none);
+    expect(factsOf(`${words} Jane Doe (French, 1700-1750)`, `${words} John Smith`)).toEqual(none);
+    expect(factsOf(`${words} Jane Doe (French, 1700-1750)`, `${words} Jane Doe`).nationality).toBe('French');
+  });
+
+  it.each([
+    ['aic:89859', 'Charles Williams (English, active 1797-1830)\npublished by John Walker (active, 1789 - 1813)', 'Charles Knight'],
+    ['aic:31467', 'After an engraving by John Hall (English, 1739–1797), after a painting by Benjamin West (American, 1738–1826) \nEngland', 'John Boydell'],
+    ['aic:152452', 'Jan Wierix\nFlemish, 1549-c. 1620', 'Hieronymous Wierix'],
+    ['aic:197085', 'Katsukawa Shuntei\nJapanese, 1770-1824', 'Katsukawa Shunsho'],
+    ['aic:13261', 'Katsukawa Shunsho 勝川 春章\nJapanese, 1726-1792', 'Katsukawa Shunchô'],
+    ['aic:81338', 'Yanagawa Shigenobu\nJapanese, 1787–1832', 'Utagawa Hiroshige II (Shigenobu)'],
+    ['aic:71498', 'Jesse Hart (American, 1814-1894)\nWilmington, Clinton County, Ohio, United States', 'James McDougal Hart'],
+    ['aic:41406', 'Gabriel Jacques de Saint-Aubin (French, 1724-1780)\nprobably after Charles Nicolas Cochin I (French, 1688-1754)', 'Augustin de Saint-Aubin'],
+    ['aic:43684', 'Pierre Drevet (French, 1663-1738)\nafter Hyacinthe Rigaud (French, 1659-1743)', 'Pierre-Imbert Drevet'],
+    ['aic:221704', 'Johann Heinrich Wilhelm Tischbein\nGerman, 1751-1829', 'Johann Heinrich Tischbein, II'],
+    ['aic:74843', 'Workshop of Jan Emens Mennicken\n(Flemish, active 1568-94)', 'Workshop of Jan Baldems Menniken'],
+  ])('gives no facts of a namesake or relative (%s)', (_id, display, title) => {
+    expect(factsOf(display, title)).toEqual(none);
+  });
+
+  it.each([
+    ['James Gillray (English, 1757-1815)\npublished by Hannah Humphrey (English, c. 1745-1818)', 'Gillian James', '1757-1815'],
+    ['Agostino Veneziano (Italian, active 1514–1536)\nafter Raffaello Sanzio, called Raphael (Italian, 1483-1520)', 'Agostino dei Musi', undefined],
+    ['Possibly Johann von Aachen\nGerman, 1552-1616', 'Hans von Aachen', '1552-1616'],
+    ['A. Braun (French, 1811-1877)', 'Adolphe Braun', '1811-1877'],
+    ['Adolf Menzel (German, 1815-1905)', 'Adolph Friedrich Erdmann von Menzel', '1815-1905'],
+    ['Philip Galle (Flemish, 1537-1612)', 'Philips Galle', '1537-1612'],
+    ['Edgar Degas (French, 1834-1917)', 'Hilaire Germain Edgar Degas', '1834-1917'],
+    ['Louis Le Coeur (French, active 1780-1806)', 'Louis Lecoeur', undefined],
+    ['Carle Vanloo\nFrench, 1705-1765', 'Carle van Loo', '1705-1765'],
+    ['Jan Kip (Dutch, c. 1653-1722)', 'Johannes Kip', 'c. 1653-1722'],
+    ['Daniël Mijtens, the Younger\nDutch, 1644-1688', 'Daniel Mytens, II', '1644-1688'],
+    ['Iwasa Matabei \nJapanese, 1578-1650', 'Isawa Matabei', '1578-1650'],
+    ['Sébastien Cœuré\nFrench, 1778-c.1831', 'Sébastien Coeuré', '1778-c.1831'],
+    ['Giambattista Tinti \nItalian, 1558–1604', 'Giovanni Battista Tinti', '1558–1604'],
+    ['After Francesco Raibolini, called Il Francia\nItalian, c. 1450-1517/18', 'Francesco Francia', 'c. 1450-1517/18'],
+    ['Mariano José María Bernardo Fortuny y Carbó\nSpanish, 1838-1874', 'Mariano Fortuny y Marsal', '1838-1874'],
+    ['Battista Franco called Il Semolei\nItalian, c. 1510-1561', 'Giovanni Battista Franco', 'c. 1510-1561'],
+    [
+      'Workshop of the Master of the Very Small Hours of Anne of Brittany (French, active Paris, 1480-1510)',
+      'Master of the Unicorn Hunt',
+      '1480-1510',
+    ],
+    ['Underhill and Vernon\nAmerican, active 1786–87\nNew York, NY', 'Thomas Underhill', undefined],
+    ['Tiffany and Company (American, founded 1837)\nNew York', 'Louis Comfort Tiffany', undefined],
+  ])('still matches another spelling or name of the same maker: %s', (display, title, lifespan) => {
+    const facts = factsOf(display, title);
+    expect(facts.nationality).toBeDefined();
+    if (lifespan) expect(facts.lifespan).toBe(lifespan);
+  });
+
+  it('stays quick on many credits and many names', () => {
+    const started = performance.now();
+    artistOf('Jane Doe (French, 1700-1750)\n'.repeat(5_000), 'Jane Smith');
+    artistOf(`${'Jane Doe, '.repeat(20_000)}(French, 1700-1750)`, 'Jane Smith');
+    expect(performance.now() - started).toBeLessThan(4_000);
+  });
+
+  it('gives the named maker\'s facts when a namesake is credited beside them', () => {
+    const display = 'Charles Williams (English, 1797-1830)\npublished by Charles Knight (English, 1743-1827)';
+    expect(factsOf(display, 'Charles Knight').lifespan).toBe('1743-1827');
+    expect(factsOf(display, 'Charles Williams').lifespan).toBe('1797-1830');
+  });
+});
