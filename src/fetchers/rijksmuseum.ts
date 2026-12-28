@@ -161,18 +161,23 @@ function relatedArtists(assignment: Record<string, unknown>): Record<string, unk
   return assigned.flatMap((group) => (isObj(group.formed_by) ? arr(group.formed_by.influenced_by).filter(isObj) : []));
 }
 
-/** The credits a part gives by a related qualifier, each the museum's whole text. */
+/**
+ * The credits a part gives by a related qualifier, each the museum's whole text, and
+ * the artists those qualifiers name. None of these made the work, whichever text is
+ * theirs, so they are listed as "possibly": a role outside the credit line credits none.
+ */
 function relatedMakers(carrier: Record<string, unknown>, lines: string[]): Maker[] {
   const assignments = arr(carrier.assigned_by)
     .filter(isObj)
-    .filter((a) => ['carried_out_by', 'influenced_by'].includes(str(a.assigned_property)) && !hasAat(a, AAT_POSSIBLY));
-  return RELATED_QUALIFIERS.flatMap(({ aat, type, wording }) => {
-    const artists = assignments.filter((a) => hasAat(a, aat)).flatMap(relatedArtists);
-    const names = artists.length ? lines.filter((line) => wording.test(line)) : [];
-    // As for a marked name, the reference is only known to be theirs when both are single.
-    const uri = names.length === 1 && artists.length === 1 ? str(artists[0].id) : '';
-    return names.map((name) => ({ kind: 'related' as const, type, uri, name }));
+    .filter((a) => ['carried_out_by', 'influenced_by'].includes(str(a.assigned_property)))
+    .filter((a) => RELATED_QUALIFIERS.some(({ aat }) => hasAat(a, aat)));
+  const credits = RELATED_QUALIFIERS.flatMap(({ aat, type, wording }) => {
+    const stated = assignments.some((a) => hasAat(a, aat) && !hasAat(a, AAT_POSSIBLY) && relatedArtists(a).length > 0);
+    const names = stated ? lines.filter((line) => wording.test(line)) : [];
+    return names.map((name) => ({ kind: 'related' as const, type, uri: '', name }));
   });
+  const artists = assignments.flatMap(relatedArtists);
+  return [...credits, ...artists.map((a) => ({ kind: 'possibly' as const, uri: str(a.id), name: notationName(a) }))];
 }
 
 /**
@@ -182,7 +187,8 @@ function relatedMakers(carrier: Record<string, unknown>, lines: string[]): Maker
  * bare reference) or assigned without one and credited as "signed by artist",
  * which is a direct credit, or as "mentioned on object", and credits to someone
  * near or after an artist ("workshop of", "copy after").
- * Those assigned as "possibly" are listed too, but never credited.
+ * Those assigned as "possibly", and the artists of such a workshop or copy, are
+ * listed too, but never credited.
  */
 function pickMakers(object: Record<string, unknown>): Maker[] {
   const produced = isObj(object.produced_by) ? object.produced_by : undefined;
@@ -288,7 +294,7 @@ function pickCreators(object: Record<string, unknown>, personNames: ReadonlyMap<
       if (outranked) continue;
       // A signed name is the credit text's, which can spell it differently from a role.
       if (!maker.credited && plain.some((m) => m.signed && samePerson(m, maker))) continue;
-    } else if (maker.kind !== 'related' && plain.some((m) => samePerson(m, maker))) {
+    } else if (plain.some((m) => samePerson(m, maker))) {
       continue;
     }
     const name = creditName(maker);
