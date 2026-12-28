@@ -31,7 +31,11 @@ const NAMES_NOBODY = /^(?:unknown|anonymous|unidentified)/i;
 const QUALIFIED_NAME_WITHIN =
   /\b(?:attributed to|(?:possibly|probably) by|(?:workshop|studio|circle|follower|style|manner|imitator) of) \S|, (?!unknown|anonymous|unidentified)[^,]+ \(mentioned on object\)/i;
 
-/** The museum's own qualifier, when it publishes one that says something about the attribution. */
+/**
+ * The museum's own qualifier, when it publishes one that says something about the
+ * attribution. That the field is there decides, whatever the type: "firm of" and
+ * "assisted by" come with a `named` maker, and the bare name would be wrong there too.
+ */
 function publishedQualifier(a: Artwork): string | undefined {
   const qualifier = a.artist.attributionQualifier?.trim();
   return qualifier && !JOINING.test(qualifier) ? qualifier : undefined;
@@ -51,8 +55,6 @@ function isUncredited(a: Artwork): boolean {
  */
 function qualifierFor(a: Artwork): string | undefined {
   const { name, attributionType: type } = a.artist;
-  // On a named maker a published qualifier is a joining word ("assisted by").
-  if (type === 'named') return undefined;
   const published = publishedQualifier(a);
   if (published) return name.toLowerCase().startsWith(`${published.toLowerCase()} `) ? undefined : published;
   if (OPENS_WITH_HEDGE.test(name) || creditStatesType(name, type)) return undefined;
@@ -68,7 +70,7 @@ function casedArtist(a: Artwork, opensSentence: boolean): string {
   const { name, attributionType } = a.artist;
   const qualifier = qualifierFor(a);
   const artist = qualifier ? `${qualifier} ${name}` : name;
-  if (attributionType === 'named' || (!qualifier && !OPENS_WITH_HEDGE.test(name))) return artist;
+  if (!qualifier && (attributionType === 'named' || !OPENS_WITH_HEDGE.test(name))) return artist;
   const first = artist.charAt(0);
   return (opensSentence ? first.toUpperCase() : first.toLowerCase()) + artist.slice(1);
 }

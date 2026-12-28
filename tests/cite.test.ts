@@ -186,11 +186,27 @@ describe('cite', () => {
       expect(cite(repeated, 'short')).toBe('Local animals with a dodo (possibly by Adriaen Matham, 1632 - 1634)');
     });
 
-    it('leaves out a qualifier published on a named maker', () => {
-      for (const wording of ['and', 'assisted by', 'firm of']) {
+    it("prints the museum's qualifier on a named maker too", () => {
+      // Cleveland: "Firm of Peter Carl Fabergé" is the firm, not the man; "assisted by" names the assistant only.
+      for (const [wording, name, lead] of [
+        ['firm of', 'Peter Carl Fabergé', 'Firm of'],
+        ['assisted by', 'Xia Sheng', 'Assisted by'],
+        ['in the presence of', 'de Hooghe, Romeyn', 'In the presence of'],
+      ] as const) {
+        const a = qualified('named', name);
+        a.artist.attributionQualifier = wording;
+        expect(cite(a, 'full').startsWith(`${lead} ${name}, Local animals with a dodo. `), wording).toBe(true);
+        expect(cite(a, 'caption').startsWith(`${lead} ${name}, Local animals with a dodo, `), wording).toBe(true);
+        expect(cite(a, 'short'), wording).toBe(`Local animals with a dodo (${wording} ${name}, 1632 - 1634)`);
+      }
+    });
+
+    it('leaves out a word that only joins a named maker to another', () => {
+      for (const wording of ['and', 'or', 'And']) {
         const a = qualified('named');
         a.artist.attributionQualifier = wording;
         expect(cite(a, 'short'), wording).toBe('Local animals with a dodo (Adriaen Matham, 1632 - 1634)');
+        expect(cite(a, 'full').startsWith('Adriaen Matham, Local animals with a dodo. '), wording).toBe(true);
       }
     });
 
