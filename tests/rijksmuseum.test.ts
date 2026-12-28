@@ -554,6 +554,17 @@ describe('Rijksmuseum names "mentioned on object"', () => {
     expect(artwork.artist.attributionType).toBe('anonymous');
   });
 
+  it('knows a "possibly" maker by the reference alone, as the museum usually gives it', async () => {
+    const responses = recorded('sadeler');
+    const part = creditedPart(responses, '200248127');
+    part.referred_to_by = [creditText('Johann Sadeler (I) (possibly)')];
+    part.assigned_by[0].classified_as = [{ id: AAT_POSSIBLY, type: 'Type' }];
+    part.assigned_by[0].assigned = [{ id: part.assigned_by[0].assigned[0].id, type: 'Person' }];
+    const { artwork } = await artworkOf(responses, '200248127');
+    expect(artwork.artist.name).toBe('Unknown');
+    expect(artwork.artist.attributionType).toBe('anonymous');
+  });
+
   it('keeps the plain name of a "possibly" maker whom the credit line also names plainly', async () => {
     const responses = recorded('sadeler');
     const part = creditedPart(responses, '200248127');
