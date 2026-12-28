@@ -157,6 +157,137 @@ describe('cite', () => {
       expect(cite(qualified('anonymous', 'Unknown'), 'short')).toBe('Local animals with a dodo (Unknown, 1632 - 1634)');
     });
 
+    it("prints the museum's own wording in place of the type's phrase", () => {
+      // Cleveland publishes the qualifier as its own field; the type is only the nearest bucket.
+      for (const [type, wording, lead] of [
+        ['attributed', 'possibly by', 'Possibly by'],
+        ['attributed', 'Probably by', 'Probably by'],
+        ['workshop', 'studio of', 'Studio of'],
+        ['follower', 'style of', 'Style of'],
+        ['after', 'cast after a model by', 'Cast after a model by'],
+      ] as const) {
+        const a = qualified(type);
+        a.artist.attributionQualifier = wording;
+        const inline = `${lead[0].toLowerCase()}${lead.slice(1)}`;
+        expect(cite(a, 'full').startsWith(`${lead} Adriaen Matham, Local animals with a dodo. `), wording).toBe(true);
+        expect(cite(a, 'caption').startsWith(`${lead} Adriaen Matham, Local animals with a dodo, `), wording).toBe(true);
+        expect(cite(a, 'short'), wording).toBe(`Local animals with a dodo (${inline} Adriaen Matham, 1632 - 1634)`);
+      }
+    });
+
+    it("keeps the museum's wording before a workshop's own name, and never prints it twice", () => {
+      const convent = qualified('attributed', 'Workshop of the Convent of St. Agnes');
+      convent.artist.attributionQualifier = 'possibly by';
+      expect(cite(convent, 'short')).toBe(
+        'Local animals with a dodo (possibly by Workshop of the Convent of St. Agnes, 1632 - 1634)',
+      );
+      const repeated = qualified('attributed', 'Possibly by Adriaen Matham');
+      repeated.artist.attributionQualifier = 'possibly by';
+      expect(cite(repeated, 'short')).toBe('Local animals with a dodo (possibly by Adriaen Matham, 1632 - 1634)');
+    });
+
+    it('leaves out a qualifier published on a named maker', () => {
+      for (const wording of ['and', 'assisted by', 'firm of']) {
+        const a = qualified('named');
+        a.artist.attributionQualifier = wording;
+        expect(cite(a, 'short'), wording).toBe('Local animals with a dodo (Adriaen Matham, 1632 - 1634)');
+      }
+    });
+
+    it('prints the type when the published wording only joins two makers', () => {
+      for (const wording of ['and', 'or', 'And']) {
+        const a = qualified('attributed');
+        a.artist.attributionQualifier = wording;
+        expect(cite(a, 'short'), wording).toBe('Local animals with a dodo (attributed to Adriaen Matham, 1632 - 1634)');
+      }
+    });
+
+    it('adds no second qualifier to a name that opens with one', () => {
+      for (const [type, name] of [
+        ['follower', 'Imitator of Johannes Vermeer'],
+        ['follower', 'manner of Jheronimus Bosch'],
+        ['follower', "Style of Kano Tan'yu"],
+        ['follower', 'School of Guido Reni'],
+        ['attributed', 'Possibly Triptolemos Painter'],
+        ['attributed', 'Formerly attributed to Gong Kai'],
+        ['attributed', 'workshop of Gerrit Dou, attributed to Jan Lanting'],
+        ['workshop', 'attributed to workshop of Rombout Verhulst'],
+        ['workshop', 'Studio of Johannes Vermeer'],
+        ['after', 'copy after Jan de Baen'],
+        ['after', 'after sculpture by Matthijs Kessels'],
+      ] as const) {
+        const a = qualified(type, name);
+        const rest = name.slice(1);
+        expect(cite(a, 'short'), name).toBe(`Local animals with a dodo (${name[0].toLowerCase()}${rest}, 1632 - 1634)`);
+        expect(cite(a, 'full').startsWith(`${name[0].toUpperCase()}${rest}, Local`), name).toBe(true);
+        expect(cite(a, 'caption').startsWith(`${name[0].toUpperCase()}${rest}, Local`), name).toBe(true);
+      }
+    });
+
+    it('keeps a credit whose qualifier belongs to a later maker as the museum words it', () => {
+      // The type is read from this text, so it is the second maker's: a prefix would hedge the first one too.
+      const a = qualified('attributed', 'Jan Lanting, attributed to Albert Egges van Giffen');
+      expect(cite(a, 'short')).toBe(
+        'Local animals with a dodo (Jan Lanting, attributed to Albert Egges van Giffen, 1632 - 1634)',
+      );
+      expect(cite(a, 'full').startsWith('Jan Lanting, attributed to Albert Egges van Giffen, Local')).toBe(true);
+    });
+
+    it('does not read "after" in the dates of a name as the qualifier', () => {
+      const a = qualified('after', 'Wang Yuan (ca. 1280-after 1349)');
+      expect(cite(a, 'short')).toBe('Local animals with a dodo (after Wang Yuan (ca. 1280-after 1349), 1632 - 1634)');
+    });
+
+    it('keeps the markers a Rijksmuseum credit carries inside the name', () => {
+      for (const name of [
+        'Johann Sadeler (mentioned on object)',
+        'after design by Hendrick Lotsy, J. Tilleman',
+        'copy after Peter Paul Rubens, Woutherus Mol',
+      ]) {
+        const a = qualified('named', name);
+        expect(cite(a, 'full').startsWith(`${name}, Local animals with a dodo. `), name).toBe(true);
+        expect(cite(a, 'caption').startsWith(`${name}, Local animals with a dodo, `), name).toBe(true);
+        expect(cite(a, 'short'), name).toBe(`Local animals with a dodo (${name}, 1632 - 1634)`);
+      }
+      const related = qualified('workshop', 'workshop of Gerrit Dou, Johann Sadeler (mentioned on object)');
+      expect(cite(related, 'short')).toBe(
+        'Local animals with a dodo (workshop of Gerrit Dou, Johann Sadeler (mentioned on object), 1632 - 1634)',
+      );
+    });
+
+    it('does not call the maker unknown when an anonymous credit names someone with a qualifier', () => {
+      for (const name of [
+        'anonymous, Johann Sadeler (mentioned on object)',
+        'Unknown, style of Kano Motonobu',
+        'Unidentified, possibly by Jan Lanting',
+      ]) {
+        const a = qualified('anonymous', name);
+        expect(cite(a, 'full').startsWith(`${name}, Local animals with a dodo. `), name).toBe(true);
+        expect(cite(a, 'caption').startsWith(`${name}, Local animals with a dodo, `), name).toBe(true);
+        expect(cite(a, 'short'), name).toBe(`Local animals with a dodo (${name}, 1632 - 1634)`);
+      }
+      const published = qualified('anonymous');
+      published.artist.attributionQualifier = 'possibly by';
+      expect(cite(published, 'short')).toBe('Local animals with a dodo (possibly by Adriaen Matham, 1632 - 1634)');
+    });
+
+    it('still calls the maker unknown when the qualifier names nobody', () => {
+      for (const name of [
+        'anonymous (mentioned on object)',
+        'anonymous, unknown (mentioned on object)',
+        'Unknown, possibly Bruges',
+        'Anonymous, Dutch, 17th century',
+      ]) {
+        const a = qualified('anonymous', name);
+        expect(cite(a, 'full').startsWith('Local animals with a dodo. '), name).toBe(true);
+        expect(cite(a, 'caption').startsWith('Unknown artist, '), name).toBe(true);
+        expect(cite(a, 'short'), name).toBe('Local animals with a dodo (Unknown, 1632 - 1634)');
+      }
+      const nobody = qualified('anonymous', 'Unknown');
+      nobody.artist.attributionQualifier = 'possibly by';
+      expect(cite(nobody, 'short')).toBe('Local animals with a dodo (Unknown, 1632 - 1634)');
+    });
+
     it('does not read "after" inside a name as the qualifier', () => {
       const a = qualified('after', 'Jan Aftermann');
       expect(cite(a, 'short')).toBe('Local animals with a dodo (after Jan Aftermann, 1632 - 1634)');
