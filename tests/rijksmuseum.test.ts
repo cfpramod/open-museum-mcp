@@ -160,6 +160,15 @@ describe('Rijksmuseum makers named by attribution, and records with several time
     expect(result.artwork.artist.attributionType).toBe('attributed');
   });
 
+  it('removes markup from the name in the person record', async () => {
+    const responses = dodoResponses();
+    for (const n of (responses[MATHAM] as any).identified_by) n.content = `<b title="${'x'.repeat(250)}">${n.content}</b>`;
+    stubFetch(responses);
+    const result = rijksmuseumFetcher.normalize(await rijksmuseumFetcher.getRaw(DODO_ID));
+    if (result.status !== 'accepted') throw new Error('expected accepted');
+    expect(result.artwork.artist.name).toBe('Adriaen Matham');
+  });
+
   it('dates by the first production timespan, the one the museum displays', async () => {
     const a = await normalizeDodo(dodoResponses());
     expect(a.displayDate).toBe('1632 - 1634');
@@ -678,5 +687,39 @@ describe('Rijksmuseum names "mentioned on object"', () => {
     creditedPart(responses, '200135019').carried_out_by = [person('1', 'G'.repeat(250))];
     const { artwork } = await artworkOf(responses, '200135019');
     expect(artwork.artist.name).toBe('G'.repeat(200));
+  });
+
+  it('keeps the lead maker, cut to the limit, rather than crediting the work to the second one alone', async () => {
+    const responses = recorded('kuniyoshi');
+    parts(responses, '200135019').unshift({
+      type: 'Production',
+      referred_to_by: [creditText('G')],
+      carried_out_by: [person('1', 'G'.repeat(250))],
+    });
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe('G'.repeat(200));
+  });
+
+  it.each([
+    ['inside the name', '<b>Utagawa</b> Kuniyoshi<img src=x onerror="a()"> (mentioned on object)'],
+    ['around the whole text', '<p>Utagawa Kuniyoshi (mentioned on object)</p>'],
+    ['longer than the length limit', `<b title="${'x'.repeat(250)}">Utagawa Kuniyoshi</b> (mentioned on object)`],
+  ])('removes markup from the credit text: %s', async (_case, content) => {
+    const responses = recorded('kuniyoshi');
+    creditedPart(responses, '200135019').referred_to_by = [creditText(content)];
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe(KUNIYOSHI);
+    expect(artwork.artist.attributionType).toBe('named');
+  });
+
+  it('removes markup from a name given on the maker, and still knows the person by it', async () => {
+    const responses = recorded('kuniyoshi');
+    parts(responses, '200135019').push({
+      type: 'Production',
+      referred_to_by: [creditText('Utagawa Kuniyoshi')],
+      carried_out_by: [person('1', `<i title="${'x'.repeat(250)}">Utagawa Kuniyoshi</i>`)],
+    });
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe('Utagawa Kuniyoshi');
   });
 });

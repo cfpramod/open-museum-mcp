@@ -20,7 +20,7 @@ import { isRightsUri, validateCommercialRights } from '../rights/commercialRight
 import { fetchInfoJson, IiifHttpError, meetsPrintResolution } from '../iiif/client.js';
 import type { Artwork, ValidationResult } from '../types.js';
 import { derivePeriodFromYears, httpGet, pickMaxResolution, rejectFor } from './helpers.js';
-import { ARTIST_NAME_MAX, TITLE_MAX } from './sanitize.js';
+import { ARTIST_NAME_MAX, TITLE_MAX, stripHtml } from './sanitize.js';
 import type { Fetcher, SearchOptions } from './types.js';
 import { ownValue } from '../ownValue.js';
 
@@ -73,11 +73,11 @@ function pickPrimaryName(entity: Record<string, unknown>): string {
   return str((english ?? pool[0])?.content);
 }
 
-/** An actor's inline display name, preferring the English notation. */
+/** An actor's inline display name without markup, preferring the English notation. */
 function notationName(actor: Record<string, unknown>): string {
   const notations = arr(actor.notation).filter(isObj);
   const en = notations.find((n) => str(n['@language']) === 'en');
-  return str((en ?? notations[0])?.['@value']);
+  return stripHtml(str((en ?? notations[0])?.['@value']));
 }
 
 // Attribution qualifiers on an AttributeAssignment of `carried_out_by`, mapped to
@@ -115,12 +115,12 @@ type Maker =
   | { kind: 'mentioned'; uri: string; name: string }
   | { kind: 'possibly'; uri: string; name: string };
 
-/** The names a part's credit text gives as "mentioned on object", without that marker. */
+/** The names a part's credit text gives as "mentioned on object", without that marker or any markup. */
 function mentionedNames(creditTexts: Record<string, unknown>[]): string[] {
   const inEnglish = (t: Record<string, unknown>) => arr(t.language).filter(isObj).some((l) => str(l.id).includes(AAT_LANG_EN));
   const english = creditTexts.filter(inEnglish);
   const names = (english.length ? english : creditTexts).map((t) => {
-    const text = str(t.content).trimEnd();
+    const text = stripHtml(str(t.content));
     const marker = [MENTIONED, MENTIONED_NL].find((m) => text.endsWith(m));
     return marker ? text.slice(0, -marker.length).trim() : '';
   });
@@ -245,7 +245,11 @@ function creditName(maker: Maker): string {
   return maker.name;
 }
 
-/** The leading credits whose joined text fits, so no name loses its qualifier to the length cap. */
+/**
+ * The leading credits whose joined text fits, so no name loses its qualifier to
+ * the length cap. The first maker always stays, cut if need be: leaving it out
+ * would credit the whole work to a maker the museum lists after it.
+ */
 function wholeCreditsWithin(credits: Credit[], max: number): Credit[] {
   const kept: Credit[] = [];
   let length = 0;
@@ -273,12 +277,12 @@ function creditType(credits: Credit[]): Artwork['artist']['attributionType'] {
   return directType;
 }
 
-/** Person names getRaw resolved, as `[{ id, name }]` in the bundle. */
+/** Person names getRaw resolved, as `[{ id, name }]` in the bundle, without markup. */
 function personNamesOf(raw: Record<string, unknown>): Map<string, string> {
   const names = new Map<string, string>();
   for (const p of arr(raw.persons).filter(isObj)) {
     const id = str(p.id);
-    const name = str(p.name);
+    const name = stripHtml(str(p.name));
     if (PERSON_URI.test(id) && name) names.set(id, name);
   }
   return names;
