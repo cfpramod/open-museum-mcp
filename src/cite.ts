@@ -56,7 +56,7 @@ function qualifierFor(a: Artwork): string | undefined {
   const published = publishedQualifier(a);
   if (published) return name.toLowerCase().startsWith(`${published.toLowerCase()} `) ? undefined : published;
   if (OPENS_WITH_HEDGE.test(name) || creditStatesType(name, type)) return undefined;
-  return QUALIFIERS[type];
+  return ownValue(QUALIFIERS, type);
 }
 
 /**
