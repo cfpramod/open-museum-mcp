@@ -444,6 +444,18 @@ const OTHER_MAKER = [
   ['Johann Heinrich Tischbein', 'Johann Heinrich Wilhelm Tischbein'],
   ['Katsukawa Shuncho', 'Katsukawa Shunsho'],
   ['Adam Schuyler', 'Adam Schuster'],
+  ['Isaac Cruikshank', 'Isaac Robert Cruikshank'],
+  ['Samuel McIntire', 'Samuel Field McIntire'],
+  ['Samuel Mohn', 'Gottlob Samuel Mohn'],
+  ['Thomas Barker', 'Thomas Jones Barker'],
+  ['Kano Naonobu', 'Kano Naganobu'],
+  ['Katsukawa Shun\'ei', 'Katsukawa Shuntei'],
+  ['Katsukawa Shunko', 'Katsukawa Shunjo'],
+  ['Katsukawa Shunsen', 'Katsukawa Shunzan'],
+  ['Torii Kiyomasu', 'Torii Kiyomasa'],
+  ['Torii Kiyonaga', 'Torii Kiyomasa'],
+  ['Utagawa Kunisada', 'Utagawa Kunimasa'],
+  ['Utagawa Yoshikazu', 'Utagawa Yoshikata'],
 ];
 
 // Two given names written as one.
@@ -454,7 +466,9 @@ const CONTRACTED = new Map([
 
 // The words of a text that may be names: capitalised, and no role or generation.
 function properNames(s: string): Set<string> {
-  const capitalised = (s.match(/[\p{L}\p{M}\d]+/gu) ?? []).filter((w) => /^\p{Lu}/u.test(w)).join(' ');
+  // "Shun'ei" is one name, and not short for "Shunsho".
+  const whole = s.replace(/(?<=\p{Ll}\p{Ll})['’](?=\p{Ll}{2})/gu, '');
+  const capitalised = (whole.match(/[\p{L}\p{M}\d]+/gu) ?? []).filter((w) => /^\p{Lu}/u.test(w)).join(' ');
   const words = [...nameWords(capitalised)].flatMap((w) => CONTRACTED.get(w) ?? [w]);
   return new Set(words.filter((w) => !ROLES.has(w) && !NOT_A_NAME.has(w) && !GENERATIONS.includes(w)));
 }
@@ -595,7 +609,6 @@ function parseArtistDisplay(
   // A title that names a firm, a pair, a school or a people has no given name to differ in.
   const isPerson =
     !JOINED.test(artistTitle) &&
-    (/^\p{L}+ (?:of|to|after) /u.test(artistTitle) || ![...wanted].some((w) => ROLES.has(w))) &&
     ![...wanted].some((w) => COMPANY.test(w) || COMPANY_TITLE.test(w) || UNNAMED.has(w) || COLLECTIVE.has(w) || KIN.test(w));
   const titled = isPerson ? titledNames(artistTitle) : undefined;
   let best: Credit | undefined;

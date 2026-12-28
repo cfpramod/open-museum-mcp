@@ -821,6 +821,12 @@ describe('AIC credits: a later maker on the line below a name', () => {
     expect(factsOf(display, 'John Smith')).toEqual({ nationality: 'English', lifespan: undefined });
   });
 
+  it('ends the first maker\'s facts at a later maker who has years only', () => {
+    const display = 'Jane Doe\nFrench, 1700-1750; after John Smith (1600-1650)';
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan: '1700-1750' });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality: undefined, lifespan: '1600-1650' });
+  });
+
   it.each([
     ['Dutch, active in Rome and Paris (France), 1700-1750', 'Dutch', '1700-1750'],
     ['Dutch, worked with Rubens (Flemish), 1600-1650', 'Dutch', '1600-1650'],
@@ -897,8 +903,30 @@ describe('AIC credits: another maker who shares a name', () => {
     ['aic:43684', 'Pierre Drevet (French, 1663-1738)\nafter Hyacinthe Rigaud (French, 1659-1743)', 'Pierre-Imbert Drevet'],
     ['aic:221704', 'Johann Heinrich Wilhelm Tischbein\nGerman, 1751-1829', 'Johann Heinrich Tischbein, II'],
     ['aic:74843', 'Workshop of Jan Emens Mennicken\n(Flemish, active 1568-94)', 'Workshop of Jan Baldems Menniken'],
+    ['aic:90068', 'Isaac Robert Cruikshank (English, 1789-1856)\npublished by J. Sidebotham (English, active 1802-1820)', 'Isaac Cruikshank'],
+    ['aic:112182', 'Recto by Thomas Barter (English, 1769-1847)\nVerso by Thomas Jones Barker (English, 1815-1882)', 'Thomas Barker'],
+    ['aic:36827', 'Germany, Dresden\nGottlob Samuel Mohn (German, 1789-1825)', 'Samuel Mohn'],
+    ['aic:75700', 'Samuel Field McIntire (American, 1780–1819)', 'Samuel McIntire'],
+    ['aic:4740', 'Elisha Ryan (Irish, born 1837/38)\nIreland', 'Eliza Ryan'],
+    ['a name of two letters is not short for a longer one', 'Wang Lixin (Chinese, 1700-1750)', 'Wang Li'],
   ])('gives no facts of a namesake or relative (%s)', (_id, display, title) => {
     expect(factsOf(display, title)).toEqual(none);
+  });
+
+  it.each([
+    ['Utagawa Kunisada', 'Utagawa Kunimasa'],
+    ['Utagawa Yoshikazu', 'Utagawa Yoshikata'],
+    ['Torii Kiyonaga', 'Torii Kiyomasa'],
+    ['Torii Kiyomasu', 'Torii Kiyomasa'],
+    ['Katsukawa Shunkô', 'Katsukawa Shunjô'],
+    ['Katsukawa Shunsen', 'Katsukawa Shunzan'],
+    ["Katsukawa Shun'ei", 'Katsukawa Shuntei'],
+    ['Katsukawa Shun’ei', 'Katsukawa Shunsho'],
+    ['Kanô Naonobu', 'Kano Naganobu'],
+  ])('keeps two Japanese artists with nearly the same name apart: %s and %s', (a, b) => {
+    expect(factsOf(`${a}\nJapanese, 1750-1800`, b)).toEqual(none);
+    expect(factsOf(`${b}\nJapanese, 1750-1800`, a)).toEqual(none);
+    expect(factsOf(`${a}\nJapanese, 1750-1800`, a).lifespan).toBe('1750-1800');
   });
 
   it.each([
@@ -906,6 +934,9 @@ describe('AIC credits: another maker who shares a name', () => {
     ['Agostino Veneziano (Italian, active 1514–1536)\nafter Raffaello Sanzio, called Raphael (Italian, 1483-1520)', 'Agostino dei Musi', undefined],
     ['Possibly Johann von Aachen\nGerman, 1552-1616', 'Hans von Aachen', '1552-1616'],
     ['A. Braun (French, 1811-1877)', 'Adolphe Braun', '1811-1877'],
+    ['Louis Henri Sullivan (American, 1856-1924)\nGeorge Grant Elmslie (American, born Scotland, 1869-1952)', 'Louis H. Sullivan', '1856-1924'],
+    ['Andrew J. Russell\nAmerican, 1830-1902', 'Andrew Joseph Russell', '1830-1902'],
+    ['New London Glassworks\nAmerican, c. 1860–c. 1866\nNew London, Connecticut', 'New London Glass Works', 'c. 1860–c. 1866'],
     ['Adolf Menzel (German, 1815-1905)', 'Adolph Friedrich Erdmann von Menzel', '1815-1905'],
     ['Philip Galle (Flemish, 1537-1612)', 'Philips Galle', '1537-1612'],
     ['Edgar Degas (French, 1834-1917)', 'Hilaire Germain Edgar Degas', '1834-1917'],
