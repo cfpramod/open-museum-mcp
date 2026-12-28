@@ -213,27 +213,52 @@ async function fetchPersonName(uri: string): Promise<string> {
 /** A Linked Art field as a list: it may be absent, one value or several. */
 const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
 
+// A signed text that says more than one name does: a list, a second marker or a doubt.
+const MORE_THAN_A_NAME = /[,;/&+?]|\b(?:and|en|with)\b|\((?:signed|eigenhandig|mentioned|vermeld|possibly|mogelijk)\b/i;
+// The Dutch wordings for a doubt, a copy or an unknown maker; detectAttributionType knows the English ones.
+const DUTCH_QUALIFIER =
+  /^(?:toegeschreven aan|atelier van|werkplaats van|kring van|omgeving van|navolger van|manier van|trant van|kopie naar|naar|mogelijk|waarschijnlijk|onbekend|anoniem)\b/i;
+
+/** The one name in a credit text that is a name and the signature marker and nothing else, or ''. */
+function signedName(text: string): string {
+  const name = markedNames([text], [SIGNED, SIGNED_NL])[0] ?? '';
+  const plain = detectAttributionType(name) === 'named' && !DUTCH_QUALIFIER.test(name) && !MORE_THAN_A_NAME.test(name);
+  return plain ? name : '';
+}
+
 /**
  * The maker who signed the work, or '' when the record has any other shape than the
- * plain one: a single part names a maker, by one assignment of one person without a
- * qualifier, and its credit text is that name with the marker. All 59 signed works
- * among 888 saved records look like this. With a second maker, role or marked name the
- * record does not say how they relate to the signature, so it adds nothing there.
+ * plain one: a single part says anything about makers, by one assignment of one person
+ * without a qualifier, and each of its credit texts is one name with the marker. With a
+ * second maker, role or marked name the record does not say how they relate to the
+ * signature, so it adds nothing there. The museum's "unknown (signed by artist)" and a
+ * signature assigned to a group name no person either.
  */
 function soleSigner(object: Record<string, unknown>): string {
   const produced = isObj(object.produced_by) ? object.produced_by : undefined;
   if (!produced) return '';
-  const naming = [produced, ...listOf(produced.part).filter(isObj)].filter(
-    (carrier) => listOf(carrier.carried_out_by).length + listOf(carrier.assigned_by).length > 0,
+  const parts = listOf(produced.part);
+  const readable = parts.filter(isObj);
+  if (readable.length !== parts.length || readable.some((part) => listOf(part.part).length > 0)) return '';
+  const textsOf = (carrier: Record<string, unknown>) =>
+    listOf(carrier.referred_to_by).filter(isObj).filter((r) => hasAat(r, AAT_CREDIT_TEXT));
+  const naming = [produced, ...readable].filter((carrier) =>
+    [carrier.carried_out_by, carrier.assigned_by, carrier.influenced_by, textsOf(carrier)].some((v) => listOf(v).length > 0),
   );
   if (naming.length !== 1) return '';
   const [part] = naming;
-  const [assignment, ...others] = listOf(part.assigned_by);
-  if (listOf(part.carried_out_by).length > 0 || others.length > 0 || !isObj(assignment)) return '';
+  const assignments = listOf(part.assigned_by);
+  const [assignment] = assignments;
+  if (listOf(part.carried_out_by).length > 0 || listOf(part.influenced_by).length > 0) return '';
+  if (assignments.length !== 1 || !isObj(assignment)) return '';
   if (str(assignment.assigned_property) !== 'carried_out_by' || listOf(assignment.classified_as).length > 0) return '';
-  if (listOf(assignment.assigned).length !== 1) return '';
-  const lines = creditLines(arr(part.referred_to_by).filter(isObj).filter((r) => hasAat(r, AAT_CREDIT_TEXT)));
-  return lines.length === 1 ? (markedNames(lines, [SIGNED, SIGNED_NL])[0] ?? '') : '';
+  const assigned = listOf(assignment.assigned);
+  const [signer] = assigned;
+  if (assigned.length !== 1 || !isObj(signer) || signer.type !== 'Person' || !PERSON_URI.test(str(signer.id))) return '';
+  const texts = textsOf(part);
+  if (!texts.every((t) => signedName(stripHtml(str(t.content))))) return '';
+  const lines = creditLines(texts);
+  return lines.length === 1 ? signedName(lines[0]) : '';
 }
 
 type Credit = { name: string; kind: Maker['kind'] };

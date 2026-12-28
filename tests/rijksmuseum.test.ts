@@ -773,6 +773,35 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       },
     );
 
+    // Not one name: the text lists a second one, or says the signer is unknown or in doubt.
+    it.each([
+      `Gerard Valck (mentioned on object), ${BOSSCHAERT} (signed by artist)`,
+      `Gerard Valck (mentioned on object) ${BOSSCHAERT} (signed by artist)`,
+      `Gerard Valck, ${BOSSCHAERT} (signed by artist)`,
+      `Gerard Valck and ${BOSSCHAERT} (signed by artist)`,
+      `${BOSSCHAERT} (possibly) (signed by artist)`,
+      `${BOSSCHAERT} (?) (signed by artist)`,
+      `after ${BOSSCHAERT} (signed by artist)`,
+      'unknown (signed by artist)',
+      'onbekend (eigenhandig gesigneerd)',
+      `naar ${BOSSCHAERT} (eigenhandig gesigneerd)`,
+    ])('credits nobody from a signed text that is more or less than one name: "%s"', async (content) => {
+      const responses = signed();
+      creditedPart(responses, ID).referred_to_by = [creditText(content)];
+      const { artwork } = await artworkOf(responses, ID);
+      expect(artwork.artist.name).toBe('Unknown');
+      expect(artwork.artist.attributionType).toBe('anonymous');
+    });
+
+    it.each(['Johann Sadeler (I)', 'Master of the Soest Altarpiece', 'Herri met de Bles', 'Willem Hekking jr.'])(
+      'credits a signed name with an addition of its own: "%s"',
+      async (name) => {
+        const responses = signed();
+        creditedPart(responses, ID).referred_to_by = [creditText(`${name} (signed by artist)`)];
+        expect((await artworkOf(responses, ID)).artwork.artist.name).toBe(name);
+      },
+    );
+
     it('removes markup from the credit text of a signed work', async () => {
       const responses = signed();
       creditedPart(responses, ID).referred_to_by = [creditText(`<p title="${'x'.repeat(250)}">${BOSSCHAERT} (signed by artist)</p>`)];
@@ -832,6 +861,37 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       ['the part assigns two persons', (_all, part) => part.assigned_by[0].assigned.push(person('1', 'Claes Jansz. Visscher')), 'Unknown', 'anonymous'],
       ['the part also has a direct maker', (_all, part) => (part.carried_out_by = [person('1', 'Claes Jansz. Visscher')]), 'Claes Jansz. Visscher', 'named'],
       ['two names are signed', (_all, part) => part.referred_to_by.push(creditText('Gerard Valck (signed by artist)')), 'Unknown', 'anonymous'],
+      ['the assigned list holds nothing', (_all, part) => (part.assigned_by[0].assigned = [null]), 'Unknown', 'anonymous'],
+      ['the assigned maker is a group', (_all, part) => (part.assigned_by[0].assigned[0].type = 'Group'), 'Unknown', 'anonymous'],
+      [
+        'the assigned maker is the placeholder for an unknown one',
+        (_all, part) => (part.assigned_by[0].assigned[0].type = ['Group', 'Person']),
+        'Unknown',
+        'anonymous',
+      ],
+      ['the assigned person has no reference', (_all, part) => delete part.assigned_by[0].assigned[0].id, 'Unknown', 'anonymous'],
+      ['a part cannot be read', (all) => all.push(null), 'Unknown', 'anonymous'],
+      ['the part has parts of its own', (_all, part) => (part.part = [role('1', 'Claes Jansz. Visscher')]), 'Unknown', 'anonymous'],
+      [
+        'the part names an artist it was made after',
+        (_all, part) => (part.influenced_by = [person('1', 'Claes Jansz. Visscher')]),
+        'Unknown',
+        'anonymous',
+      ],
+      [
+        'another part has a credit text without a maker',
+        (all) => all.push({ type: 'Production', referred_to_by: [creditText('Gerard Valck')] }),
+        'Unknown',
+        'anonymous',
+      ],
+      [
+        'the Dutch text says something else than the English one',
+        (_all, part) => {
+          creditTexts(part).find((r) => r.content.includes('eigenhandig')).content = `toegeschreven aan ${BOSSCHAERT}`;
+        },
+        'Unknown',
+        'anonymous',
+      ],
       ['the assignment is not about who made it', (_all, part) => (part.assigned_by[0].assigned_property = 'influenced_by'), 'Unknown', 'anonymous'],
       [
         'a single qualifier is given without a list',
