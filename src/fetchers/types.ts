@@ -50,8 +50,15 @@ export interface Fetcher {
   /**
    * True when this source has no live query API and instead serves a bundled,
    * build-time-ingested snapshot (e.g. Walters, NGA) rather than fetching per
-   * query. Distinguishes FEDERATE from INGEST sources for anything describing
+   * query. A record lookup may still read the museum live (YCBA reads rights
+   * and images that way). Distinguishes FEDERATE from INGEST sources for anything describing
    * the federation's coverage.
    */
   ingestOnly?: true;
+  /**
+   * Set, or changed, when `search` is replaced by an implementation whose ID
+   * lists should not be mixed with the earlier one's. It is part of the query
+   * cache key, so lists cached by the earlier search are not reused.
+   */
+  searchRevision?: string;
 }

@@ -1,0 +1,117 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@type": "sc:Manifest",
+ "@id": "https://manifests.collections.yale.edu/v2/ycba/obj/5007",
+ "label": "George Stubbs, 1724\u20131806, Horse Frightened by a Lion, between 1762 and 1768",
+ "metadata": [
+  {
+   "label": "Copyright Statement",
+   "value": "Public Domain"
+  },
+  {
+   "label": "Creator",
+   "value": "George Stubbs, born in Liverpool, England, 1724; active in England; died in London, England, 1806"
+  },
+  {
+   "label": "Title",
+   "value": "Horse Frightened by a Lion"
+  },
+  {
+   "label": "Medium",
+   "value": "Oil on canvas"
+  },
+  {
+   "label": "Physical Description",
+   "value": "27 3/4 \u00d7 41 inches (70.5 \u00d7 104.1 cm)"
+  },
+  {
+   "label": "Credit Line",
+   "value": "Yale Center for British Art, Paul Mellon Collection"
+  },
+  {
+   "label": "Institution",
+   "value": "Yale Center for British Art"
+  },
+  {
+   "label": "Collection",
+   "value": "Paintings and Sculpture"
+  },
+  {
+   "label": "Call Number",
+   "value": "B1977.14.73"
+  }
+ ],
+ "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "attribution": "Metadata describing Yale Center for British Art collections is public domain under CC0. Copyright or other restrictions may apply to cultural works or images of those works in this record.",
+ "logo": "https://static.britishart.yale.edu/images/ycba_logo.jpg",
+ "related": {
+  "@id": "https://collections.britishart.yale.edu/catalog/tms:5007",
+  "format": "text/html"
+ },
+ "seeAlso": [
+  {
+   "@id": "https://harvester-bl.britishart.yale.edu/oaicatmuseum/OAIHandler?verb=GetRecord&identifier=oai:tms.ycba.yale.edu:5007&metadataPrefix=lido",
+   "foramt": "text/xml",
+   "profile": "http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd"
+  },
+  {
+   "@id": "http://collection.britishart.yale.edu/id/page/object/5007",
+   "foramt": "text/rdf+n3",
+   "profile": ""
+  }
+ ],
+ "sequences": [
+  {
+   "@id": "https://manifests.collections.yale.edu/v2/ycba/obj/5007/sequence/0",
+   "@type": "sc:Sequence",
+   "canvases": [
+    {
+     "@id": "https://manifests.collections.yale.edu/canvas/ycba/19504a99-09b0-4810-bb04-31ff694953f5",
+     "@type": "sc:Canvas",
+     "label": "recto, cropped to image",
+     "height": 4871,
+     "width": 7240,
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "@id": "https://manifests.collections.yale.edu/annotation/ycba/19504a99-09b0-4810-bb04-31ff694953f5",
+       "motivation": "sc:painting",
+       "resource": {
+        "@id": "https://images.collections.yale.edu/iiif/2/ycba:19504a99-09b0-4810-bb04-31ff694953f5/full/full/0/default.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://images.collections.yale.edu/iiif/2/ycba:19504a99-09b0-4810-bb04-31ff694953f5",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        },
+        "height": 4871,
+        "width": 7240
+       },
+       "on": "https://manifests.collections.yale.edu/canvas/ycba/19504a99-09b0-4810-bb04-31ff694953f5"
+      }
+     ],
+     "rendering": [
+      {
+       "@id": "https://media.collections.yale.edu/tiff/ycba/19504a99-09b0-4810-bb04-31ff694953f5.tif",
+       "label": "TIFF for download",
+       "format": "image/tiff"
+      }
+     ],
+     "thumbnail": {
+      "@id": "https://media.collections.yale.edu/thumbnail/ycba/19504a99-09b0-4810-bb04-31ff694953f5",
+      "@type": "dctypes:Image",
+      "width": 480,
+      "height": 323
+     },
+     "metadata": [
+      {
+       "label": "Image Use Rights",
+       "value": "No Copyright: You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission. (CC0 1.0)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4808 @@
+<?xml version="1.0" encoding="UTF-8"?><OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><ListRecords>
+<record><header><identifier>oai:tms.ycba.yale.edu:1686</identifier><datestamp>2026-05-19</datestamp><setSpec>ycba:pd</setSpec></header><metadata>
+
+
+ <lido:lido 
+ xmlns:lido="http://www.lido-schema.org" 
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+ xmlns:gml="http://www.opengis.net/gml"
+ xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd">
+
+
+
+ <lido:lidoRecID lido:source="Yale Center for British Art" lido:type="local">YCBA/lido-TMS-1686</lido:lidoRecID>
+ <lido:category> 
+ <lido:conceptID lido:type="URI">http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object</lido:conceptID>
+ <lido:term xml:lang="eng">Human-Made Object</lido:term>
+ </lido:category>
+
+ 
+ <lido:descriptiveMetadata xml:lang="eng">
+ 
+ 
+ <lido:objectClassificationWrap>
+ 
+ <lido:objectWorkTypeWrap> 
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object name">300033973</lido:conceptID>
+ 
+ <lido:term>drawing</lido:term> 
+ </lido:objectWorkType>
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object name">300078925</lido:conceptID>
+ 
+ <lido:term>watercolor</lido:term> 
+ </lido:objectWorkType>
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Genre">300417318</lido:conceptID>
+ 
+ <lido:term>architectural subject</lido:term> 
+ </lido:objectWorkType>
+ 
+ </lido:objectWorkTypeWrap> 
+ 
+ <lido:classificationWrap>
+ 
+ <lido:classification>
+ <lido:conceptID lido:source="AAT" lido:type="Classification">300033973</lido:conceptID>
+ <lido:term>Drawing &amp; Watercolor</lido:term>
+ </lido:classification>
+ 
+ </lido:classificationWrap> 
+ </lido:objectClassificationWrap>
+ 
+ 
+ 
+ <lido:objectIdentificationWrap>
+ 
+ 
+ <lido:titleWrap>
+ 
+ <lido:titleSet lido:type="Repository title"> 
+ <lido:appellationValue lido:pref="preferred" xml:lang="eng">View of Cumberland Terrace</lido:appellationValue> 
+ 
+ </lido:titleSet>
+ 
+ <lido:titleSet lido:type="Verso title"> 
+ <lido:appellationValue lido:pref="alternate" xml:lang="eng">Verso: Landscape sketch</lido:appellationValue> 
+ 
+ </lido:titleSet>
+ 
+ </lido:titleWrap>
+ 
+ 
+ 
+ <lido:inscriptionsWrap> 
+ <lido:inscriptions lido:type="Inscription">
+ <lido:inscriptionTranscription></lido:inscriptionTranscription>
+ </lido:inscriptions>
+ 
+ 
+ 
+ </lido:inscriptionsWrap>
+ 
+ 
+ <lido:repositoryWrap>
+ <lido:repositorySet lido:type="current">
+ 
+ <lido:repositoryName>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:repositoryName>
+ 
+ <lido:workID lido:type="inventory number">B1986.29.41</lido:workID>
+ 
+ 
+ 
+ 
+ <lido:repositoryLocation>
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="On view or not">Not on view</lido:appellationValue>
+ </lido:namePlaceSet>
+ </lido:partOfPlace>
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="Site">Yale Center for British Art</lido:appellationValue> 
+ </lido:namePlaceSet>
+ <lido:gml> 
+ <gml:Point>
+ <gml:coordinates>41.3080060, -72.9306282</gml:coordinates> 
+ </gml:Point>
+ </lido:gml>
+ </lido:partOfPlace> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:repositoryLocation> 
+ </lido:repositorySet>
+ </lido:repositoryWrap>
+
+ 
+ <lido:displayStateEditionWrap>
+ 
+ 
+ 
+ </lido:displayStateEditionWrap>
+ 
+ <lido:objectMeasurementsWrap>
+ 
+ 
+ 
+ 
+ 
+ <lido:objectMeasurementsSet>
+ <lido:displayObjectMeasurements>5 5/8 × 8 7/8 inches (14.3 × 22.5 cm)</lido:displayObjectMeasurements>
+ <lido:objectMeasurements> 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>width</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>22.5</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>height</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>14.3</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:extentMeasurements>Sheet</lido:extentMeasurements>
+ 
+ <lido:qualifierMeasurements></lido:qualifierMeasurements> 
+ </lido:objectMeasurements>
+ </lido:objectMeasurementsSet>
+ 
+ 
+ 
+ 
+ </lido:objectMeasurementsWrap>
+ 
+ </lido:objectIdentificationWrap>
+ 
+ 
+ <lido:eventWrap>
+ <lido:eventSet>
+ <lido:event>
+ <lido:eventID lido:type="TMS">1686</lido:eventID>
+ <lido:eventType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300054713</lido:conceptID>
+ <lido:term>production</lido:term>
+ </lido:eventType>
+ 
+ 
+ 
+ <lido:eventActor>
+ 
+ 
+ <lido:displayActorInRole>unknown artist</lido:displayActorInRole>
+ 
+ 
+ 
+ 
+ <lido:actorInRole> 
+ <lido:actor lido:type="person"> 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_616</lido:actorID> 
+
+ 
+ 
+ 
+ <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500125274</lido:actorID> 
+ 
+ 
+
+ 
+ 
+ <lido:nameActorSet>
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate" lido:label="LOC NAF">Unknown artist</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="preferred">unknown artist</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">unknown artist</lido:appellationValue> 
+ <lido:appellationValue lido:label="Display" lido:pref="alternate">unknown artist</lido:appellationValue>
+ 
+ <lido:appellationValue lido:label="Qualified" lido:pref="alternate">unknown artist</lido:appellationValue>
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>
+ 
+ 
+ </lido:nameActorSet>
+ 
+ 
+ 
+ 
+ <lido:vitalDatesActor>
+ 
+ <lido:earliestDate lido:type="birthDate">0</lido:earliestDate>
+ <lido:latestDate lido:type="deathDate">0</lido:latestDate>
+ 
+ 
+ </lido:vitalDatesActor>
+ 
+ 
+ <lido:genderActor>unknown</lido:genderActor>
+ 
+ 
+ </lido:actor>
+
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID>
+ <lido:term>Artist</lido:term>
+ 
+ </lido:roleActor>
+ 
+ 
+ 
+ 
+ <lido:attributionQualifierActor></lido:attributionQualifierActor>
+
+ </lido:actorInRole>
+ </lido:eventActor>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:culture>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local">300111159</lido:conceptID>
+ <lido:term>British</lido:term>
+ 
+ </lido:culture>
+ 
+ 
+ 
+ 
+ <lido:eventDate>
+ <lido:displayDate>undated</lido:displayDate>
+ <lido:date>
+ <lido:earliestDate>0</lido:earliestDate>
+ <lido:latestDate>0</lido:latestDate>
+ </lido:date>
+ </lido:eventDate>
+
+ 
+ <lido:periodName>
+ <lido:conceptID lido:type="local" lido:source="YCBA">67</lido:conceptID>
+ <lido:term>unknown period</lido:term> 
+ </lido:periodName>
+ 
+
+ 
+ 
+ 
+ 
+ 
+ <lido:eventMaterialsTech>
+ <lido:displayMaterialsTech>Watercolor and graphite on medium, slightly textured, cream wove paper</lido:displayMaterialsTech>
+ 
+ <lido:materialsTech>
+ 
+ </lido:materialsTech>
+ </lido:eventMaterialsTech>
+ 
+ </lido:event>
+ </lido:eventSet>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ </lido:eventWrap> 
+ 
+
+ 
+ <lido:objectRelationWrap>
+
+ <lido:subjectWrap>
+ <lido:subjectSet> 
+ <lido:subject lido:type="description"> 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300004182</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_30935</lido:conceptID>
+ <lido:term>terrace</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300001571</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_108258</lido:conceptID>
+ <lido:term>columns</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300004792</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_31111</lido:conceptID>
+ <lido:term>building</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300132410</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_17587</lido:conceptID>
+ <lido:term>trees</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036212</lido:conceptID>
+ <lido:term>architectural subject</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300343840</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036248</lido:conceptID>
+ <lido:term>clouds</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>England</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">7002445</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1875229</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>England</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>53.0000, -2.0000</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>London</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">7011781</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1879855</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>London</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>51.5000, -0.1660</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>City of Westminster</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">7018905</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1879884</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>City of Westminster</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>51.5000, -0.1500</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>Cumberland Terrace</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_2044836</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>Cumberland Terrace</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates></gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>The Regent's Park</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_2041899</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>The Regent's Park</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates></gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>United Kingdom</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">7008591</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1872354</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>United Kingdom</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>54.0000, -4.5000</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>Europe</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">1000003</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1816338</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>Europe</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>56.2000, 15.0160</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ </lido:subject>
+ </lido:subjectSet>
+ </lido:subjectWrap> 
+ 
+ 
+ 
+ </lido:objectRelationWrap> 
+ 
+
+ 
+</lido:descriptiveMetadata>
+ 
+<lido:administrativeMetadata xml:lang="eng">
+ 
+ <lido:rightsWorkWrap>
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="object ownership">300055603</lido:conceptID>
+ 
+ </lido:rightsType>
+ 
+ <lido:rightsHolder> 
+ 
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue> 
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>https://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:rightsHolder>
+ 
+ <lido:creditLine>Yale Center for British Art, Paul Mellon Collection</lido:creditLine>
+ </lido:rightsWorkSet>
+ 
+
+
+ 
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright">300055598</lido:conceptID> 
+ 
+ <lido:term>Copyright Undetermined</lido:term>
+ </lido:rightsType>
+ 
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright statement">300435434</lido:conceptID> 
+
+ <lido:term lido:source="RightsStatements.org" lido:label="Copyright Undetermined" lido:type="url">http://rightsstatements.org/vocab/UND/1.0/</lido:term> 
+
+ </lido:rightsType> 
+ 
+ </lido:rightsWorkSet> 
+
+ 
+ </lido:rightsWorkWrap>
+ 
+ <lido:recordWrap>
+ 
+ <lido:recordID lido:type="local">1686</lido:recordID>
+ 
+ <lido:recordType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300133025</lido:conceptID>
+ <lido:term>Volume</lido:term> 
+ </lido:recordType> 
+ 
+ <lido:recordSource>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink>
+ </lido:recordSource>
+ 
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoLink lido:formatResource="html">https://collections.britishart.yale.edu/catalog/tms:1686</lido:recordInfoLink> 
+ </lido:recordInfoSet>
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoID lido:type="url" lido:source="YCBA">oai:tms.ycba.yale.edu:1686</lido:recordInfoID>
+ </lido:recordInfoSet>
+ 
+ </lido:recordWrap> 
+ 
+ <lido:resourceWrap>
+ <lido:resourceSet>
+ <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/2/context.json">
+ <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/v2/ycba/obj/1686</lido:linkResource>
+ </lido:resourceRepresentation>
+ <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/3/context.json">
+ <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/ycba/obj/1686</lido:linkResource>
+ </lido:resourceRepresentation>
+ <lido:resourceType>
+ <lido:term>IIIF manifest</lido:term>
+ </lido:resourceType>
+ <lido:resourceSource lido:type="holder of image">
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ </lido:resourceSource>
+ <lido:rightsResource>
+ <lido:rightsHolder>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ </lido:rightsHolder>
+ </lido:rightsResource>
+ </lido:resourceSet>
+ </lido:resourceWrap>
+ 
+
+</lido:administrativeMetadata> 
+
+</lido:lido>
+</metadata></record>
+<record><header><identifier>oai:tms.ycba.yale.edu:1960</identifier><datestamp>2026-10-23</datestamp><setSpec>ycba:pd</setSpec></header><metadata>
+
+
+ <lido:lido 
+ xmlns:lido="http://www.lido-schema.org" 
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+ xmlns:gml="http://www.opengis.net/gml"
+ xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd">
+
+
+
+ <lido:lidoRecID lido:source="Yale Center for British Art" lido:type="local">YCBA/lido-TMS-1960</lido:lidoRecID>
+ <lido:category> 
+ <lido:conceptID lido:type="URI">http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object</lido:conceptID>
+ <lido:term xml:lang="eng">Human-Made Object</lido:term>
+ </lido:category>
+
+ 
+ <lido:descriptiveMetadata xml:lang="eng">
+ 
+ 
+ <lido:objectClassificationWrap>
+ 
+ <lido:objectWorkTypeWrap> 
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Genre">300386044</lido:conceptID>
+ 
+ <lido:term>animal art</lido:term> 
+ </lido:objectWorkType>
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Genre">300041563</lido:conceptID>
+ 
+ <lido:term>sporting art</lido:term> 
+ </lido:objectWorkType>
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object name">300033973</lido:conceptID>
+ 
+ <lido:term>drawing</lido:term> 
+ </lido:objectWorkType>
+ 
+ </lido:objectWorkTypeWrap> 
+ 
+ <lido:classificationWrap>
+ 
+ <lido:classification>
+ <lido:conceptID lido:source="AAT" lido:type="Classification">300033973</lido:conceptID>
+ <lido:term>Drawing &amp; Watercolor</lido:term>
+ </lido:classification>
+ 
+ </lido:classificationWrap> 
+ </lido:objectClassificationWrap>
+ 
+ 
+ 
+ <lido:objectIdentificationWrap>
+ 
+ 
+ <lido:titleWrap>
+ 
+ <lido:titleSet lido:type="Repository title"> 
+ <lido:appellationValue lido:pref="preferred" xml:lang="eng">Giving the Village Donkeys a Treat</lido:appellationValue> 
+ 
+ </lido:titleSet>
+ 
+ <lido:titleSet lido:type="Verso title"> 
+ <lido:appellationValue lido:pref="alternate" xml:lang="eng">Verso: with transfer of image in reverse</lido:appellationValue> 
+ 
+ </lido:titleSet>
+ 
+ </lido:titleWrap>
+ 
+ 
+ 
+ <lido:inscriptionsWrap> 
+ <lido:inscriptions lido:type="Inscription">
+ <lido:inscriptionTranscription>Inscribed in pen and gray ink, verso, upper center: "[...] {My Dear George you will be kill.d | [...] run and tell papa"</lido:inscriptionTranscription>
+ </lido:inscriptions>
+ 
+ 
+ 
+ </lido:inscriptionsWrap>
+ 
+ 
+ <lido:repositoryWrap>
+ <lido:repositorySet lido:type="current">
+ 
+ <lido:repositoryName>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:repositoryName>
+ 
+ <lido:workID lido:type="inventory number">B1986.29.319</lido:workID>
+ 
+ 
+ 
+ 
+ <lido:repositoryLocation>
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="On view or not">Not on view</lido:appellationValue>
+ </lido:namePlaceSet>
+ </lido:partOfPlace>
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="Site">Yale Center for British Art</lido:appellationValue> 
+ </lido:namePlaceSet>
+ <lido:gml> 
+ <gml:Point>
+ <gml:coordinates>41.3080060, -72.9306282</gml:coordinates> 
+ </gml:Point>
+ </lido:gml>
+ </lido:partOfPlace> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:repositoryLocation> 
+ </lido:repositorySet>
+ </lido:repositoryWrap>
+
+ 
+ <lido:displayStateEditionWrap>
+ 
+ 
+ 
+ </lido:displayStateEditionWrap>
+ 
+ <lido:objectMeasurementsWrap>
+ 
+ 
+ 
+ 
+ 
+ <lido:objectMeasurementsSet>
+ <lido:displayObjectMeasurements>7 3/4 × 9 13/16 inches (19.7 × 24.9 cm)</lido:displayObjectMeasurements>
+ <lido:objectMeasurements> 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>width</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>24.9</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>height</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>19.7</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:extentMeasurements>Sheet</lido:extentMeasurements>
+ 
+ <lido:qualifierMeasurements></lido:qualifierMeasurements> 
+ </lido:objectMeasurements>
+ </lido:objectMeasurementsSet>
+ 
+ 
+ 
+ 
+ </lido:objectMeasurementsWrap>
+ 
+ </lido:objectIdentificationWrap>
+ 
+ 
+ <lido:eventWrap>
+ <lido:eventSet>
+ <lido:event>
+ <lido:eventID lido:type="TMS">1960</lido:eventID>
+ <lido:eventType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300054713</lido:conceptID>
+ <lido:term>production</lido:term>
+ </lido:eventType>
+ 
+ 
+ 
+ <lido:eventActor>
+ 
+ 
+ <lido:displayActorInRole>Henry Thomas Alken, 1785–1851, British</lido:displayActorInRole>
+ 
+ 
+ 
+ 
+ <lido:actorInRole> 
+ <lido:actor lido:type="person"> 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_678</lido:actorID> 
+
+ 
+ 
+ 
+ <lido:actorID lido:source="Library of Congress/NACO" lido:type="url">http://id.loc.gov/authorities/names/nr90024938</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Virtual International Authority File (VIAF)" lido:type="url">http://viaf.org/viaf/96686639</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500121839</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="ODNB" lido:type="url">https://doi.org/10.1093/ref:odnb/65029</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Social Networks and Archival Context (SNAC) Ark Permalink" lido:type="url">https://n2t.net/ark:/99166/w6jd673f</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="British Museum" lido:type="url">https://www.britishmuseum.org/collection/term/BIOG17114</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q2591521</lido:actorID> 
+ 
+ 
+
+ 
+ 
+ <lido:nameActorSet>
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="preferred">Henry Thomas Alken</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate">Ben Tally-Ho</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate" lido:label="LOC NAF">Alken, Henry Thomas, 1784-1851</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Alken Henry Thomas, 1785–1851</lido:appellationValue> 
+ <lido:appellationValue lido:label="Display" lido:pref="alternate">Henry Thomas Alken, 1785–1851</lido:appellationValue>
+ 
+ <lido:appellationValue lido:label="Qualified" lido:pref="alternate">Henry Thomas Alken, 1785–1851</lido:appellationValue>
+ 
+ 
+ <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:nameActorSet>
+ 
+ 
+ 
+ <lido:nationalityActor>
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="England">7002445</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="London">7011781</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="London">7011781</lido:conceptID>
+ 
+ 
+ <lido:term>British</lido:term>
+ 
+ </lido:nationalityActor>
+ 
+ 
+ <lido:vitalDatesActor>
+ 
+ <lido:earliestDate lido:type="birthDate">1785</lido:earliestDate>
+ <lido:latestDate lido:type="deathDate">1851</lido:latestDate>
+ 
+ 
+ </lido:vitalDatesActor>
+ 
+ 
+ <lido:genderActor>male</lido:genderActor>
+ 
+ 
+ </lido:actor>
+
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID>
+ <lido:term>Artist</lido:term>
+ 
+ </lido:roleActor>
+ 
+ 
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025165</lido:conceptID>
+ <lido:term>engraver (printmaker)</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025123</lido:conceptID>
+ <lido:term>illustrator</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025136</lido:conceptID>
+ <lido:term>painter</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025164</lido:conceptID>
+ <lido:term>printmaker</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300266118</lido:conceptID>
+ <lido:term>sporting artist</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:attributionQualifierActor></lido:attributionQualifierActor>
+
+ </lido:actorInRole>
+ </lido:eventActor>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:culture>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local">300111159</lido:conceptID>
+ <lido:term>British</lido:term>
+ 
+ </lido:culture>
+ 
+ 
+ 
+ 
+ <lido:eventDate>
+ <lido:displayDate>undated</lido:displayDate>
+ <lido:date>
+ <lido:earliestDate>1800</lido:earliestDate>
+ <lido:latestDate>1851</lido:latestDate>
+ </lido:date>
+ </lido:eventDate>
+
+ 
+ <lido:periodName>
+ <lido:conceptID lido:type="local" lido:source="YCBA">24</lido:conceptID>
+ <lido:term>19th century</lido:term> 
+ </lido:periodName>
+ 
+
+ 
+ 
+ 
+ 
+ 
+ <lido:eventMaterialsTech>
+ <lido:displayMaterialsTech>Graphite and red chalk on thin, smooth, cream wove paper</lido:displayMaterialsTech>
+ 
+ <lido:materialsTech>
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="technique" lido:source="AAT">300053439</lido:conceptID>
+ <lido:term>tracing</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="medium" lido:source="AAT">300011098</lido:conceptID>
+ <lido:term>graphite</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="medium" lido:source="AAT">300080064</lido:conceptID>
+ <lido:term>red chalk</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="support" lido:source="AAT">300014187</lido:conceptID>
+ <lido:term>wove paper</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ </lido:materialsTech>
+ </lido:eventMaterialsTech>
+ 
+ </lido:event>
+ </lido:eventSet>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ </lido:eventWrap> 
+ 
+
+ 
+ <lido:objectRelationWrap>
+
+ <lido:subjectWrap>
+ <lido:subjectSet> 
+ <lido:subject lido:type="description"> 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300386044</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036638</lido:conceptID>
+ <lido:term>animal art</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300041563</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036215</lido:conceptID>
+ <lido:term>sporting art</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ </lido:subject>
+ </lido:subjectSet>
+ </lido:subjectWrap> 
+ 
+ 
+ 
+ </lido:objectRelationWrap> 
+ 
+
+ 
+</lido:descriptiveMetadata>
+ 
+<lido:administrativeMetadata xml:lang="eng">
+ 
+ <lido:rightsWorkWrap>
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="object ownership">300055603</lido:conceptID>
+ 
+ </lido:rightsType>
+ 
+ <lido:rightsHolder> 
+ 
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue> 
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>https://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:rightsHolder>
+ 
+ <lido:creditLine>Yale Center for British Art, Paul Mellon Collection</lido:creditLine>
+ </lido:rightsWorkSet>
+ 
+
+
+ 
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright">300055598</lido:conceptID> 
+ 
+ <lido:term>Public Domain</lido:term>
+ </lido:rightsType>
+ 
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright statement">300435434</lido:conceptID> 
+
+ <lido:term lido:source="Creative Commons" lido:label="Public Domain" lido:type="url">https://creativecommons.org/publicdomain/zero/1.0/</lido:term> 
+
+ </lido:rightsType> 
+ 
+ </lido:rightsWorkSet> 
+
+ 
+ </lido:rightsWorkWrap>
+ 
+ <lido:recordWrap>
+ 
+ <lido:recordID lido:type="local">1960</lido:recordID>
+ 
+ <lido:recordType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300133025</lido:conceptID>
+ <lido:term>Volume</lido:term> 
+ </lido:recordType> 
+ 
+ <lido:recordSource>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink>
+ </lido:recordSource>
+ 
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoLink lido:formatResource="html">https://collections.britishart.yale.edu/catalog/tms:1960</lido:recordInfoLink> 
+ </lido:recordInfoSet>
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoID lido:type="url" lido:source="YCBA">oai:tms.ycba.yale.edu:1960</lido:recordInfoID>
+ </lido:recordInfoSet>
+ 
+ </lido:recordWrap> 
+ 
+
+</lido:administrativeMetadata> 
+
+</lido:lido>
+</metadata></record>
+<record><header><identifier>oai:tms.ycba.yale.edu:1965</identifier><datestamp>2026-12-07</datestamp><setSpec>ycba:pd</setSpec></header><metadata>
+
+
+ <lido:lido 
+ xmlns:lido="http://www.lido-schema.org" 
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+ xmlns:gml="http://www.opengis.net/gml"
+ xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd">
+
+
+
+ <lido:lidoRecID lido:source="Yale Center for British Art" lido:type="local">YCBA/lido-TMS-1965</lido:lidoRecID>
+ <lido:category> 
+ <lido:conceptID lido:type="URI">http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object</lido:conceptID>
+ <lido:term xml:lang="eng">Human-Made Object</lido:term>
+ </lido:category>
+
+ 
+ <lido:descriptiveMetadata xml:lang="eng">
+ 
+ 
+ <lido:objectClassificationWrap>
+ 
+ <lido:objectWorkTypeWrap> 
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Genre">300015636</lido:conceptID>
+ 
+ <lido:term>landscape</lido:term> 
+ </lido:objectWorkType>
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Genre">300389974</lido:conceptID>
+ 
+ <lido:term>military art</lido:term> 
+ </lido:objectWorkType>
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object name">300041338</lido:conceptID>
+ 
+ <lido:term>intaglio print</lido:term> 
+ </lido:objectWorkType>
+ 
+ </lido:objectWorkTypeWrap> 
+ 
+ <lido:classificationWrap>
+ 
+ <lido:classification>
+ <lido:conceptID lido:source="AAT" lido:type="Classification">300041273</lido:conceptID>
+ <lido:term>Print</lido:term>
+ </lido:classification>
+ 
+ </lido:classificationWrap> 
+ </lido:objectClassificationWrap>
+ 
+ 
+ 
+ <lido:objectIdentificationWrap>
+ 
+ 
+ <lido:titleWrap>
+ 
+ <lido:titleSet lido:type="Repository title"> 
+ <lido:appellationValue lido:pref="preferred" xml:lang="eng">The Marquis of Anglesea Wounded Whilst Leading a Charge of Heavy Cavalry at the Close of the Battle of Waterloo, June 18, 1815</lido:appellationValue> 
+ 
+ </lido:titleSet>
+ 
+ </lido:titleWrap>
+ 
+ 
+ 
+ <lido:inscriptionsWrap> 
+ <lido:inscriptions lido:type="Inscription">
+ <lido:inscriptionTranscription></lido:inscriptionTranscription>
+ </lido:inscriptions>
+ 
+ <lido:inscriptions lido:type="Lettering">
+ <lido:inscriptionTranscription>Lettered in black ink, lower left: "J. A. Atkinson Del."; lower center: "Published &amp; Sold Sepr. 1. 1815, by EDWD. ORME, Publisher to his Majesty &amp; H. R. H. the Prince Regent, Bond St, corner of Brook St. London. | THE MARQUIS OF ANGLESEA WOUNDED. | Whilst heading a charge of heavy Cavalry at the close of the Battle of Waterloo, June 18th. 1815."; lower right: "M. Dubourg Sculp."</lido:inscriptionTranscription>
+ </lido:inscriptions>
+ 
+ </lido:inscriptionsWrap>
+ 
+ 
+ <lido:repositoryWrap>
+ <lido:repositorySet lido:type="current">
+ 
+ <lido:repositoryName>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:repositoryName>
+ 
+ <lido:workID lido:type="inventory number">B1986.29.324</lido:workID>
+ 
+ 
+ 
+ <lido:workID lido:type="Object Wikidata">https://www.wikidata.org/wiki/Q106844429</lido:workID>
+ 
+ 
+ <lido:repositoryLocation>
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="On view or not">Not on view</lido:appellationValue>
+ </lido:namePlaceSet>
+ </lido:partOfPlace>
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="Site">Yale Center for British Art</lido:appellationValue> 
+ </lido:namePlaceSet>
+ <lido:gml> 
+ <gml:Point>
+ <gml:coordinates>41.3080060, -72.9306282</gml:coordinates> 
+ </gml:Point>
+ </lido:gml>
+ </lido:partOfPlace> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:repositoryLocation> 
+ </lido:repositorySet>
+ </lido:repositoryWrap>
+
+ 
+ <lido:displayStateEditionWrap>
+ 
+ 
+ 
+ </lido:displayStateEditionWrap>
+ 
+ <lido:objectMeasurementsWrap>
+ 
+ 
+ 
+ 
+ 
+ <lido:objectMeasurementsSet>
+ <lido:displayObjectMeasurements>9 7/8 × 12 5/8 inches (25.1 × 32 cm)</lido:displayObjectMeasurements>
+ <lido:objectMeasurements> 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>width</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>32.0</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>height</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>25.1</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:extentMeasurements>Sheet</lido:extentMeasurements>
+ 
+ <lido:qualifierMeasurements>trimmed inside plate</lido:qualifierMeasurements> 
+ </lido:objectMeasurements>
+ </lido:objectMeasurementsSet>
+ 
+ 
+ 
+ 
+ 
+ <lido:objectMeasurementsSet>
+ <lido:displayObjectMeasurements>7 7/16 × 10 7/8 inches (18.9 × 27.7 cm)</lido:displayObjectMeasurements>
+ <lido:objectMeasurements> 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>height</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>18.9</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>width</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>27.7</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:extentMeasurements>Image</lido:extentMeasurements>
+ 
+ <lido:qualifierMeasurements></lido:qualifierMeasurements> 
+ </lido:objectMeasurements>
+ </lido:objectMeasurementsSet>
+ 
+ 
+ 
+ 
+ </lido:objectMeasurementsWrap>
+ 
+ </lido:objectIdentificationWrap>
+ 
+ 
+ <lido:eventWrap>
+ <lido:eventSet>
+ <lido:event>
+ <lido:eventID lido:type="TMS">1965</lido:eventID>
+ <lido:eventType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300054713</lido:conceptID>
+ <lido:term>production</lido:term>
+ </lido:eventType>
+ 
+ 
+ 
+ <lido:eventActor>
+ 
+ 
+ <lido:displayActorInRole>Print made by Matthew Dubourg, active 1786–1838, British</lido:displayActorInRole>
+ 
+ 
+ 
+ 
+ <lido:actorInRole> 
+ <lido:actor lido:type="person"> 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_2986</lido:actorID> 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500115794</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Virtual International Authority File (VIAF)" lido:type="url">https://viaf.org/viaf/17492637</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q25344204</lido:actorID> 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ <lido:nameActorSet>
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="preferred">Matthew Dubourg</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Dubourg Matthew, active 1786–1838</lido:appellationValue> 
+ <lido:appellationValue lido:label="Display" lido:pref="alternate">Matthew Dubourg, active 1786–1838</lido:appellationValue>
+ 
+ <lido:appellationValue lido:label="Qualified" lido:pref="alternate">Print made by Matthew Dubourg, active 1786–1838</lido:appellationValue>
+ 
+ 
+ <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:nameActorSet>
+ 
+ 
+ 
+ <lido:nationalityActor>
+ 
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Place of Activity" lido:label="London">7011781</lido:conceptID>
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:term>British</lido:term>
+ 
+ </lido:nationalityActor>
+ 
+ 
+ <lido:vitalDatesActor>
+ 
+ 
+ <lido:earliestDate lido:type="estimatedDate">1762</lido:earliestDate>
+ <lido:latestDate lido:type="estimatedDate">1862</lido:latestDate>
+ 
+ </lido:vitalDatesActor>
+ 
+ 
+ <lido:genderActor>male</lido:genderActor>
+ 
+ 
+ </lido:actor>
+
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID>
+ <lido:term>Artist</lido:term>
+ 
+ </lido:roleActor>
+ 
+ 
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025103</lido:conceptID>
+ <lido:term>artist</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025297</lido:conceptID>
+ <lido:term>metalworker</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025136</lido:conceptID>
+ <lido:term>painter</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025164</lido:conceptID>
+ <lido:term>printmaker</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025157</lido:conceptID>
+ <lido:term>watercolorist</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:attributionQualifierActor>Print made by</lido:attributionQualifierActor>
+
+ </lido:actorInRole>
+ </lido:eventActor>
+ 
+ <lido:eventActor>
+ 
+ 
+ <lido:displayActorInRole>after John Augustus Atkinson, 1775–1831, British</lido:displayActorInRole>
+ 
+ 
+ 
+ 
+ <lido:actorInRole> 
+ <lido:actor lido:type="person"> 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_754</lido:actorID> 
+
+ 
+ 
+ 
+ <lido:actorID lido:source="Library of Congress/NACO" lido:type="url">http://id.loc.gov/authorities/names/nr96038838</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500010798</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Social Networks and Archival Context (SNAC) Ark Permalink" lido:type="url">https://n2t.net/ark:/99166/w6mx2c4t</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Virtual International Authority File (VIAF)" lido:type="url">https://viaf.org/viaf/95746580</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q4072106</lido:actorID> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ <lido:nameActorSet>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="preferred">John Augustus Atkinson</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate" lido:label="LOC NAF">Atkinson, John Augustus, 1775-approximately 1833</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Atkinson John Augustus, 1775–1831</lido:appellationValue> 
+ <lido:appellationValue lido:label="Display" lido:pref="alternate">John Augustus Atkinson, 1775–1831</lido:appellationValue>
+ 
+ <lido:appellationValue lido:label="Qualified" lido:pref="alternate">after John Augustus Atkinson, 1775–1831</lido:appellationValue>
+ 
+ 
+ <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:nameActorSet>
+ 
+ 
+ 
+ <lido:nationalityActor>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:term>British</lido:term>
+ 
+ </lido:nationalityActor>
+ 
+ 
+ <lido:vitalDatesActor>
+ 
+ <lido:earliestDate lido:type="birthDate">1775</lido:earliestDate>
+ <lido:latestDate lido:type="deathDate">1831</lido:latestDate>
+ 
+ 
+ </lido:vitalDatesActor>
+ 
+ 
+ <lido:genderActor>male</lido:genderActor>
+ 
+ 
+ </lido:actor>
+
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID>
+ <lido:term>Artist</lido:term>
+ 
+ </lido:roleActor>
+ 
+ 
+ 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:attributionQualifierActor>after</lido:attributionQualifierActor>
+
+ </lido:actorInRole>
+ </lido:eventActor>
+ 
+ <lido:eventActor>
+ 
+ 
+ <lido:displayActorInRole>Published by Edward Orme, 1775–1848, British</lido:displayActorInRole>
+ 
+ 
+ 
+ 
+ <lido:actorInRole> 
+ <lido:actor lido:type="person"> 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_10900</lido:actorID> 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500002697</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q18819406</lido:actorID> 
+ 
+ 
+
+ 
+ 
+ <lido:nameActorSet>
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="preferred">Edward Orme</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Orme Edward, 1775–1848</lido:appellationValue> 
+ <lido:appellationValue lido:label="Display" lido:pref="alternate">Edward Orme, 1775–1848</lido:appellationValue>
+ 
+ <lido:appellationValue lido:label="Qualified" lido:pref="alternate">Published by Edward Orme, 1775–1848</lido:appellationValue>
+ 
+ 
+ <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>
+ 
+ 
+ </lido:nameActorSet>
+ 
+ 
+ 
+ <lido:nationalityActor>
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="Manchester">7010477</lido:conceptID>
+ 
+ 
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Place of Activity" lido:label="London">7011781</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>
+ 
+ 
+ <lido:term>British</lido:term>
+ 
+ </lido:nationalityActor>
+ 
+ 
+ <lido:vitalDatesActor>
+ 
+ <lido:earliestDate lido:type="birthDate">1775</lido:earliestDate>
+ <lido:latestDate lido:type="deathDate">1848</lido:latestDate>
+ 
+ 
+ </lido:vitalDatesActor>
+ 
+ 
+ <lido:genderActor>male</lido:genderActor>
+ 
+ 
+ </lido:actor>
+
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID>
+ <lido:term>Artist</lido:term>
+ 
+ </lido:roleActor>
+ 
+ 
+ 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025732</lido:conceptID>
+ <lido:term>printer (person)</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025164</lido:conceptID>
+ <lido:term>printmaker</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025574</lido:conceptID>
+ <lido:term>publisher</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:attributionQualifierActor>Published by</lido:attributionQualifierActor>
+
+ </lido:actorInRole>
+ </lido:eventActor>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:culture>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local">300111159</lido:conceptID>
+ <lido:term>British</lido:term>
+ 
+ </lido:culture>
+ 
+ 
+ 
+ 
+ <lido:eventDate>
+ <lido:displayDate>1815</lido:displayDate>
+ <lido:date>
+ <lido:earliestDate>1815</lido:earliestDate>
+ <lido:latestDate>1815</lido:latestDate>
+ </lido:date>
+ </lido:eventDate>
+
+ 
+ <lido:periodName>
+ <lido:conceptID lido:type="local" lido:source="YCBA">24</lido:conceptID>
+ <lido:term>19th century</lido:term> 
+ </lido:periodName>
+ 
+
+ 
+ 
+ 
+ 
+ 
+ <lido:eventMaterialsTech>
+ <lido:displayMaterialsTech>Aquatint with hand coloring on moderately thick, slightly textured, cream wove paper</lido:displayMaterialsTech>
+ 
+ <lido:materialsTech>
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="technique" lido:source="AAT">300133555</lido:conceptID>
+ <lido:term>hand coloring</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="technique" lido:source="AAT">300053242</lido:conceptID>
+ <lido:term>aquatint</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="support" lido:source="AAT">300014187</lido:conceptID>
+ <lido:term>wove paper</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ </lido:materialsTech>
+ </lido:eventMaterialsTech>
+ 
+ </lido:event>
+ </lido:eventSet>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ </lido:eventWrap> 
+ 
+
+ 
+ <lido:objectRelationWrap>
+
+ <lido:subjectWrap>
+ <lido:subjectSet> 
+ <lido:subject lido:type="description"> 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300015636</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_149705</lido:conceptID>
+ <lido:term>landscape</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300178802</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_120054</lido:conceptID>
+ <lido:term>costume</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300046106</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_102608</lido:conceptID>
+ <lido:term>helmets</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300216871</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2043118</lido:conceptID>
+ <lido:term>sashes</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300212393</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_21783</lido:conceptID>
+ <lido:term>uniforms</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300037038</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_23940</lido:conceptID>
+ <lido:term>spears (weapons)</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300037048</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_23824</lido:conceptID>
+ <lido:term>swords</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300073252</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_12026</lido:conceptID>
+ <lido:term>smoke</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300000835</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_30023</lido:conceptID>
+ <lido:term>battlefield</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300008777</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_17558</lido:conceptID>
+ <lido:term>hills</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300056179</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_650</lido:conceptID>
+ <lido:term>gesture</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300025928</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_7001</lido:conceptID>
+ <lido:term>men</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="local" lido:type="subjectConcept">212659</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2035158</lido:conceptID>
+ <lido:term>cavalry</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036873</lido:conceptID>
+ <lido:term>pointing</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300250148</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036750</lido:conceptID>
+ <lido:term>horses (animals)</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2040962</lido:conceptID>
+ <lido:term>wound</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2039540</lido:conceptID>
+ <lido:term>injured</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2046827</lido:conceptID>
+ <lido:term>military art</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectActor>
+ <lido:displayActor>Paget, Henry William, first marquess of Anglesey (1768–1854), army officer and politician</lido:displayActor>
+ <lido:actor lido:type="constituent">
+ 
+ <lido:actorID lido:source="ULAN" lido:type="subjectActor">500354697</lido:actorID>
+ 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_term_2043110</lido:actorID>
+ <lido:nameActorSet>
+ <lido:appellationValue>Paget, Henry William, first marquess of Anglesey (1768–1854), army officer and politician</lido:appellationValue>
+ </lido:nameActorSet> 
+ </lido:actor>
+ </lido:subjectActor>
+ 
+ 
+ 
+ 
+ <lido:subjectEvent>
+ <lido:event>
+ <lido:eventID lido:source="local" lido:type="subjectEvent">-1</lido:eventID> 
+ <lido:eventType>
+ <lido:conceptID lido:source="local" lido:type="subjectEvent">-1</lido:conceptID>
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2043117</lido:conceptID>
+ <lido:term>Battle of Waterloo, 1815</lido:term> 
+ </lido:eventType>
+ </lido:event>
+ </lido:subjectEvent>
+ 
+ 
+ 
+ <lido:subjectEvent>
+ <lido:event>
+ <lido:eventID lido:source="AAT" lido:type="subjectEvent">300055314</lido:eventID> 
+ <lido:eventType>
+ <lido:conceptID lido:source="AAT" lido:type="subjectEvent">300055314</lido:conceptID>
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_38750</lido:conceptID>
+ <lido:term>war</lido:term> 
+ </lido:eventType>
+ </lido:event>
+ </lido:subjectEvent>
+ 
+ 
+ 
+ <lido:subjectEvent>
+ <lido:event>
+ <lido:eventID lido:source="AAT" lido:type="subjectEvent">300185692</lido:eventID> 
+ <lido:eventType>
+ <lido:conceptID lido:source="AAT" lido:type="subjectEvent">300185692</lido:conceptID>
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_41835</lido:conceptID>
+ <lido:term>battle</lido:term> 
+ </lido:eventType>
+ </lido:event>
+ </lido:subjectEvent>
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>Europe</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">1000003</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1816338</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>Europe</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>56.2000, 15.0160</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>Belgium</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">1000063</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1818623</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>Belgium</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>50.8330, 4.0000</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>Wallonie</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">4012014</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1818653</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>Wallonie</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>50.5000, 4.7500</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>Waterloo</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">7008022</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1819056</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>Waterloo</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>50.7160, 4.3830</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>Brabant</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">7018238</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1819027</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>Brabant</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>50.7500, 4.5000</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ </lido:subject>
+ </lido:subjectSet>
+ </lido:subjectWrap> 
+ 
+ 
+ 
+ </lido:objectRelationWrap> 
+ 
+
+ 
+</lido:descriptiveMetadata>
+ 
+<lido:administrativeMetadata xml:lang="eng">
+ 
+ <lido:rightsWorkWrap>
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="object ownership">300055603</lido:conceptID>
+ 
+ </lido:rightsType>
+ 
+ <lido:rightsHolder> 
+ 
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue> 
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>https://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:rightsHolder>
+ 
+ <lido:creditLine>Yale Center for British Art, Paul Mellon Collection</lido:creditLine>
+ </lido:rightsWorkSet>
+ 
+
+
+ 
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright">300055598</lido:conceptID> 
+ 
+ <lido:term>Public Domain</lido:term>
+ </lido:rightsType>
+ 
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright statement">300435434</lido:conceptID> 
+
+ <lido:term lido:source="Creative Commons" lido:label="Public Domain" lido:type="url">https://creativecommons.org/publicdomain/zero/1.0/</lido:term> 
+
+ </lido:rightsType> 
+ 
+ </lido:rightsWorkSet> 
+
+ 
+ </lido:rightsWorkWrap>
+ 
+ <lido:recordWrap>
+ 
+ <lido:recordID lido:type="local">1965</lido:recordID>
+ 
+ <lido:recordType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300133025</lido:conceptID>
+ <lido:term>Volume</lido:term> 
+ </lido:recordType> 
+ 
+ <lido:recordSource>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink>
+ </lido:recordSource>
+ 
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoLink lido:formatResource="html">https://collections.britishart.yale.edu/catalog/tms:1965</lido:recordInfoLink> 
+ </lido:recordInfoSet>
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoID lido:type="url" lido:source="YCBA">oai:tms.ycba.yale.edu:1965</lido:recordInfoID>
+ </lido:recordInfoSet>
+ 
+ </lido:recordWrap> 
+ 
+ <lido:resourceWrap>
+ <lido:resourceSet>
+ <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/2/context.json">
+ <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/v2/ycba/obj/1965</lido:linkResource>
+ </lido:resourceRepresentation>
+ <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/3/context.json">
+ <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/ycba/obj/1965</lido:linkResource>
+ </lido:resourceRepresentation>
+ <lido:resourceType>
+ <lido:term>IIIF manifest</lido:term>
+ </lido:resourceType>
+ <lido:resourceSource lido:type="holder of image">
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ </lido:resourceSource>
+ <lido:rightsResource>
+ <lido:rightsHolder>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ </lido:rightsHolder>
+ </lido:rightsResource>
+ </lido:resourceSet>
+ </lido:resourceWrap>
+ 
+
+</lido:administrativeMetadata> 
+
+</lido:lido>
+</metadata></record>
+<record><header><identifier>oai:tms.ycba.yale.edu:7</identifier><datestamp>2026-08-17</datestamp><setSpec>ycba:ps</setSpec></header><metadata>
+
+
+ <lido:lido 
+ xmlns:lido="http://www.lido-schema.org" 
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+ xmlns:gml="http://www.opengis.net/gml"
+ xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd">
+
+
+
+ <lido:lidoRecID lido:source="Yale Center for British Art" lido:type="local">YCBA/lido-TMS-7</lido:lidoRecID>
+ <lido:category> 
+ <lido:conceptID lido:type="URI">http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object</lido:conceptID>
+ <lido:term xml:lang="eng">Human-Made Object</lido:term>
+ </lido:category>
+
+ 
+ <lido:descriptiveMetadata xml:lang="eng">
+ 
+ 
+ <lido:objectClassificationWrap>
+ 
+ <lido:objectWorkTypeWrap> 
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object name">300033618</lido:conceptID>
+ 
+ <lido:term>painting</lido:term> 
+ </lido:objectWorkType>
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Genre">300417318</lido:conceptID>
+ 
+ <lido:term>architectural subject</lido:term> 
+ </lido:objectWorkType>
+ 
+ </lido:objectWorkTypeWrap> 
+ 
+ <lido:classificationWrap>
+ 
+ <lido:classification>
+ <lido:conceptID lido:source="AAT" lido:type="Classification">300033618</lido:conceptID>
+ <lido:term>Painting</lido:term>
+ </lido:classification>
+ 
+ </lido:classificationWrap> 
+ </lido:objectClassificationWrap>
+ 
+ 
+ 
+ <lido:objectIdentificationWrap>
+ 
+ 
+ <lido:titleWrap>
+ 
+ <lido:titleSet lido:type="Repository title"> 
+ <lido:appellationValue lido:pref="preferred" xml:lang="eng">Canal under construction</lido:appellationValue> 
+ 
+ <lido:sourceAppellation>[2026, YCBA]</lido:sourceAppellation>
+ 
+ </lido:titleSet>
+ 
+ <lido:titleSet lido:type="Former title"> 
+ <lido:appellationValue lido:pref="alternate" xml:lang="eng">The Building of a Canal (The Bude Canal?)</lido:appellationValue> 
+ 
+ <lido:sourceAppellation>[1985, Cormack, YCBA Concise Catalogue]</lido:sourceAppellation>
+ 
+ </lido:titleSet>
+ 
+ </lido:titleWrap>
+ 
+ 
+ 
+ <lido:inscriptionsWrap> 
+ <lido:inscriptions lido:type="Inscription">
+ <lido:inscriptionTranscription></lido:inscriptionTranscription>
+ </lido:inscriptions>
+ 
+ 
+ 
+ </lido:inscriptionsWrap>
+ 
+ 
+ <lido:repositoryWrap>
+ <lido:repositorySet lido:type="current">
+ 
+ <lido:repositoryName>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:repositoryName>
+ 
+ <lido:workID lido:type="inventory number">B1975.1.15</lido:workID>
+ 
+ 
+ 
+ <lido:workID lido:type="Object Wikidata">https://www.wikidata.org/wiki/Q23759030</lido:workID>
+ 
+ 
+ <lido:repositoryLocation>
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="On view or not">Not on view</lido:appellationValue>
+ </lido:namePlaceSet>
+ </lido:partOfPlace>
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="Site">Yale Center for British Art</lido:appellationValue> 
+ </lido:namePlaceSet>
+ <lido:gml> 
+ <gml:Point>
+ <gml:coordinates>41.3080060, -72.9306282</gml:coordinates> 
+ </gml:Point>
+ </lido:gml>
+ </lido:partOfPlace> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:repositoryLocation> 
+ </lido:repositorySet>
+ </lido:repositoryWrap>
+
+ 
+ <lido:displayStateEditionWrap>
+ 
+ 
+ 
+ </lido:displayStateEditionWrap>
+ 
+ <lido:objectMeasurementsWrap>
+ 
+ 
+ 
+ 
+ 
+ <lido:objectMeasurementsSet>
+ <lido:displayObjectMeasurements>12 1/16 x 16 inches (30.6 x 40.6 cm)</lido:displayObjectMeasurements>
+ <lido:objectMeasurements> 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>height</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>30.6</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>width</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>40.6</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:extentMeasurements></lido:extentMeasurements>
+ 
+ <lido:qualifierMeasurements></lido:qualifierMeasurements> 
+ </lido:objectMeasurements>
+ </lido:objectMeasurementsSet>
+ 
+ 
+ 
+ 
+ </lido:objectMeasurementsWrap>
+ 
+ </lido:objectIdentificationWrap>
+ 
+ 
+ <lido:eventWrap>
+ <lido:eventSet>
+ <lido:event>
+ <lido:eventID lido:type="TMS">7</lido:eventID>
+ <lido:eventType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300054713</lido:conceptID>
+ <lido:term>production</lido:term>
+ </lido:eventType>
+ 
+ 
+ 
+ <lido:eventActor>
+ 
+ 
+ <lido:displayActorInRole>unknown artist, nineteenth century</lido:displayActorInRole>
+ 
+ 
+ 
+ 
+ <lido:actorInRole> 
+ <lido:actor lido:type="person"> 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_616</lido:actorID> 
+
+ 
+ 
+ 
+ <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500125274</lido:actorID> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ <lido:nameActorSet>
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate" lido:label="LOC NAF">Unknown artist</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="preferred">unknown artist</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">unknown artist</lido:appellationValue> 
+ <lido:appellationValue lido:label="Display" lido:pref="alternate">unknown artist</lido:appellationValue>
+ 
+ <lido:appellationValue lido:label="Qualified" lido:pref="alternate">unknown artist</lido:appellationValue>
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Suffix" lido:pref="alternate">nineteenth century</lido:appellationValue>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:nameActorSet>
+ 
+ 
+ 
+ 
+ <lido:vitalDatesActor>
+ 
+ <lido:earliestDate lido:type="birthDate">0</lido:earliestDate>
+ <lido:latestDate lido:type="deathDate">0</lido:latestDate>
+ 
+ 
+ </lido:vitalDatesActor>
+ 
+ 
+ <lido:genderActor>unknown</lido:genderActor>
+ 
+ 
+ </lido:actor>
+
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID>
+ <lido:term>Artist</lido:term>
+ 
+ </lido:roleActor>
+ 
+ 
+ 
+ 
+ <lido:attributionQualifierActor></lido:attributionQualifierActor>
+
+ </lido:actorInRole>
+ </lido:eventActor>
+ 
+ <lido:eventActor>
+ 
+ 
+ <lido:displayActorInRole>Formerly attributed to Benjamin Williams Leader, 1831–1923, British</lido:displayActorInRole>
+ 
+ 
+ 
+ 
+ <lido:actorInRole> 
+ <lido:actor lido:type="person"> 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_1180</lido:actorID> 
+
+ 
+ 
+ 
+ 
+ 
+ <lido:actorID lido:source="Library of Congress/NACO" lido:type="url">http://id.loc.gov/authorities/names/no98112987</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500009269</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Social Networks and Archival Context (SNAC) Ark Permalink" lido:type="url">https://n2t.net/ark:/99166/w6tg51bw</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Virtual International Authority File (VIAF)" lido:type="url">https://viaf.org/viaf/19826229</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q817742</lido:actorID> 
+ 
+ 
+
+ 
+ 
+ <lido:nameActorSet>
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate">B. W. Leader</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate">Benjamin Leader Williams</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="preferred">Benjamin Williams Leader</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Leader Benjamin Williams, 1831–1923</lido:appellationValue> 
+ <lido:appellationValue lido:label="Display" lido:pref="alternate">Benjamin Williams Leader, 1831–1923</lido:appellationValue>
+ 
+ <lido:appellationValue lido:label="Qualified" lido:pref="alternate">Formerly attributed to Benjamin Williams Leader, 1831–1923</lido:appellationValue>
+ 
+ 
+ <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>
+ 
+ 
+ </lido:nameActorSet>
+ 
+ 
+ 
+ <lido:nationalityActor>
+ 
+ <lido:term>British</lido:term>
+ 
+ </lido:nationalityActor>
+ 
+ 
+ <lido:vitalDatesActor>
+ 
+ <lido:earliestDate lido:type="birthDate">1831</lido:earliestDate>
+ <lido:latestDate lido:type="deathDate">1923</lido:latestDate>
+ 
+ 
+ </lido:vitalDatesActor>
+ 
+ 
+ <lido:genderActor>male</lido:genderActor>
+ 
+ 
+ </lido:actor>
+
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID>
+ <lido:term>Artist</lido:term>
+ 
+ </lido:roleActor>
+ 
+ 
+ 
+ 
+ <lido:attributionQualifierActor>Formerly attributed to</lido:attributionQualifierActor>
+
+ </lido:actorInRole>
+ </lido:eventActor>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:culture>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local">300111159</lido:conceptID>
+ <lido:term>British</lido:term>
+ 
+ </lido:culture>
+ 
+ 
+ 
+ 
+ <lido:eventDate>
+ <lido:displayDate>ca. 1840</lido:displayDate>
+ <lido:date>
+ <lido:earliestDate>1835</lido:earliestDate>
+ <lido:latestDate>1845</lido:latestDate>
+ </lido:date>
+ </lido:eventDate>
+
+ 
+ <lido:periodName>
+ <lido:conceptID lido:type="local" lido:source="YCBA">24</lido:conceptID>
+ <lido:term>19th century</lido:term> 
+ </lido:periodName>
+ 
+
+ 
+ 
+ 
+ 
+ 
+ <lido:eventMaterialsTech>
+ <lido:displayMaterialsTech>Oil on canvas</lido:displayMaterialsTech>
+ 
+ <lido:materialsTech>
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="medium" lido:source="AAT">300015050</lido:conceptID>
+ <lido:term>oil paint</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="support" lido:source="AAT">300014078</lido:conceptID>
+ <lido:term>canvas</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="technique" lido:source="AAT">300054216</lido:conceptID>
+ <lido:term>painting (technique)</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ </lido:materialsTech>
+ </lido:eventMaterialsTech>
+ 
+ </lido:event>
+ </lido:eventSet>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ </lido:eventWrap> 
+ 
+
+ 
+ <lido:objectRelationWrap>
+
+ <lido:subjectWrap>
+ <lido:subjectSet> 
+ <lido:subject lido:type="description"> 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300055244</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_804</lido:conceptID>
+ <lido:term>transportation</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300025886</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_6215</lido:conceptID>
+ <lido:term>workers</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300239493</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_107059</lido:conceptID>
+ <lido:term>boats</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300054608</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_72666</lido:conceptID>
+ <lido:term>building</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300054608</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_8607</lido:conceptID>
+ <lido:term>construction</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300010362</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_10083</lido:conceptID>
+ <lido:term>cement</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300011734</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_56449</lido:conceptID>
+ <lido:term>dirt</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300001497</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_16158</lido:conceptID>
+ <lido:term>beams (structural elements)</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300008707</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_32373</lido:conceptID>
+ <lido:term>river</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300006075</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_31507</lido:conceptID>
+ <lido:term>canal</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300082981</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_39604</lido:conceptID>
+ <lido:term>ship</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036212</lido:conceptID>
+ <lido:term>architectural subject</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>Europe</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">1000003</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1816338</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>Europe</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>56.2000, 15.0160</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>United Kingdom</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">7008591</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1872354</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>United Kingdom</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>54.0000, -4.5000</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ 
+ 
+ <lido:subjectPlace> 
+ <lido:displayPlace>England</lido:displayPlace>
+ <lido:place lido:geographicalEntity="geographic location">
+ 
+ <lido:placeID lido:source="TGN" lido:type="subjectPlace">7002445</lido:placeID>
+ 
+ <lido:placeID lido:source="YCBA" lido:type="local">ycba_term_1875229</lido:placeID>
+ <lido:namePlaceSet>
+ <lido:appellationValue>England</lido:appellationValue>
+ </lido:namePlaceSet> 
+ <lido:gml>
+ <gml:Point>
+ <gml:coordinates>53.0000, -2.0000</gml:coordinates>
+ </gml:Point>
+ </lido:gml>
+ </lido:place>
+ </lido:subjectPlace>
+ 
+ 
+ 
+ </lido:subject>
+ </lido:subjectSet>
+ </lido:subjectWrap> 
+ 
+ 
+ 
+ </lido:objectRelationWrap> 
+ 
+
+ 
+</lido:descriptiveMetadata>
+ 
+<lido:administrativeMetadata xml:lang="eng">
+ 
+ <lido:rightsWorkWrap>
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="object ownership">300055603</lido:conceptID>
+ 
+ </lido:rightsType>
+ 
+ <lido:rightsHolder> 
+ 
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue> 
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>https://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:rightsHolder>
+ 
+ <lido:creditLine>Yale Center for British Art, Paul Mellon Collection</lido:creditLine>
+ </lido:rightsWorkSet>
+ 
+
+
+ 
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright">300055598</lido:conceptID> 
+ 
+ <lido:term>Public Domain</lido:term>
+ </lido:rightsType>
+ 
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright statement">300435434</lido:conceptID> 
+
+ <lido:term lido:source="Creative Commons" lido:label="Public Domain" lido:type="url">https://creativecommons.org/publicdomain/zero/1.0/</lido:term> 
+
+ </lido:rightsType> 
+ 
+ </lido:rightsWorkSet> 
+
+ 
+ </lido:rightsWorkWrap>
+ 
+ <lido:recordWrap>
+ 
+ <lido:recordID lido:type="local">7</lido:recordID>
+ 
+ <lido:recordType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300133025</lido:conceptID>
+ <lido:term>Item</lido:term> 
+ </lido:recordType> 
+ 
+ <lido:recordSource>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink>
+ </lido:recordSource>
+ 
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoLink lido:formatResource="html">https://collections.britishart.yale.edu/catalog/tms:7</lido:recordInfoLink> 
+ </lido:recordInfoSet>
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoID lido:type="url" lido:source="YCBA">oai:tms.ycba.yale.edu:7</lido:recordInfoID>
+ </lido:recordInfoSet>
+ 
+ </lido:recordWrap> 
+ 
+ <lido:resourceWrap>
+ <lido:resourceSet>
+ <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/2/context.json">
+ <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/v2/ycba/obj/7</lido:linkResource>
+ </lido:resourceRepresentation>
+ <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/3/context.json">
+ <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/ycba/obj/7</lido:linkResource>
+ </lido:resourceRepresentation>
+ <lido:resourceType>
+ <lido:term>IIIF manifest</lido:term>
+ </lido:resourceType>
+ <lido:resourceSource lido:type="holder of image">
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ </lido:resourceSource>
+ <lido:rightsResource>
+ <lido:rightsHolder>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ </lido:rightsHolder>
+ </lido:rightsResource>
+ </lido:resourceSet>
+ </lido:resourceWrap>
+ 
+
+</lido:administrativeMetadata> 
+
+</lido:lido>
+</metadata></record>
+<record><header><identifier>oai:tms.ycba.yale.edu:5007</identifier><datestamp>2026-12-15</datestamp><setSpec>ycba:ps</setSpec></header><metadata>
+
+
+ <lido:lido 
+ xmlns:lido="http://www.lido-schema.org" 
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+ xmlns:gml="http://www.opengis.net/gml"
+ xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd">
+
+
+
+ <lido:lidoRecID lido:source="Yale Center for British Art" lido:type="local">YCBA/lido-TMS-5007</lido:lidoRecID>
+ <lido:category> 
+ <lido:conceptID lido:type="URI">http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object</lido:conceptID>
+ <lido:term xml:lang="eng">Human-Made Object</lido:term>
+ </lido:category>
+
+ 
+ <lido:descriptiveMetadata xml:lang="eng">
+ 
+ 
+ <lido:objectClassificationWrap>
+ 
+ <lido:objectWorkTypeWrap> 
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object name">300033618</lido:conceptID>
+ 
+ <lido:term>painting</lido:term> 
+ </lido:objectWorkType>
+ 
+ <lido:objectWorkType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Genre">300386044</lido:conceptID>
+ 
+ <lido:term>animal art</lido:term> 
+ </lido:objectWorkType>
+ 
+ </lido:objectWorkTypeWrap> 
+ 
+ <lido:classificationWrap>
+ 
+ <lido:classification>
+ <lido:conceptID lido:source="AAT" lido:type="Classification">300033618</lido:conceptID>
+ <lido:term>Painting</lido:term>
+ </lido:classification>
+ 
+ </lido:classificationWrap> 
+ </lido:objectClassificationWrap>
+ 
+ 
+ 
+ <lido:objectIdentificationWrap>
+ 
+ 
+ <lido:titleWrap>
+ 
+ <lido:titleSet lido:type="Repository title"> 
+ <lido:appellationValue lido:pref="preferred" xml:lang="eng">Horse Frightened by a Lion</lido:appellationValue> 
+ 
+ </lido:titleSet>
+ 
+ <lido:titleSet lido:type="Exhibited title"> 
+ <lido:appellationValue lido:pref="alternate" xml:lang="eng">Horse and Lion</lido:appellationValue> 
+ 
+ </lido:titleSet>
+ 
+ <lido:titleSet lido:type="Former title"> 
+ <lido:appellationValue lido:pref="alternate" xml:lang="eng">Lion frightened by a Horse</lido:appellationValue> 
+ 
+ </lido:titleSet>
+ 
+ </lido:titleWrap>
+ 
+ 
+ 
+ <lido:inscriptionsWrap> 
+ <lido:inscriptions lido:type="Inscription">
+ <lido:inscriptionTranscription>Inscribed on verso of frame, lower center: "This picture|is the|property of|my daughter|Mary Dorothy|Barnett|and is lent|to me for|my life|H. M. Lowbridge|Baker"</lido:inscriptionTranscription>
+ </lido:inscriptions>
+ 
+ 
+ 
+ </lido:inscriptionsWrap>
+ 
+ 
+ <lido:repositoryWrap>
+ <lido:repositorySet lido:type="current">
+ 
+ <lido:repositoryName>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:repositoryName>
+ 
+ <lido:workID lido:type="inventory number">B1977.14.73</lido:workID>
+ 
+ 
+ 
+ <lido:workID lido:type="Object Wikidata">https://www.wikidata.org/wiki/Q23758103</lido:workID>
+ 
+ 
+ <lido:repositoryLocation>
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="On view or not">On view</lido:appellationValue>
+ </lido:namePlaceSet>
+ </lido:partOfPlace>
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ <lido:partOfPlace>
+ <lido:namePlaceSet>
+ <lido:appellationValue lido:label="Site">Yale Center for British Art</lido:appellationValue> 
+ </lido:namePlaceSet>
+ <lido:gml> 
+ <gml:Point>
+ <gml:coordinates>41.3080060, -72.9306282</gml:coordinates> 
+ </gml:Point>
+ </lido:gml>
+ </lido:partOfPlace> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:repositoryLocation> 
+ </lido:repositorySet>
+ </lido:repositoryWrap>
+
+ 
+ <lido:displayStateEditionWrap>
+ 
+ 
+ 
+ </lido:displayStateEditionWrap>
+ 
+ <lido:objectMeasurementsWrap>
+ 
+ 
+ 
+ 
+ 
+ <lido:objectMeasurementsSet>
+ <lido:displayObjectMeasurements>27 3/4 × 41 inches (70.5 × 104.1 cm)</lido:displayObjectMeasurements>
+ <lido:objectMeasurements> 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>height</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>70.5</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>width</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>104.1</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:extentMeasurements></lido:extentMeasurements>
+ 
+ <lido:qualifierMeasurements></lido:qualifierMeasurements> 
+ </lido:objectMeasurements>
+ </lido:objectMeasurementsSet>
+ 
+ 
+ 
+ 
+ 
+ <lido:objectMeasurementsSet>
+ <lido:displayObjectMeasurements>32 3/4 × 46 1/4 × 2 1/2 inches (83.2 × 117.5 × 6.4 cm)</lido:displayObjectMeasurements>
+ <lido:objectMeasurements> 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>height</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>83.2</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>width</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>117.5</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:measurementsSet> 
+ <lido:measurementType>depth</lido:measurementType>
+ <lido:measurementUnit>cm</lido:measurementUnit> 
+ <lido:measurementValue>6.4</lido:measurementValue>
+ </lido:measurementsSet>
+ 
+ 
+ 
+ 
+ <lido:extentMeasurements>Frame</lido:extentMeasurements>
+ 
+ <lido:qualifierMeasurements></lido:qualifierMeasurements> 
+ </lido:objectMeasurements>
+ </lido:objectMeasurementsSet>
+ 
+ 
+ 
+ 
+ </lido:objectMeasurementsWrap>
+ 
+ </lido:objectIdentificationWrap>
+ 
+ 
+ <lido:eventWrap>
+ <lido:eventSet>
+ <lido:event>
+ <lido:eventID lido:type="TMS">5007</lido:eventID>
+ <lido:eventType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300054713</lido:conceptID>
+ <lido:term>production</lido:term>
+ </lido:eventType>
+ 
+ 
+ 
+ <lido:eventActor>
+ 
+ 
+ <lido:displayActorInRole>George Stubbs, 1724–1806, British</lido:displayActorInRole>
+ 
+ 
+ <lido:displayActorInRole lido:label="New bio line">born in Liverpool, England, 1724; active in England; died in London, England, 1806</lido:displayActorInRole>
+ 
+ 
+ 
+ <lido:actorInRole> 
+ <lido:actor lido:type="person"> 
+ <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_10</lido:actorID> 
+
+ 
+ 
+ 
+ <lido:actorID lido:source="Library of Congress/NACO" lido:type="url">http://id.loc.gov/authorities/names/n50010543</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500032263</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Social Networks and Archival Context (SNAC) Ark Permalink" lido:type="url">https://n2t.net/ark:/99166/w63r1txr</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Virtual International Authority File (VIAF)" lido:type="url">https://viaf.org/viaf/72187001</lido:actorID> 
+ 
+ 
+ 
+ <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q381728</lido:actorID> 
+ 
+ 
+
+ 
+ 
+ <lido:nameActorSet>
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate">George Stubs</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="preferred">George Stubbs</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ <lido:appellationValue lido:pref="alternate" lido:label="LOC NAF">Stubbs, George, 1724-1806</lido:appellationValue>
+ 
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Stubbs George, 1724–1806</lido:appellationValue> 
+ <lido:appellationValue lido:label="Display" lido:pref="alternate">George Stubbs, 1724–1806</lido:appellationValue>
+ 
+ <lido:appellationValue lido:label="Qualified" lido:pref="alternate">George Stubbs, 1724–1806</lido:appellationValue>
+ 
+ 
+ <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>
+ 
+ 
+ 
+ 
+ </lido:nameActorSet>
+ 
+ 
+ 
+ <lido:nationalityActor>
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="England">7002445</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Place of Visit/Tour" lido:label="Italy">1000080</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Place of Visit/Tour" lido:label="Rome">7000874</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="London">7011781</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Place of Activity" lido:label="London">7011781</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Place of Activity" lido:label="York">7011995</lido:conceptID>
+ 
+ 
+ 
+ <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="Liverpool">1003614</lido:conceptID>
+ 
+ 
+ <lido:term>British</lido:term>
+ 
+ </lido:nationalityActor>
+ 
+ 
+ <lido:vitalDatesActor>
+ 
+ <lido:earliestDate lido:type="birthDate">1724</lido:earliestDate>
+ <lido:latestDate lido:type="deathDate">1806</lido:latestDate>
+ 
+ 
+ </lido:vitalDatesActor>
+ 
+ 
+ <lido:genderActor>male</lido:genderActor>
+ 
+ 
+ </lido:actor>
+
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID>
+ <lido:term>Artist</lido:term>
+ 
+ </lido:roleActor>
+ 
+ 
+ 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025807</lido:conceptID>
+ <lido:term>anatomist</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300112172</lido:conceptID>
+ <lido:term>draftsman (artist)</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025165</lido:conceptID>
+ <lido:term>engraver (printmaker)</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025136</lido:conceptID>
+ <lido:term>painter</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">300025164</lido:conceptID>
+ <lido:term>printmaker</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:roleActor>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="Life role">Q8683919</lido:conceptID>
+ <lido:term>Royal Academician</lido:term>
+ 
+ </lido:roleActor> 
+ 
+ <lido:attributionQualifierActor></lido:attributionQualifierActor>
+
+ </lido:actorInRole>
+ </lido:eventActor>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <lido:culture>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local">300111159</lido:conceptID>
+ <lido:term>British</lido:term>
+ 
+ </lido:culture>
+ 
+ 
+ 
+ 
+ <lido:eventDate>
+ <lido:displayDate>between 1762 and 1768</lido:displayDate>
+ <lido:date>
+ <lido:earliestDate>1762</lido:earliestDate>
+ <lido:latestDate>1768</lido:latestDate>
+ </lido:date>
+ </lido:eventDate>
+
+ 
+ <lido:periodName>
+ <lido:conceptID lido:type="local" lido:source="YCBA">22</lido:conceptID>
+ <lido:term>18th century</lido:term> 
+ </lido:periodName>
+ 
+
+ 
+ 
+ 
+ 
+ 
+ <lido:eventMaterialsTech>
+ <lido:displayMaterialsTech>Oil on canvas</lido:displayMaterialsTech>
+ 
+ <lido:materialsTech>
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="medium" lido:source="AAT">300015050</lido:conceptID>
+ <lido:term>oil paint</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="support" lido:source="AAT">300014078</lido:conceptID>
+ <lido:term>canvas</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ 
+ <lido:termMaterialsTech>
+ <lido:conceptID lido:type="technique" lido:source="AAT">300054216</lido:conceptID>
+ <lido:term>painting (technique)</lido:term>
+ </lido:termMaterialsTech> 
+ 
+ 
+ </lido:materialsTech>
+ </lido:eventMaterialsTech>
+ 
+ </lido:event>
+ </lido:eventSet>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ </lido:eventWrap> 
+ 
+
+ 
+ <lido:objectRelationWrap>
+
+ <lido:subjectWrap>
+ <lido:subjectSet> 
+ <lido:subject lido:type="description"> 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300055160</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_129</lido:conceptID>
+ <lido:term>fear</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300008746</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_32385</lido:conceptID>
+ <lido:term>cave</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300224106</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_93927</lido:conceptID>
+ <lido:term>danger</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300015636</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_149705</lido:conceptID>
+ <lido:term>landscape</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300055160</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036393</lido:conceptID>
+ <lido:term>scared</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300055160</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036395</lido:conceptID>
+ <lido:term>frightened</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300386044</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036638</lido:conceptID>
+ <lido:term>animal art</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300250148</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036751</lido:conceptID>
+ <lido:term>horse (animal)</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="ITIS" lido:type="subjectConcept">183803</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036919</lido:conceptID>
+ <lido:term>lion</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ 
+ <lido:subjectConcept>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300404733</lido:conceptID>
+ 
+ <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2053004</lido:conceptID>
+ <lido:term>rocks (landforms)</lido:term>
+ </lido:subjectConcept>
+ 
+ 
+ 
+ </lido:subject>
+ </lido:subjectSet>
+ </lido:subjectWrap> 
+ 
+ 
+ 
+ </lido:objectRelationWrap> 
+ 
+
+ 
+</lido:descriptiveMetadata>
+ 
+<lido:administrativeMetadata xml:lang="eng">
+ 
+ <lido:rightsWorkWrap>
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="object ownership">300055603</lido:conceptID>
+ 
+ </lido:rightsType>
+ 
+ <lido:rightsHolder> 
+ 
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> 
+ 
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue> 
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>https://britishart.yale.edu</lido:legalBodyWeblink> 
+ </lido:rightsHolder>
+ 
+ <lido:creditLine>Yale Center for British Art, Paul Mellon Collection</lido:creditLine>
+ </lido:rightsWorkSet>
+ 
+
+
+ 
+ <lido:rightsWorkSet>
+ <lido:rightsType>
+ 
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright">300055598</lido:conceptID> 
+ 
+ <lido:term>Public Domain</lido:term>
+ </lido:rightsType>
+ 
+ <lido:rightsType>
+ <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright statement">300435434</lido:conceptID> 
+
+ <lido:term lido:source="Creative Commons" lido:label="Public Domain" lido:type="url">https://creativecommons.org/publicdomain/zero/1.0/</lido:term> 
+
+ </lido:rightsType> 
+ 
+ </lido:rightsWorkSet> 
+
+ 
+ </lido:rightsWorkWrap>
+ 
+ <lido:recordWrap>
+ 
+ <lido:recordID lido:type="local">5007</lido:recordID>
+ 
+ <lido:recordType>
+ <lido:conceptID lido:source="AAT" lido:type="local">300133025</lido:conceptID>
+ <lido:term>Item</lido:term> 
+ </lido:recordType> 
+ 
+ <lido:recordSource>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink>
+ </lido:recordSource>
+ 
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoLink lido:formatResource="html">https://collections.britishart.yale.edu/catalog/tms:5007</lido:recordInfoLink> 
+ </lido:recordInfoSet>
+ 
+ <lido:recordInfoSet>
+ <lido:recordInfoID lido:type="url" lido:source="YCBA">oai:tms.ycba.yale.edu:5007</lido:recordInfoID>
+ </lido:recordInfoSet>
+ 
+ </lido:recordWrap> 
+ 
+ <lido:resourceWrap>
+ <lido:resourceSet>
+ <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/2/context.json">
+ <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/v2/ycba/obj/5007</lido:linkResource>
+ </lido:resourceRepresentation>
+ <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/3/context.json">
+ <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/ycba/obj/5007</lido:linkResource>
+ </lido:resourceRepresentation>
+ <lido:resourceType>
+ <lido:term>IIIF manifest</lido:term>
+ </lido:resourceType>
+ <lido:resourceSource lido:type="holder of image">
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ </lido:resourceSource>
+ <lido:rightsResource>
+ <lido:rightsHolder>
+ <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>
+ <lido:legalBodyName>
+ <lido:appellationValue>Yale Center for British Art</lido:appellationValue>
+ </lido:legalBodyName>
+ </lido:rightsHolder>
+ </lido:rightsResource>
+ </lido:resourceSet>
+ </lido:resourceWrap>
+ 
+
+</lido:administrativeMetadata> 
+
+</lido:lido>
+</metadata></record>
+<record><header><identifier>oai:tms.ycba.yale.edu:3434</identifier><datestamp>2026-12-11</datestamp><setSpec>ycba:pd</setSpec></header><metadata> <lido:lido  xmlns:lido="http://www.lido-schema.org"  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xmlns:gml="http://www.opengis.net/gml" xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd"> <lido:lidoRecID lido:source="Yale Center for British Art" lido:type="local">YCBA/lido-TMS-3434</lido:lidoRecID> <lido:category>  <lido:conceptID lido:type="URI">http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object</lido:conceptID> <lido:term xml:lang="eng">Human-Made Object</lido:term> </lido:category>  <lido:descriptiveMetadata xml:lang="eng">   <lido:objectClassificationWrap>  <lido:objectWorkTypeWrap>   <lido:objectWorkType>  <lido:conceptID lido:source="AAT" lido:type="Object name">300178376</lido:conceptID>  <lido:term>planographic print</lido:term>  </lido:objectWorkType>  <lido:objectWorkType>  <lido:conceptID lido:source="AAT" lido:type="Genre">300015637</lido:conceptID>  <lido:term>portrait</lido:term>  </lido:objectWorkType>  </lido:objectWorkTypeWrap>   <lido:classificationWrap>  <lido:classification> <lido:conceptID lido:source="AAT" lido:type="Classification">300041273</lido:conceptID> <lido:term>Print</lido:term> </lido:classification>  </lido:classificationWrap>  </lido:objectClassificationWrap>    <lido:objectIdentificationWrap>   <lido:titleWrap>  <lido:titleSet lido:type="Repository title">  <lido:appellationValue lido:pref="preferred" xml:lang="eng">Reproduction of "William Blake in Youth and Age"</lido:appellationValue>   </lido:titleSet>  </lido:titleWrap>    <lido:inscriptionsWrap>  <lido:inscriptions lido:type="Inscription"> <lido:inscriptionTranscription></lido:inscriptionTranscription> </lido:inscriptions>    </lido:inscriptionsWrap>   <lido:repositoryWrap> <lido:repositorySet lido:type="current">  <lido:repositoryName> <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>  <lido:legalBodyName> <lido:appellationValue>Yale Center for British Art</lido:appellationValue> </lido:legalBodyName> <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink>  </lido:repositoryName>  <lido:workID lido:type="inventory number">B1992.8.1(103)</lido:workID>    <lido:workID lido:type="Object Wikidata">https://www.wikidata.org/wiki/Q110167785</lido:workID>   <lido:repositoryLocation> <lido:partOfPlace> <lido:namePlaceSet> <lido:appellationValue lido:label="On view or not">Not on view</lido:appellationValue> </lido:namePlaceSet> </lido:partOfPlace>                                    <lido:partOfPlace> <lido:namePlaceSet> <lido:appellationValue lido:label="Site">Yale Center for British Art</lido:appellationValue>  </lido:namePlaceSet> <lido:gml>  <gml:Point> <gml:coordinates>41.3080060, -72.9306282</gml:coordinates>  </gml:Point> </lido:gml> </lido:partOfPlace>               </lido:repositoryLocation>  </lido:repositorySet> </lido:repositoryWrap>  <lido:displayStateEditionWrap>    </lido:displayStateEditionWrap>  <lido:objectMeasurementsWrap>      <lido:objectMeasurementsSet> <lido:displayObjectMeasurements>10 11/16 x 7 13/16 inches (27.2 x 19.9 cm)</lido:displayObjectMeasurements> <lido:objectMeasurements>    <lido:measurementsSet>  <lido:measurementType>height</lido:measurementType> <lido:measurementUnit>cm</lido:measurementUnit>  <lido:measurementValue>27.2</lido:measurementValue> </lido:measurementsSet>     <lido:measurementsSet>  <lido:measurementType>width</lido:measurementType> <lido:measurementUnit>cm</lido:measurementUnit>  <lido:measurementValue>19.9</lido:measurementValue> </lido:measurementsSet>         <lido:extentMeasurements>Sheet</lido:extentMeasurements>  <lido:qualifierMeasurements></lido:qualifierMeasurements>  </lido:objectMeasurements> </lido:objectMeasurementsSet>      <lido:objectMeasurementsSet> <lido:displayObjectMeasurements>5 3/4 x 4 1/2 inches (14.6 x 11.4 cm)</lido:displayObjectMeasurements> <lido:objectMeasurements>        <lido:measurementsSet>  <lido:measurementType>height</lido:measurementType> <lido:measurementUnit>cm</lido:measurementUnit>  <lido:measurementValue>14.6</lido:measurementValue> </lido:measurementsSet>     <lido:measurementsSet>  <lido:measurementType>width</lido:measurementType> <lido:measurementUnit>cm</lido:measurementUnit>  <lido:measurementValue>11.4</lido:measurementValue> </lido:measurementsSet>     <lido:extentMeasurements>Image</lido:extentMeasurements>  <lido:qualifierMeasurements></lido:qualifierMeasurements>  </lido:objectMeasurements> </lido:objectMeasurementsSet>     </lido:objectMeasurementsWrap>  </lido:objectIdentificationWrap>   <lido:eventWrap> <lido:eventSet> <lido:event> <lido:eventID lido:type="TMS">3434</lido:eventID> <lido:eventType> <lido:conceptID lido:source="AAT" lido:type="local">300054713</lido:conceptID> <lido:term>production</lido:term> </lido:eventType>    <lido:eventActor>   <lido:displayActorInRole>Print made by George Richmond, 1809–1896, British</lido:displayActorInRole>     <lido:actorInRole>  <lido:actor lido:type="person">  <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_257</lido:actorID>                             <lido:actorID lido:source="Library of Congress/NACO" lido:type="url">http://id.loc.gov/authorities/names/n87911364</lido:actorID>     <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500028702</lido:actorID>     <lido:actorID lido:source="Social Networks and Archival Context (SNAC) Ark Permalink" lido:type="url">https://n2t.net/ark:/99166/w6qz2drk</lido:actorID>     <lido:actorID lido:source="Virtual International Authority File (VIAF)" lido:type="url">https://viaf.org/viaf/39748162</lido:actorID>     <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q25561</lido:actorID>                <lido:nameActorSet>    <lido:appellationValue lido:pref="preferred">George Richmond</lido:appellationValue>                       <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Richmond George, 1809–1896</lido:appellationValue>  <lido:appellationValue lido:label="Display" lido:pref="alternate">George Richmond, 1809–1896</lido:appellationValue>  <lido:appellationValue lido:label="Qualified" lido:pref="alternate">Print made by George Richmond, 1809–1896</lido:appellationValue>   <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>           </lido:nameActorSet>    <lido:nationalityActor>   <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="Brompton">4012686</lido:conceptID>            <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="London">7011781</lido:conceptID>            <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>    <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="England">7002445</lido:conceptID>         <lido:term>British</lido:term>  </lido:nationalityActor>   <lido:vitalDatesActor>  <lido:earliestDate lido:type="birthDate">1809</lido:earliestDate> <lido:latestDate lido:type="deathDate">1896</lido:latestDate>   </lido:vitalDatesActor>   <lido:genderActor>male</lido:genderActor>   </lido:actor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID> <lido:term>Artist</lido:term>  </lido:roleActor>     <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300237351</lido:conceptID> <lido:term>portrait painter</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">Q8683919</lido:conceptID> <lido:term>Royal Academician</lido:term>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:attributionQualifierActor>Print made by</lido:attributionQualifierActor> </lido:actorInRole> </lido:eventActor>  <lido:eventActor>   <lido:displayActorInRole>after Frederick Tatham, 1805–1878, British</lido:displayActorInRole>     <lido:actorInRole>  <lido:actor lido:type="person">  <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_1023</lido:actorID>                                       <lido:actorID lido:source="Library of Congress/NACO" lido:type="url">http://id.loc.gov/authorities/names/no2011014199</lido:actorID>     <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500029533</lido:actorID>     <lido:actorID lido:source="Social Networks and Archival Context (SNAC) Ark Permalink" lido:type="url">https://n2t.net/ark:/99166/w6gr0n86</lido:actorID>     <lido:actorID lido:source="Virtual International Authority File (VIAF)" lido:type="url">https://viaf.org/viaf/59348828</lido:actorID>     <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q5498834</lido:actorID>      <lido:nameActorSet>       <lido:appellationValue lido:pref="preferred">Frederick Tatham</lido:appellationValue>                      <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Tatham Frederick, 1805–1878</lido:appellationValue>  <lido:appellationValue lido:label="Display" lido:pref="alternate">Frederick Tatham, 1805–1878</lido:appellationValue>  <lido:appellationValue lido:label="Qualified" lido:pref="alternate">after Frederick Tatham, 1805–1878</lido:appellationValue>   <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>         </lido:nameActorSet>    <lido:nationalityActor>         <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="London">7011781</lido:conceptID>    <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="London">7011781</lido:conceptID>            <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="England">7002445</lido:conceptID>        <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>    <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>     <lido:term>British</lido:term>  </lido:nationalityActor>   <lido:vitalDatesActor>  <lido:earliestDate lido:type="birthDate">1805</lido:earliestDate> <lido:latestDate lido:type="deathDate">1878</lido:latestDate>   </lido:vitalDatesActor>   <lido:genderActor>male</lido:genderActor>   </lido:actor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID> <lido:term>Artist</lido:term>  </lido:roleActor>     <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025136</lido:conceptID> <lido:term>painter</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025181</lido:conceptID> <lido:term>sculptor</lido:term>  </lido:roleActor>   <lido:attributionQualifierActor>after</lido:attributionQualifierActor> </lido:actorInRole> </lido:eventActor>  <lido:eventActor>   <lido:displayActorInRole>Circle of William Blake, 1757–1827, British</lido:displayActorInRole>     <lido:actorInRole>  <lido:actor lido:type="person">  <lido:actorID lido:source="YCBA" lido:type="local">ycba_actor_248</lido:actorID>     <lido:actorID lido:source="Biblioteca Nacional de España" lido:type="url">http://catalogo.bne.es/uhtbin/authoritybrowse.cgi?action=display&amp;authority_id=XX853571</lido:actorID>     <lido:actorID lido:source="Deutsche Nationalbibliothek" lido:type="url">http://d-nb.info/gnd/118511513</lido:actorID>     <lido:actorID lido:source="Wikipedia (en)" lido:type="url">http://en.wikipedia.org/wiki/William_Blake</lido:actorID>     <lido:actorID lido:source="Library of Congress/NACO" lido:type="url">http://id.loc.gov/authorities/names/n78095331</lido:actorID>     <lido:actorID lido:source="National Diet Library (Japan)" lido:type="url">http://id.ndl.go.jp/auth/ndlna/00433456</lido:actorID>     <lido:actorID lido:source="International Standard Name Identifier" lido:type="url">http://isni-url.oclc.nl/isni/000000012096135X</lido:actorID>     <lido:actorID lido:source="National Library of Sweden / Kungliga biblioteket - Sveriges nationalbibliotek" lido:type="url">http://libris.kb.se/resource/auth/178705</lido:actorID>     <lido:actorID lido:source="Virtual International Authority File (VIAF)" lido:type="url">http://viaf.org/viaf/54144439</lido:actorID>     <lido:actorID lido:source="ULAN" lido:type="url">http://vocab.getty.edu/ulan/500012489</lido:actorID>     <lido:actorID lido:source="Système Universitaire de Documentation (SUDOC) (France)" lido:type="url">http://www.idref.fr/026730626/id</lido:actorID>     <lido:actorID lido:source="Social Networks and Archival Context (SNAC) Ark Permalink" lido:type="url">https://n2t.net/ark:/99166/w6h132g2</lido:actorID>     <lido:actorID lido:source="Wikidata" lido:type="url">https://www.wikidata.org/wiki/Q41513</lido:actorID>                          <lido:nameActorSet>          <lido:appellationValue lido:pref="alternate" lido:label="LOC NAF">Blake, William, 1757-1827</lido:appellationValue>       <lido:appellationValue lido:pref="alternate">Uil'iam Bleik</lido:appellationValue>       <lido:appellationValue lido:pref="preferred">William Blake</lido:appellationValue>                   <lido:appellationValue lido:label="Alpha Sort" lido:pref="alternate">Blake William, 1757–1827</lido:appellationValue>  <lido:appellationValue lido:label="Display" lido:pref="alternate">William Blake, 1757–1827</lido:appellationValue>  <lido:appellationValue lido:label="Qualified" lido:pref="alternate">Circle of William Blake, 1757–1827</lido:appellationValue>   <lido:appellationValue lido:label="Suffix" lido:pref="alternate"></lido:appellationValue>   </lido:nameActorSet>    <lido:nationalityActor>     <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="London">7011781</lido:conceptID>    <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="London">7011781</lido:conceptID>          <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>    <lido:conceptID lido:source="TGN" lido:type="Birth place" lido:label="England">7002445</lido:conceptID>    <lido:conceptID lido:source="TGN" lido:type="Death place" lido:label="England">7002445</lido:conceptID>              <lido:conceptID lido:source="TGN" lido:type="Place of Activity" lido:label="Felpham">7011413</lido:conceptID>   <lido:term>British</lido:term>  </lido:nationalityActor>   <lido:vitalDatesActor>  <lido:earliestDate lido:type="birthDate">1757</lido:earliestDate> <lido:latestDate lido:type="deathDate">1827</lido:latestDate>   </lido:vitalDatesActor>   <lido:genderActor>male</lido:genderActor>   </lido:actor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Object related role">300025103</lido:conceptID> <lido:term>Artist</lido:term>  </lido:roleActor>     <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300112172</lido:conceptID> <lido:term>draftsman (artist)</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025165</lido:conceptID> <lido:term>engraver (printmaker)</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025123</lido:conceptID> <lido:term>illustrator</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025136</lido:conceptID> <lido:term>painter</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025569</lido:conceptID> <lido:term>philosopher</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025513</lido:conceptID> <lido:term>poet</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025164</lido:conceptID> <lido:term>printmaker</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025157</lido:conceptID> <lido:term>watercolorist</lido:term>  </lido:roleActor>   <lido:roleActor>  <lido:conceptID lido:source="AAT" lido:type="Life role">300025492</lido:conceptID> <lido:term>writer</lido:term>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:roleActor>  </lido:roleActor>   <lido:attributionQualifierActor>Circle of</lido:attributionQualifierActor> </lido:actorInRole> </lido:eventActor>         <lido:culture>  <lido:conceptID lido:source="AAT" lido:type="local">300111159</lido:conceptID> <lido:term>British</lido:term>  </lido:culture>     <lido:eventDate> <lido:displayDate>ca. 1830</lido:displayDate> <lido:date> <lido:earliestDate>1825</lido:earliestDate> <lido:latestDate>1835</lido:latestDate> </lido:date> </lido:eventDate>  <lido:periodName> <lido:conceptID lido:type="local" lido:source="YCBA">24</lido:conceptID> <lido:term>19th century</lido:term>  </lido:periodName>       <lido:eventMaterialsTech> <lido:displayMaterialsTech>Lithograph with gray tint on moderately thick, smooth, cream wove paper</lido:displayMaterialsTech>  <lido:materialsTech>   <lido:termMaterialsTech> <lido:conceptID lido:type="medium" lido:source="AAT">300056172</lido:conceptID> <lido:term>tint</lido:term> </lido:termMaterialsTech>     <lido:termMaterialsTech> <lido:conceptID lido:type="technique" lido:source="AAT">300053271</lido:conceptID> <lido:term>lithography</lido:term> </lido:termMaterialsTech>     <lido:termMaterialsTech> <lido:conceptID lido:type="support" lido:source="AAT">300014187</lido:conceptID> <lido:term>wove paper</lido:term> </lido:termMaterialsTech>    </lido:materialsTech> </lido:eventMaterialsTech>  </lido:event> </lido:eventSet>                                       </lido:eventWrap>    <lido:objectRelationWrap> <lido:subjectWrap> <lido:subjectSet>  <lido:subject lido:type="description">    <lido:subjectConcept>  <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_2036490</lido:conceptID> <lido:term>head</lido:term> </lido:subjectConcept>     <lido:subjectConcept>  <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300025944</lido:conceptID>  <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_6962</lido:conceptID> <lido:term>youth</lido:term> </lido:subjectConcept>     <lido:subjectConcept>  <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300124267</lido:conceptID>  <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_76379</lido:conceptID> <lido:term>profile</lido:term> </lido:subjectConcept>     <lido:subjectConcept>  <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300124267</lido:conceptID>  <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_1171</lido:conceptID> <lido:term>outline</lido:term> </lido:subjectConcept>     <lido:subjectConcept>  <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300133089</lido:conceptID>  <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_1156</lido:conceptID> <lido:term>time</lido:term> </lido:subjectConcept>     <lido:subjectConcept>  <lido:conceptID lido:source="AAT" lido:type="subjectConcept">300015637</lido:conceptID>  <lido:conceptID lido:source="YCBA" lido:type="local">ycba_term_32667</lido:conceptID> <lido:term>portrait</lido:term> </lido:subjectConcept>     <lido:subjectActor> <lido:displayActor>William Blake</lido:displayActor> <lido:actor lido:type="constituent">  <lido:actorID lido:source="ULAN" lido:type="subjectActor">500012489</lido:actorID>  <lido:actorID lido:source="YCBA" lido:type="local">ycba_term_2039815</lido:actorID> <lido:nameActorSet> <lido:appellationValue>William Blake</lido:appellationValue> </lido:nameActorSet>  </lido:actor> </lido:subjectActor>    </lido:subject> </lido:subjectSet> </lido:subjectWrap>     </lido:objectRelationWrap>   </lido:descriptiveMetadata> <lido:administrativeMetadata xml:lang="eng">  <lido:rightsWorkWrap> <lido:rightsWorkSet> <lido:rightsType> <lido:conceptID lido:source="AAT" lido:type="local" lido:label="object ownership">300055603</lido:conceptID>  </lido:rightsType>  <lido:rightsHolder>   <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID>   <lido:legalBodyName> <lido:appellationValue>Yale Center for British Art</lido:appellationValue>  </lido:legalBodyName> <lido:legalBodyWeblink>https://britishart.yale.edu</lido:legalBodyWeblink>  </lido:rightsHolder>  <lido:creditLine>Yale Center for British Art, Paul Mellon Collection</lido:creditLine> </lido:rightsWorkSet>   <lido:rightsWorkSet> <lido:rightsType>  <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright">300055598</lido:conceptID>   <lido:term>Public Domain</lido:term> </lido:rightsType>  <lido:rightsType> <lido:conceptID lido:source="AAT" lido:type="local" lido:label="copyright statement">300435434</lido:conceptID>  <lido:term lido:source="Creative Commons" lido:label="Public Domain" lido:type="url">https://creativecommons.org/publicdomain/zero/1.0/</lido:term>  </lido:rightsType>   </lido:rightsWorkSet>   </lido:rightsWorkWrap>  <lido:recordWrap>  <lido:recordID lido:type="local">3434</lido:recordID>  <lido:recordType> <lido:conceptID lido:source="AAT" lido:type="local">300133025</lido:conceptID> <lido:term>Volume</lido:term>  </lido:recordType>   <lido:recordSource> <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> <lido:legalBodyName> <lido:appellationValue>Yale Center for British Art</lido:appellationValue> </lido:legalBodyName> <lido:legalBodyWeblink>http://britishart.yale.edu</lido:legalBodyWeblink> </lido:recordSource>   <lido:recordInfoSet> <lido:recordInfoLink lido:formatResource="html">https://collections.britishart.yale.edu/catalog/tms:3434</lido:recordInfoLink>  </lido:recordInfoSet>  <lido:recordInfoSet> <lido:recordInfoID lido:type="url" lido:source="YCBA">oai:tms.ycba.yale.edu:3434</lido:recordInfoID> </lido:recordInfoSet>  </lido:recordWrap>   <lido:resourceWrap> <lido:resourceSet> <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/2/context.json"> <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/v2/ycba/obj/3434</lido:linkResource> </lido:resourceRepresentation> <lido:resourceRepresentation lido:type="http://iiif.io/api/presentation/3/context.json"> <lido:linkResource lido:formatResource="application/ld+json">https://manifests.collections.yale.edu/ycba/obj/3434</lido:linkResource> </lido:resourceRepresentation> <lido:resourceType> <lido:term>IIIF manifest</lido:term> </lido:resourceType> <lido:resourceSource lido:type="holder of image"> <lido:legalBodyName> <lido:appellationValue>Yale Center for British Art</lido:appellationValue> </lido:legalBodyName> </lido:resourceSource> <lido:rightsResource> <lido:rightsHolder> <lido:legalBodyID lido:source="ULAN" lido:type="local">500303557</lido:legalBodyID> <lido:legalBodyName> <lido:appellationValue>Yale Center for British Art</lido:appellationValue> </lido:legalBodyName> </lido:rightsHolder> </lido:rightsResource> </lido:resourceSet> </lido:resourceWrap> </lido:administrativeMetadata> </lido:lido></metadata></record>
+</ListRecords></OAI-PMH>

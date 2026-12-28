@@ -25,9 +25,9 @@ describe('FETCHER_REGISTRY (engine coverage metadata)', () => {
     );
   });
 
-  it('marks exactly the 2 ingest-only sources (no live query API)', () => {
+  it('marks exactly the 3 ingest-only sources (no live query API)', () => {
     const ingestOnly = FETCHER_REGISTRY.filter((e) => e.ingestOnly).map((e) => e.code).sort();
-    expect(ingestOnly).toEqual(['nga', 'walters']);
+    expect(ingestOnly).toEqual(['nga', 'walters', 'ycba']);
   });
 
   it('counts 11 always-available (no key) + 4 key-gated sources', () => {
@@ -35,9 +35,9 @@ describe('FETCHER_REGISTRY (engine coverage metadata)', () => {
     expect(alwaysAvailable.length).toBe(11);
   });
 
-  it('leaves the other 9 sources always-federated, with neither flag set', () => {
+  it('leaves the other 8 sources always-federated, with neither flag set', () => {
     const alwaysLive = FETCHER_REGISTRY.filter((e) => !e.requiresApiKey && !e.ingestOnly);
-    expect(alwaysLive.length).toBe(9);
+    expect(alwaysLive.length).toBe(8);
   });
 
   it('carries a non-empty display name for every source', () => {

@@ -128,7 +128,7 @@ describe('runAll', () => {
     expect(report).not.toMatch(/healthy/);
   });
 
-  it('labels an ingest-only source as a bundled snapshot, not a live check', async () => {
+  it('labels an ingest-only source as a bundled snapshot, search not checked live', async () => {
     const core = {
       FETCHER_REGISTRY: [{ code: 'met' }, { code: 'nga' }],
       metFetcher: stub('met'),
@@ -138,8 +138,8 @@ describe('runAll', () => {
     expect(results.map((r: { status: string }) => r.status)).toEqual(['ok', 'snapshot']);
     expect(results.some(isFailure)).toBe(false);
     const report = formatReport(results);
-    expect(report).toContain('bundled snapshot, not a live check');
-    expect(report).toContain('2 sources: 1 verified live, 1 bundled snapshot (not a live check), 0 failing.');
+    expect(report).toContain('bundled snapshot, search not checked live');
+    expect(report).toContain('2 sources: 1 verified live, 1 bundled snapshot (search not checked live), 0 failing.');
   });
 
   it('still fails an ingest-only source whose snapshot returns nothing', async () => {

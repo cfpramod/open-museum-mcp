@@ -1,0 +1,110 @@
+{
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "@type": "sc:Manifest",
+  "@id": "https://manifests.collections.yale.edu/v2/ycba/obj/1686",
+  "label": "unknown artist, View of Cumberland Terrace, undated",
+  "metadata": [
+    {
+      "label": "Copyright Statement",
+      "value": "Copyright Undetermined"
+    },
+    {
+      "label": "Creator",
+      "value": "unknown artist"
+    },
+    {
+      "label": "Title",
+      "value": "View of Cumberland Terrace"
+    },
+    {
+      "label": "Medium",
+      "value": "Watercolor and graphite on medium, slightly textured, cream wove paper"
+    },
+    {
+      "label": "Physical Description",
+      "value": "Sheet: 5 5/8 × 8 7/8 inches (14.3 × 22.5 cm)"
+    },
+    {
+      "label": "Credit Line",
+      "value": "Yale Center for British Art, Paul Mellon Collection"
+    },
+    {
+      "label": "Institution",
+      "value": "Yale Center for British Art"
+    },
+    {
+      "label": "Collection",
+      "value": "Prints and Drawings"
+    },
+    {
+      "label": "Call Number",
+      "value": "B1986.29.41"
+    }
+  ],
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "Metadata describing Yale Center for British Art collections is public domain under CC0. Copyright or other restrictions may apply to cultural works or images of those works in this record.",
+  "logo": "https://static.britishart.yale.edu/images/ycba_logo.jpg",
+  "related": {
+    "@id": "https://collections.britishart.yale.edu/catalog/tms:1686",
+    "format": "text/html"
+  },
+  "seeAlso": [
+    {
+      "@id": "https://harvester-bl.britishart.yale.edu/oaicatmuseum/OAIHandler?verb=GetRecord\u0026identifier=oai:tms.ycba.yale.edu:1686\u0026metadataPrefix=lido",
+      "foramt": "text/xml",
+      "profile": "http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd"
+    },
+    {
+      "@id": "http://collection.britishart.yale.edu/id/page/object/1686",
+      "foramt": "text/rdf+n3",
+      "profile": ""
+    }
+  ],
+  "sequences": [
+    {
+      "@id": "https://manifests.collections.yale.edu/v2/ycba/obj/1686/sequence/0",
+      "@type": "sc:Sequence",
+      "canvases": [
+        {
+          "@id": "https://manifests.collections.yale.edu/canvas/ycba/42b851bc-3160-437f-b08b-1401194b2818",
+          "@type": "sc:Canvas",
+          "label": "recto, cropped to image",
+          "height": 553,
+          "width": 860,
+          "images": [
+            {
+              "@type": "oa:Annotation",
+              "@id": "https://manifests.collections.yale.edu/annotation/ycba/42b851bc-3160-437f-b08b-1401194b2818",
+              "motivation": "sc:painting",
+              "resource": {
+                "@id": "https://images.collections.yale.edu/iiif/2/ycba:42b851bc-3160-437f-b08b-1401194b2818/full/full/0/default.jpg",
+                "@type": "dctypes:Image",
+                "format": "image/jpeg",
+                "service": {
+                  "@context": "http://iiif.io/api/image/2/context.json",
+                  "@id": "https://images.collections.yale.edu/iiif/2/ycba:42b851bc-3160-437f-b08b-1401194b2818",
+                  "profile": "http://iiif.io/api/image/2/level2.json"
+                },
+                "height": 553,
+                "width": 860
+              },
+              "on": "https://manifests.collections.yale.edu/canvas/ycba/42b851bc-3160-437f-b08b-1401194b2818"
+            }
+          ],
+          "thumbnail": {
+            "@id": "https://media.collections.yale.edu/thumbnail/ycba/42b851bc-3160-437f-b08b-1401194b2818",
+            "@type": "dctypes:Image",
+            "width": 480,
+            "height": 308
+          },
+          "metadata": [
+            {
+              "label": "Image Use Rights",
+              "value": "Copyright Undetermined: The copyright and related rights status of this Item has been reviewed by the organization that has made the Item available, but the organization was unable to make a conclusive determination as to the copyright status of the Item. Please refer to the organization that has made the Item available for more information. You are free to use this Item in any way that is permitted by the copyright and related rights legislation that applies to your use."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

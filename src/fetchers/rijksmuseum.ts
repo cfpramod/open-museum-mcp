@@ -17,11 +17,12 @@
 import { cleanArtistName, detectAttributionType, normalizeRegion } from '../mappings.js';
 import { normalizeMedium } from '../medium.js';
 import { isRightsUri, validateCommercialRights } from '../rights/commercialRights.js';
-import { fetchInfoJson, meetsPrintResolution } from '../iiif/client.js';
+import { fetchInfoJson, IiifHttpError, meetsPrintResolution } from '../iiif/client.js';
 import type { Artwork, ValidationResult } from '../types.js';
 import { derivePeriodFromYears, httpGet, pickMaxResolution, rejectFor } from './helpers.js';
 import { ARTIST_NAME_MAX, TITLE_MAX } from './sanitize.js';
 import type { Fetcher, SearchOptions } from './types.js';
+import { ownValue } from '../ownValue.js';
 
 const ID_RESOLVER = 'https://id.rijksmuseum.nl';
 const SEARCH_API = 'https://data.rijksmuseum.nl/search/collection';
@@ -270,6 +271,25 @@ function placeName(placeLd: unknown): string {
   return named[0] ?? str(placeLd._label);
 }
 
+/**
+ * The name of a production place, or '' where the museum has none to give: a 404
+ * or 410, or a place record that carries no name. Any other failure, a body that
+ * is not a Place record included, throws, since a temporary failure must not be
+ * cached as a work with no region.
+ */
+async function fetchPlaceName(id: string, uri: string): Promise<string> {
+  try {
+    const res = await httpGet(uri, { headers: { Accept: 'application/ld+json' } });
+    if (res.status === 404 || res.status === 410) return '';
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const place: unknown = await res.json();
+    if (!isObj(place) || place.type !== 'Place') throw new Error('body is not a Place record');
+    return placeName(place);
+  } catch (err) {
+    throw new Error(`Rijksmuseum place request failed for ${id}: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
 // Rijks records production place as a CITY (Jingdezhen, Amsterdam, Java), not a
 // country/culture, so `normalizeRegion` — built for countries/demonyms — misses
 // most of them. This compact gazetteer maps the common Rijks places to a canonical
@@ -289,7 +309,7 @@ const RIJKS_PLACE_REGION: Record<string, string> = {
 /** Resolve a region from a Rijks production-place name (normalizeRegion, then the city map). */
 function regionFromPlace(name: string): string | null {
   if (!name) return null;
-  return normalizeRegion(name) ?? RIJKS_PLACE_REGION[name.trim().toLowerCase()] ?? null;
+  return normalizeRegion(name) ?? ownValue(RIJKS_PLACE_REGION, name.trim().toLowerCase()) ?? null;
 }
 
 /** Object-type label -> medium category (e.g. "painting"). */
@@ -366,8 +386,12 @@ export const rijksmuseumFetcher: Fetcher = {
               const info = await fetchInfoJson(serviceBase);
               width = info.width;
               height = info.height;
-            } catch {
-              /* dims unavailable — normalize will reject on the resolution gate */
+            } catch (err) {
+              // "The image is not there" is an answer: with no dimensions,
+              // normalize rejects on the print floor. Any other failure is
+              // temporary and fails this fetch, so no rejection is remembered.
+              const gone = err instanceof IiifHttpError && (err.status === 404 || err.status === 410);
+              if (!gone) throw err;
             }
             image = { serviceBase, fullUrl: accessPoint, width, height };
           }
@@ -376,16 +400,9 @@ export const rijksmuseumFetcher: Fetcher = {
     }
     // Dereference the production-place reference (a bare {id,type} pointer) to its
     // name, so normalize can facet the region. One extra LD fetch, only when a
-    // place is recorded (most Dutch works carry none); failures degrade to no place.
-    let place = '';
+    // place is recorded (most Dutch works carry none).
     const placeRef = isObj(object) ? pickPlaceRef(object) : '';
-    if (placeRef) {
-      try {
-        place = placeName(await fetchLd(placeRef));
-      } catch {
-        /* place unavailable — region simply stays null */
-      }
-    }
+    const place = placeRef ? await fetchPlaceName(id, placeRef) : '';
     // Dereference the attributed makers named only by reference, at most
     // PERSON_FETCH_CAP of them, all at once, so normalize can credit them by name.
     // A temporary failure (timeout, network error, other status, a body that is

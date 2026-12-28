@@ -1,0 +1,110 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@type": "sc:Manifest",
+ "@id": "https://manifests.collections.yale.edu/v2/ycba/obj/72202",
+ "label": "David Hockney, 1937\u20132026, Panama Hat, 1972",
+ "metadata": [
+  {
+   "label": "Copyright Statement",
+   "value": "\u00a9 The Artist"
+  },
+  {
+   "label": "Creator",
+   "value": "David Hockney, 1937\u20132026"
+  },
+  {
+   "label": "Title",
+   "value": "Panama Hat"
+  },
+  {
+   "label": "Medium",
+   "value": "Etching and aquatint on moderately thick, slightly textured, cream wove paper"
+  },
+  {
+   "label": "Physical Description",
+   "value": "Sheet: 16 1/4 \u00d7 13 inches (41.3 \u00d7 33 cm)"
+  },
+  {
+   "label": "Credit Line",
+   "value": "Yale Center for British Art,, Transfer from the Yale University Art Gallery, Estate of Richard Brown Baker"
+  },
+  {
+   "label": "Institution",
+   "value": "Yale Center for British Art"
+  },
+  {
+   "label": "Collection",
+   "value": "Prints and Drawings"
+  },
+  {
+   "label": "Call Number",
+   "value": "B2019.30"
+  }
+ ],
+ "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "attribution": "Metadata describing Yale Center for British Art collections is public domain under CC0. Copyright or other restrictions may apply to cultural works or images of those works in this record.",
+ "logo": "https://static.britishart.yale.edu/images/ycba_logo.jpg",
+ "related": {
+  "@id": "https://collections.britishart.yale.edu/catalog/tms:72202",
+  "format": "text/html"
+ },
+ "seeAlso": [
+  {
+   "@id": "https://harvester-bl.britishart.yale.edu/oaicatmuseum/OAIHandler?verb=GetRecord&identifier=oai:tms.ycba.yale.edu:72202&metadataPrefix=lido",
+   "foramt": "text/xml",
+   "profile": "http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd"
+  },
+  {
+   "@id": "http://collection.britishart.yale.edu/id/page/object/72202",
+   "foramt": "text/rdf+n3",
+   "profile": ""
+  }
+ ],
+ "sequences": [
+  {
+   "@id": "https://manifests.collections.yale.edu/v2/ycba/obj/72202/sequence/0",
+   "@type": "sc:Sequence",
+   "canvases": [
+    {
+     "@id": "https://manifests.collections.yale.edu/canvas/ycba/3b5ed3d8-7485-4050-919c-46cff2a2322a",
+     "@type": "sc:Canvas",
+     "label": "recto, cropped to image",
+     "height": 860,
+     "width": 701,
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "@id": "https://manifests.collections.yale.edu/annotation/ycba/3b5ed3d8-7485-4050-919c-46cff2a2322a",
+       "motivation": "sc:painting",
+       "resource": {
+        "@id": "https://images.collections.yale.edu/iiif/2/ycba:3b5ed3d8-7485-4050-919c-46cff2a2322a/full/full/0/default.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://images.collections.yale.edu/iiif/2/ycba:3b5ed3d8-7485-4050-919c-46cff2a2322a",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        },
+        "height": 860,
+        "width": 701
+       },
+       "on": "https://manifests.collections.yale.edu/canvas/ycba/3b5ed3d8-7485-4050-919c-46cff2a2322a"
+      }
+     ],
+     "thumbnail": {
+      "@id": "https://media.collections.yale.edu/thumbnail/ycba/3b5ed3d8-7485-4050-919c-46cff2a2322a",
+      "@type": "dctypes:Image",
+      "width": 391,
+      "height": 480
+     },
+     "metadata": [
+      {
+       "label": "Image Use Rights",
+       "value": "In Copyright: This Item is protected by copyright and/or related rights. You are free to use this Item in any way that is permitted by the copyright and related rights legislation that applies to your use. For other uses you need to obtain permission from the rights-holder(s)."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

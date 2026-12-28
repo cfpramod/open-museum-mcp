@@ -27,6 +27,7 @@ export type { CacheStore, Awaitable } from './cache.js';
 export {
   SOURCE_STATUSES,
   allSourcesFailed,
+  type SourceRecordCounts,
   type SourceStatus,
   type SourceStatusKind,
 } from './sourceStatus.js';
@@ -117,7 +118,15 @@ export { rijksmuseumFetcher } from '../fetchers/rijksmuseum.js';
 export { smkFetcher } from '../fetchers/smk.js';
 export { wellcomeFetcher } from '../fetchers/wellcome.js';
 export { gettyFetcher } from '../fetchers/getty.js';
-export { ycbaFetcher } from '../fetchers/ycba.js';
+// YCBA is an INGEST source for search (gzipped index), with rights read live
+// from each object's manifest. Same injectable-loader seam as Walters.
+export {
+  ycbaFetcher,
+  createYcbaFetcher,
+  type YcbaBundle,
+  type YcbaBundleLoader,
+  type YcbaRecord,
+} from '../fetchers/ycba.js';
 // Walters is an INGEST source (bundled index, no live API). The default instance
 // reads the package-shipped bundle via a lazily-imported node:fs — safe to IMPORT
 // from Workers, but a Workers host must construct its own via createWaltersFetcher

@@ -1,4 +1,5 @@
 import type { LicenseType, RightsConfidence } from '../../types.js';
+import { ownValue } from '../../ownValue.js';
 
 /**
  * The structured `basis` for a single clearance determination. Shape is normative
@@ -51,7 +52,7 @@ const PERMISSIVE: Partial<
 };
 
 export function clearanceForLicense(type: LicenseType): ClearanceDecision {
-  const ok = PERMISSIVE[type];
+  const ok = ownValue(PERMISSIVE, type);
   const inputs = [{ field: 'license.type', value: type }];
 
   if (ok) {
