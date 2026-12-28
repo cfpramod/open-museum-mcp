@@ -1,0 +1,2537 @@
+{
+ "responses": {
+  "https://id.rijksmuseum.nl/200116117": {
+   "@context": "https://linked.art/ns/v1/linked-art.json",
+   "id": "https://id.rijksmuseum.nl/200116117",
+   "type": "HumanMadeObject",
+   "assigned_by": [
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300404620",
+             "type": "Type"
+            }
+           ],
+           "content": "440"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/30115456",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "content": "Jaarverslag Rijksmuseum (1900), p. 3."
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ]
+    }
+   ],
+   "attributed_by": [
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Arjen Smolenaars"
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015551",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "condition report"
+        },
+        {
+         "@language": "nl",
+         "@value": "conditierapport"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2001-01-01T00:00:00Z",
+      "end_of_the_end": "2001-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2001",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2001",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Arjen Smolenaars"
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015558",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "conservation report"
+        },
+        {
+         "@language": "nl",
+         "@value": "conserveringsrapport"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1993-01-01T00:00:00Z",
+      "end_of_the_end": "1993-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1993",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1993",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Arjen Smolenaars "
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015551",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "condition report"
+        },
+        {
+         "@language": "nl",
+         "@value": "conditierapport"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1990-01-01T00:00:00Z",
+      "end_of_the_end": "1990-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1990",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1990",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Haber & Brandner Metallrestaurierung"
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015558",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "conservation report"
+        },
+        {
+         "@language": "nl",
+         "@value": "conserveringsrapport"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2013-01-01T00:00:00Z",
+      "end_of_the_end": "2013-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2013",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2013",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Robert van Langh"
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015551",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "condition report"
+        },
+        {
+         "@language": "nl",
+         "@value": "conditierapport"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2000-01-01T00:00:00Z",
+      "end_of_the_end": "2000-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2000",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2000",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "classified_as": [
+    {
+     "id": "https://id.rijksmuseum.nl/2201048",
+     "type": "Type",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435443",
+       "type": "Type",
+       "_label": "Type of Work"
+      }
+     ],
+     "equivalent": [
+      {
+       "id": "http://vocab.getty.edu/aat/300047090",
+       "type": "Type"
+      }
+     ],
+     "notation": [
+      {
+       "@language": "en",
+       "@value": "sculpture"
+      },
+      {
+       "@language": "nl",
+       "@value": "beeldhouwwerk"
+      }
+     ]
+    }
+   ],
+   "dimension": [
+    {
+     "type": "Dimension",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22011",
+       "type": "Type",
+       "equivalent": [
+        {
+         "id": "http://vocab.getty.edu/aat/300055644",
+         "type": "Type"
+        }
+       ],
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "height"
+        },
+        {
+         "@language": "nl",
+         "@value": "hoogte"
+        }
+       ]
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "beeld",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300379098",
+      "type": "MeasurementUnit"
+     },
+     "value": "180"
+    },
+    {
+     "type": "Dimension",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22012",
+       "type": "Type",
+       "equivalent": [
+        {
+         "id": "http://vocab.getty.edu/aat/300055647",
+         "type": "Type"
+        }
+       ],
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "width"
+        },
+        {
+         "@language": "nl",
+         "@value": "breedte"
+        }
+       ]
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "grondvlak",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "referred_to_by": [
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300435430",
+         "type": "Type",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300418049",
+           "type": "Type",
+           "_label": "brief text"
+          }
+         ]
+        }
+       ],
+       "content": "let op 'open voet', 0,7 cm brede rand",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300379098",
+      "type": "MeasurementUnit"
+     },
+     "value": "107.5"
+    },
+    {
+     "type": "Dimension",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/220217",
+       "type": "Type",
+       "equivalent": [
+        {
+         "id": "http://vocab.getty.edu/aat/300056240",
+         "type": "Type"
+        }
+       ],
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "weight"
+        },
+        {
+         "@language": "nl",
+         "@value": "gewicht (eigenschap)"
+        }
+       ]
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "beeld",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300379226",
+      "type": "MeasurementUnit"
+     },
+     "value": "170"
+    },
+    {
+     "type": "Dimension",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/220217",
+       "type": "Type",
+       "equivalent": [
+        {
+         "id": "http://vocab.getty.edu/aat/300056240",
+         "type": "Type"
+        }
+       ],
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "weight"
+        },
+        {
+         "@language": "nl",
+         "@value": "gewicht (eigenschap)"
+        }
+       ]
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "grondplaat",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300379226",
+      "type": "MeasurementUnit"
+     },
+     "value": "74"
+    },
+    {
+     "type": "Dimension",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/220217",
+       "type": "Type",
+       "equivalent": [
+        {
+         "id": "http://vocab.getty.edu/aat/300056240",
+         "type": "Type"
+        }
+       ],
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "weight"
+        },
+        {
+         "@language": "nl",
+         "@value": "gewicht (eigenschap)"
+        }
+       ]
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "totaal",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300379226",
+      "type": "MeasurementUnit"
+     },
+     "value": "244"
+    },
+    {
+     "type": "Dimension",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/2203",
+       "type": "Type",
+       "equivalent": [
+        {
+         "id": "http://vocab.getty.edu/aat/300072633",
+         "type": "Type"
+        }
+       ],
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "depth"
+        },
+        {
+         "@language": "nl",
+         "@value": "diepte"
+        }
+       ]
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "grondvlak",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300379098",
+      "type": "MeasurementUnit"
+     },
+     "value": "51"
+    }
+   ],
+   "equivalent": [
+    {
+     "id": "http://hdl.handle.net/10934/RM0001.COLLECT.25019",
+     "type": "HumanMadeObject"
+    }
+   ],
+   "identified_by": [
+    {
+     "type": "Identifier",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300312355",
+       "type": "Type"
+      },
+      {
+       "id": "https://id.rijksmuseum.nl/22015218",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "object number"
+        },
+        {
+         "@language": "nl",
+         "@value": "objectnummer"
+        }
+       ]
+      }
+     ],
+     "content": "BK-18754"
+    },
+    {
+     "id": "_:bnode0",
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300417207",
+       "type": "Type"
+      }
+     ],
+     "content": "Discus thrower",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "id": "_:bnode1",
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300417207",
+       "type": "Type"
+      }
+     ],
+     "content": "Discuswerper",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300417200",
+       "type": "Type"
+      }
+     ],
+     "content": "Discus Thrower (Discobolus)",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ],
+     "translation_of": [
+      {
+       "id": "_:bnode2",
+       "type": "Name",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300417200",
+         "type": "Type"
+        }
+       ],
+       "content": "Discuswerper (Discobolus)",
+       "identified_by": [
+        {
+         "id": "_:bnode3",
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300456575",
+           "type": "Type"
+          }
+         ],
+         "content": "1"
+        }
+       ],
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "_:bnode2",
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300417200",
+       "type": "Type"
+      }
+     ],
+     "content": "Discuswerper (Discobolus)",
+     "identified_by": [
+      {
+       "id": "_:bnode3",
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    }
+   ],
+   "made_of": [
+    {
+     "id": "https://id.rijksmuseum.nl/22013",
+     "type": "Material",
+     "equivalent": [
+      {
+       "id": "http://vocab.getty.edu/aat/300010957",
+       "type": "Material"
+      },
+      {
+       "id": "http://www.wikidata.org/entity/Q34095",
+       "type": "Material"
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "assigned_by": [
+        {
+         "type": "AttributeAssignment",
+         "assigned": [
+          "https://id.rijksmuseum.nl/200116117"
+         ],
+         "assigned_property": "influenced_by"
+        }
+       ],
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "notation": [
+      {
+       "@language": "en",
+       "@value": "bronze (metal)"
+      },
+      {
+       "@language": "nl",
+       "@value": "brons"
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://id.rijksmuseum.nl/260212",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/260238",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/260239",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/260251",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/26126",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/2618",
+     "type": "Set"
+    }
+   ],
+   "modified_by": [
+    {
+     "type": "Modification",
+     "carried_out_by": [
+      "https://id.rijksmuseum.nl/210136128"
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2001-01-01T00:00:00Z",
+      "end_of_the_end": "2001-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2001",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2001",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "Modification",
+     "carried_out_by": [
+      "https://id.rijksmuseum.nl/210157047"
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2012-01-01T00:00:00Z",
+      "end_of_the_end": "2013-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2012 - 2013",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2012 - 2013",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "Modification",
+     "carried_out_by": [
+      "https://id.rijksmuseum.nl/21056779"
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1993-01-01T00:00:00Z",
+      "end_of_the_end": "1993-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1993",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1993",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "Modification",
+     "carried_out_by": [
+      "https://id.rijksmuseum.nl/21056779"
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2000-01-01T00:00:00Z",
+      "end_of_the_end": "2000-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2000",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2000",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "produced_by": {
+    "type": "Production",
+    "part": [
+     {
+      "type": "Production",
+      "assigned_by": [
+       {
+        "type": "AttributeAssignment",
+        "assigned": [
+         {
+          "id": "https://id.rijksmuseum.nl/2105075",
+          "type": "Person"
+         }
+        ],
+        "assigned_property": "influenced_by",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300404286",
+          "type": "Type"
+         }
+        ],
+        "motivated_by": [
+         "http://vocab.getty.edu/aat/300404264"
+        ]
+       }
+      ],
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300404450",
+        "type": "Type"
+       }
+      ],
+      "identified_by": [
+       {
+        "type": "Identifier",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300456575",
+          "type": "Type"
+         }
+        ],
+        "content": "1"
+       }
+      ],
+      "referred_to_by": [
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435416",
+          "type": "Type"
+         }
+        ],
+        "content": "after sculpture by Matthijs Kessels, Rome",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435416",
+          "type": "Type"
+         }
+        ],
+        "content": "naar beeld van Matthijs Kessels, Rome",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435417",
+          "type": "Type"
+         }
+        ],
+        "content": "after sculpture by Matthijs Kessels",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435417",
+          "type": "Type"
+         }
+        ],
+        "content": "naar beeld van Matthijs Kessels",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       }
+      ],
+      "technique": [
+       {
+        "id": "https://id.rijksmuseum.nl/2208221",
+        "type": "Type",
+        "notation": [
+         {
+          "@language": "en",
+          "@value": "after sculpture by"
+         },
+         {
+          "@language": "nl",
+          "@value": "naar beeld van"
+         }
+        ]
+       }
+      ],
+      "took_place_at": [
+       {
+        "id": "https://id.rijksmuseum.nl/230356",
+        "type": "Place",
+        "equivalent": [
+         {
+          "id": "http://vocab.getty.edu/tgn/7000874",
+          "type": "Place"
+         },
+         {
+          "id": "http://www.wikidata.org/entity/Q220",
+          "type": "Place"
+         }
+        ],
+        "notation": [
+         {
+          "@language": "en",
+          "@value": "Rome"
+         },
+         {
+          "@language": "nl",
+          "@value": "Rome"
+         }
+        ]
+       }
+      ],
+      "used_object_of_type": [
+       {
+        "id": "http://vocab.getty.edu/aat/300047090",
+        "type": "Type"
+       }
+      ]
+     },
+     {
+      "type": "Production",
+      "carried_out_by": [
+       {
+        "id": "https://id.rijksmuseum.nl/21075494",
+        "type": "Group",
+        "equivalent": [
+         {
+          "id": "http://viaf.org/viaf/122973542",
+          "type": "Group"
+         },
+         {
+          "id": "http://www.wikidata.org/entity/Q20706201",
+          "type": "Group"
+         }
+        ],
+        "notation": {
+         "@language": "nl",
+         "@value": "Compagnie des Bronzes"
+        }
+       }
+      ],
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300404450",
+        "type": "Type"
+       }
+      ],
+      "identified_by": [
+       {
+        "type": "Identifier",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300456575",
+          "type": "Type"
+         }
+        ],
+        "content": "2"
+       }
+      ],
+      "referred_to_by": [
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435416",
+          "type": "Type"
+         }
+        ],
+        "content": "bronsgieter: Compagnie des Bronzes, Brussel (stad)",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435416",
+          "type": "Type"
+         }
+        ],
+        "content": "bronze caster: Compagnie des Bronzes, Brussels",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435417",
+          "type": "Type"
+         }
+        ],
+        "content": "Compagnie des Bronzes",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435417",
+          "type": "Type"
+         }
+        ],
+        "content": "Compagnie des Bronzes",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ],
+      "technique": [
+       {
+        "id": "https://id.rijksmuseum.nl/2205309",
+        "type": "Type",
+        "equivalent": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435161",
+          "type": "Type"
+         },
+         {
+          "id": "http://www.wikidata.org/entity/Q2926103",
+          "type": "Type"
+         }
+        ],
+        "notation": [
+         {
+          "@language": "en",
+          "@value": "bronze caster"
+         },
+         {
+          "@language": "nl",
+          "@value": "bronsgieter"
+         }
+        ]
+       }
+      ],
+      "took_place_at": [
+       {
+        "id": "https://id.rijksmuseum.nl/230196",
+        "type": "Place",
+        "equivalent": [
+         {
+          "id": "http://vocab.getty.edu/tgn/7007868",
+          "type": "Place"
+         },
+         {
+          "id": "http://www.wikidata.org/entity/Q239",
+          "type": "Place"
+         }
+        ],
+        "notation": [
+         {
+          "@language": "en",
+          "@value": "Brussels"
+         },
+         {
+          "@language": "nl",
+          "@value": "Brussel (stad)"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "referred_to_by": [
+     {
+      "type": "LinguisticObject",
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300435416",
+        "type": "Type"
+       }
+      ],
+      "content": "after sculpture by Matthijs Kessels, Compagnie des Bronzes",
+      "language": [
+       {
+        "id": "http://vocab.getty.edu/aat/300388277",
+        "type": "Language"
+       }
+      ]
+     },
+     {
+      "type": "LinguisticObject",
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300435416",
+        "type": "Type"
+       }
+      ],
+      "content": "naar beeld van Matthijs Kessels, Compagnie des Bronzes",
+      "language": [
+       {
+        "id": "http://vocab.getty.edu/aat/300388256",
+        "type": "Language"
+       }
+      ]
+     }
+    ],
+    "technique": [
+     {
+      "id": "https://id.rijksmuseum.nl/2204537",
+      "type": "Type",
+      "equivalent": [
+       {
+        "id": "http://vocab.getty.edu/aat/300054038",
+        "type": "Type"
+       },
+       {
+        "id": "http://www.wikidata.org/entity/Q10956917",
+        "type": "Type"
+       }
+      ],
+      "identified_by": [
+       {
+        "type": "Identifier",
+        "assigned_by": [
+         {
+          "type": "AttributeAssignment",
+          "assigned": [
+           "https://id.rijksmuseum.nl/200116117"
+          ],
+          "assigned_property": "influenced_by"
+         }
+        ],
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300456575",
+          "type": "Type"
+         }
+        ],
+        "content": "1"
+       }
+      ],
+      "notation": [
+       {
+        "@language": "en",
+        "@value": "casting"
+       },
+       {
+        "@language": "nl",
+        "@value": "gieten"
+       }
+      ]
+     }
+    ],
+    "timespan": [
+     {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1822-01-01T00:00:00Z",
+      "end_of_the_end": "1822-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "c. 1822",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "ca. 1822",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1900-01-01T00:00:00Z",
+      "end_of_the_end": "1900-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1900",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1900",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "referred_to_by": [
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300435452",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "Hij staat, geheel naakt, met gespreide benen en houdt met beide handen de discus voor zich uit.",
+     "created_by": {
+      "type": "Creation",
+      "timespan": {
+       "type": "TimeSpan",
+       "begin_of_the_begin": "1973-01-01T00:00:00Z",
+       "end_of_the_end": "1973-12-31T23:59:59Z",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "1973",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388256",
+           "type": "Language"
+          }
+         ]
+        },
+        {
+         "type": "Name",
+         "content": "1973",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388277",
+           "type": "Language"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435414",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "signature, on the left side of the plinth, integrally cast: ‘M. KESSELS - Cie des Bronzes, Bruxelles’",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435414",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "signatuur, op de linkerkant van de plint, integraal gegoten: ‘M. KESSELS - Cie des Bronzes, Bruxelles’",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435429",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "bronze",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "beeld: hoogte 180 cm x gewicht (eigenschap) 170 kg",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "grondplaat: gewicht (eigenschap) 74 kg",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "2"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "grondvlak: breedte 107,5 cm (let op 'open voet', 0,7 cm brede rand) x diepte 51 cm",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "4"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "height 180 cm x weight 170 kg",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "totaal: gewicht (eigenschap) 244 kg",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "3"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "weight 244 kg",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "3"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "weight 74 kg",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "2"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "width 107.5 cm x depth 51 cm",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "4"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300444174",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "Cast commissioned by the Rijksmuseum, 1900{_Verslagen_ 1900, p. 3.}",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "id": "https://www.rijksmuseum.nl/collection/BK-18754/catalogue-entry",
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300027267",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "created_by": {
+      "type": "Creation",
+      "part": [
+       {
+        "type": "AttributeAssignment",
+        "assigned": [
+         {
+          "type": "Name",
+          "content": "Discus Thrower (Discobolus)"
+         }
+        ],
+        "assigned_property": "identified_by",
+        "assigned_to": "https://id.rijksmuseum.nl/200116117"
+       },
+       {
+        "type": "AttributeAssignment",
+        "assigned": [
+         {
+          "type": "Name",
+          "content": "Discus Thrower (Discobolus)"
+         }
+        ],
+        "assigned_property": "identified_by",
+        "assigned_to": "https://id.rijksmuseum.nl/200116117"
+       }
+      ],
+      "timespan": {
+       "type": "TimeSpan",
+       "begin_of_the_begin": "2026-01-01T00:00:00Z",
+       "end_of_the_end": "2026-12-31T23:59:59Z",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "2026",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388256",
+           "type": "Language"
+          }
+         ]
+        },
+        {
+         "type": "Name",
+         "content": "2026",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388277",
+           "type": "Language"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "part_of": [
+      {
+       "id": "https://www.rijksmuseum.nl/en/research/collection-catalogues/european-sculpture-in-the-rijksmuseum",
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300417819",
+         "type": "Type"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "shows": [
+    {
+     "id": "https://id.rijksmuseum.nl/202116117",
+     "type": "VisualItem"
+    }
+   ],
+   "subject_of": [
+    {
+     "type": "LinguisticObject",
+     "digitally_carried_by": [
+      {
+       "type": "DigitalObject",
+       "access_point": [
+        {
+         "id": "https://iiif.micr.io/ACZwq/full/max/0/default.jpg",
+         "type": "DigitalObject"
+        }
+       ],
+       "referred_to_by": [
+        {
+         "type": "LinguisticObject",
+         "_label": "Public Domain",
+         "classified_as": [
+          {
+           "id": "https://vocab.getty.edu/aat/300460240",
+           "type": "Type"
+          }
+         ],
+         "content": "https://creativecommons.org/publicdomain/mark/1.0/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "digitally_carried_by": [
+      {
+       "type": "DigitalObject",
+       "access_point": [
+        {
+         "id": "https://www.rijksmuseum.nl/nl/collectie/object/BK-18754--96ab305504a3438b452920c36637f345",
+         "type": "DigitalObject"
+        }
+       ],
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300264578",
+         "type": "Type"
+        }
+       ],
+       "format": "text/html"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300417268",
+       "type": "Type"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ],
+     "part": [
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300048722",
+         "type": "Type"
+        }
+       ],
+       "content": "Dit beeld is een kopie van een marmeren beeld van Matthieu Kessels uit 1828 dat werd gemaakt voor de hertog van Devonshire. Het origineel staat op Chatsworth House in Engeland, terwijl in Brussel het gipsen model ervan wordt bewaard. Dat werd in 1900 gebruikt om dit brons voor het Rijksmuseum te gieten."
+      },
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300312075",
+         "type": "Type"
+        }
+       ],
+       "part": [
+        {
+         "type": "LinguisticObject",
+         "content": "Matthieu Kessels (1784-1836), uitgevoerd door Compagnie des Bronzes, Brussel, 1900, brons"
+        },
+        {
+         "id": "_:bnode1",
+         "type": "Name",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300404670",
+           "type": "Type",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300418049",
+             "type": "Type",
+             "_label": "brief text"
+            }
+           ]
+          },
+          {
+           "id": "http://vocab.getty.edu/aat/300417207",
+           "type": "Type"
+          }
+         ],
+         "content": "Discuswerper",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388256",
+           "type": "Language"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300417268",
+       "type": "Type"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ],
+     "part": [
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300048722",
+         "type": "Type"
+        }
+       ],
+       "content": "This figure is a copy of a marble sculpture made by Matthieu Kessels in 1828 for the Duke of Devonshire. The original is at Chatsworth House in England, while the plaster model is preserved in Brussels. That was used in 1900, to cast this bronze for the Rijksmuseum."
+      },
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300312075",
+         "type": "Type"
+        }
+       ],
+       "part": [
+        {
+         "type": "LinguisticObject",
+         "content": "Matthieu Kessels (1784-1836), executed by Compagnie des Bronzes, Brussels, 1900, bronze"
+        },
+        {
+         "id": "_:bnode0",
+         "type": "Name",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300404670",
+           "type": "Type",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300418049",
+             "type": "Type",
+             "_label": "brief text"
+            }
+           ]
+          },
+          {
+           "id": "http://vocab.getty.edu/aat/300417207",
+           "type": "Type"
+          }
+         ],
+         "content": "Discus thrower",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388277",
+           "type": "Language"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "https://data.rijksmuseum.nl/200116117",
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300379475",
+       "type": "Type"
+      }
+     ],
+     "subject_to": [
+      {
+       "type": "Right",
+       "classified_as": [
+        {
+         "id": "https://creativecommons.org/publicdomain/zero/1.0/",
+         "type": "Type"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "https://id.rijksmuseum.nl/202116117": {
+   "@context": "https://linked.art/ns/v1/linked-art.json",
+   "id": "https://id.rijksmuseum.nl/202116117",
+   "type": "VisualItem",
+   "digitally_shown_by": [
+    {
+     "id": "https://id.rijksmuseum.nl/500705383561141024999",
+     "type": "DigitalObject"
+    }
+   ],
+   "shown_by": [
+    {
+     "id": "https://id.rijksmuseum.nl/200116117",
+     "type": "HumanMadeObject",
+     "equivalent": [
+      {
+       "id": "http://hdl.handle.net/10934/RM0001.COLLECT.25019",
+       "type": "HumanMadeObject"
+      }
+     ]
+    }
+   ],
+   "subject_of": [
+    {
+     "id": "https://data.rijksmuseum.nl/202116117",
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300379475",
+       "type": "Type"
+      }
+     ],
+     "subject_to": [
+      {
+       "type": "Right",
+       "classified_as": [
+        {
+         "id": "https://creativecommons.org/publicdomain/zero/1.0/",
+         "type": "Type"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "subject_to": [
+    {
+     "type": "Right",
+     "classified_as": [
+      {
+       "id": "https://creativecommons.org/publicdomain/mark/1.0/",
+       "type": "Type",
+       "_label": "Public Domain"
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "Public Domain",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language",
+         "_label": "English"
+        }
+       ]
+      },
+      {
+       "type": "Name",
+       "content": "Publieke domein",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language",
+         "_label": "Dutch"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "https://id.rijksmuseum.nl/500705383561141024999": {
+   "@context": "https://linked.art/ns/v1/linked-art.json",
+   "id": "https://id.rijksmuseum.nl/500705383561141024999",
+   "type": "DigitalObject",
+   "access_point": [
+    {
+     "id": "https://iiif.micr.io/ACZwq/full/max/0/default.jpg",
+     "type": "DigitalObject"
+    }
+   ],
+   "digitally_shows": [
+    {
+     "id": "https://id.rijksmuseum.nl/202116117",
+     "type": "VisualItem"
+    }
+   ],
+   "referred_to_by": [
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435434",
+       "type": "Type"
+      }
+     ],
+     "content": "downloadbaar"
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435434",
+       "type": "Type"
+      }
+     ],
+     "content": "zichtbaar"
+    }
+   ]
+  },
+  "https://iiif.micr.io/ACZwq/info.json": {
+   "@context": "http://iiif.io/api/image/3/context.json",
+   "id": "https://iiif.micr.io/ACZwq",
+   "type": "ImageService3",
+   "protocol": "http://iiif.io/api/image",
+   "profile": "level2",
+   "width": 3226,
+   "height": 4000,
+   "maxArea": 20250000,
+   "extraQualities": [
+    "bitonal"
+   ],
+   "extraFormats": [
+    "webp"
+   ],
+   "extraFeatures": [
+    "baseUriRedirect",
+    "cors",
+    "jsonldMediaType",
+    "regionByPct",
+    "regionByPx",
+    "regionSquare",
+    "rotationBy90s",
+    "sizeByConfinedWh",
+    "sizeByH",
+    "sizeByPct",
+    "sizeByW",
+    "sizeByWh",
+    "sizeUpscaling"
+   ],
+   "tiles": [
+    {
+     "width": 1024,
+     "height": 1024,
+     "scaleFactors": [
+      1,
+      2,
+      4
+     ]
+    }
+   ]
+  },
+  "https://id.rijksmuseum.nl/230356": {
+   "@context": "https://linked.art/ns/v1/linked-art.json",
+   "id": "https://id.rijksmuseum.nl/230356",
+   "type": "Place",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300008347",
+     "type": "Type"
+    }
+   ],
+   "equivalent": [
+    {
+     "id": "http://vocab.getty.edu/tgn/7000874",
+     "type": "Place"
+    },
+    {
+     "id": "http://www.wikidata.org/entity/Q220",
+     "type": "Place"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/330136812",
+     "type": "Place"
+    }
+   ],
+   "identified_by": [
+    {
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type"
+      }
+     ],
+     "content": "Rome",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type"
+      }
+     ],
+     "content": "Rome",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    }
+   ],
+   "part_of": [
+    {
+     "id": "https://id.rijksmuseum.nl/2306351",
+     "type": "Place"
+    }
+   ],
+   "subject_of": [
+    {
+     "id": "https://data.rijksmuseum.nl/230356",
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300379475",
+       "type": "Type"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
