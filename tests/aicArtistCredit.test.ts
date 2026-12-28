@@ -16,7 +16,7 @@ function artistOf(artist_display: string, artist_title: string | null) {
   const result = aicFetcher.normalize({
     data: { ...accepted.data, artist_display, artist_title },
   });
-  if (result.status !== 'accepted') throw new Error(`rejected: ${result.reason}`);
+  if (result.status !== 'accepted') throw new Error(`rejected: ${result.rejection.reason}`);
   const { name, nationality, lifespan } = result.artwork.artist;
   return { name, nationality, lifespan };
 }
@@ -449,6 +449,7 @@ describe('AIC nationalities that are something else', () => {
     ['Nampeyo (Hopi-Tewa Corn Clan, 1859–1942)\nHopi, First Mesa, Arizona', 'Nampeyo', 'Hopi-Tewa Corn Clan'],
     ['Made by Olówè of Ìsè (Yoruba, born 1873–77; died 1938)\nNigeria', 'Olowe of Ise', 'Yoruba'],
     ['Artist unknown (Southern Cheyenne, Tsistsistas)', 'Cheyenne', 'Southern Cheyenne'],
+    ['Artist unknown (Upper Missouri River Tribe)\nMissouri', 'Missouri', 'Upper Missouri River Tribe'],
     ['Unknown artist (Genoese ?, 18th century)', 'Unknown artist', 'Genoese ?'],
     ['John Doe (Franco-Flemish, 1500-1550)', 'John Doe', 'Franco-Flemish'],
     ['John Doe (Northern Netherlandish, 1500-1550)', 'John Doe', 'Northern Netherlandish'],
@@ -593,5 +594,207 @@ describe('AIC credits: whose facts they are', () => {
       nationality: 'American',
       lifespan: '1817-1877',
     });
+  });
+});
+
+describe('AIC credits: dates that are not a life', () => {
+  const lifeOf = (life: string) => artistOf(`Jane Doe (Irish, ${life})`, 'Jane Doe').lifespan;
+
+  it.each(['c. 19th-century', 'c. 1580-style', '19th-century', '1580-style'])('reads no life in "%s"', (life) => {
+    expect(lifeOf(life)).toBeUndefined();
+  });
+
+  it.each([
+    '1710–present',
+    '1756–present',
+    '1759–present',
+    '1843- ?',
+    '1798/99-?',
+    '1779-?',
+    'born 1616',
+    'c. 1813–d. after 1881',
+    'c. 1530-after March 1572',
+    '1533-before1578',
+    '18th–early 19th century',
+  ])('keeps "%s"', (life) => {
+    expect(lifeOf(life)).toBe(life);
+  });
+
+  it.each(['Circa 1721–1775', 'C. 1721–1775', 'Ca. 1721–1775', 'About 1721–1775', 'After 1721–1775'])(
+    'reads the capitalised approximation in "%s"',
+    (life) => {
+      expect(lifeOf(life)).toBe(life);
+    },
+  );
+
+  it.each(['1800–1850 and May', '1800–1850 and May 1801–1860', 'c. 1800–1850 and April 1801–1860'])(
+    'sees a second person named like a month in "%s"',
+    (life) => {
+      expect(lifeOf(life)).toBeUndefined();
+    },
+  );
+
+  it.each(['1 May 1800–3 June 1850', '1800–c. May 1850'])(
+    'reads the month in "%s" as part of the date',
+    (dates) => {
+      expect(lifeOf(`born ${dates}`)).toBe(`born ${dates}`);
+    },
+  );
+  it('reads a month right after the dash', () => {
+    expect(lifeOf('1800–May 1850')).toBe('1800–May 1850');
+  });
+});
+
+describe('AIC nationalities: the words around them', () => {
+  const nationalityOf = (words: string) => artistOf(`Jane Doe (${words}, 1700-1750)`, 'Jane Doe').nationality;
+
+  it.each([
+    'naturalized French',
+    'South German',
+    'West German',
+    'East German',
+    'Central European',
+    'Upper Rhenish',
+    'Moroccan',
+    'Algerian',
+    'Afghan',
+    'Filipino',
+    'Burmese',
+    'Tibetan',
+    'Burgundian',
+    'Native American',
+    'Anglo-Irish',
+    'Italian (Florence)',
+    'American (born Germany)',
+    'French [Lorraine] or Mosan',
+    'Genoese ?',
+    'British or German',
+    'French and American',
+  ])('keeps "%s"', (words) => {
+    expect(nationalityOf(words)).toBe(words);
+  });
+
+  it.each([
+    ['French porcelain factory', 'French'],
+    ['Dutch school', 'Dutch'],
+    ['Dutch draftsman and printmaker', 'Dutch'],
+    ['Chinese for the European market', 'Chinese'],
+    ['probably Dutch school', 'probably Dutch'],
+    ['American born Germany', 'American'],
+  ])('reads only the nationality in "%s"', (words, nationality) => {
+    expect(nationalityOf(words)).toBe(nationality);
+  });
+
+  it.each([
+    ['talian (aic:85048)', 'Lazzaro Tavarone (talian, 1556-1641)', 'Lazzaro Tavarone', 'Italian'],
+    ['Geman (aic:84422)', 'Christoph Schwarz (Geman, 1545-1592)', 'Christoph Schwarz', 'German'],
+    ['Mexianc (aic:37195)', 'Ignasia Tena (Mexianc, active mid-19th century)\nMexico', null, 'Mexican'],
+    ['Mexian (aic:37208)', 'Tomasa Casabal y Veraz (Mexian, active mid-19th century)\nMexico', null, 'Mexican'],
+    ['Morrocan? (aic:116899)', 'Bierg African (Morrocan?)', null, 'Moroccan?'],
+  ])('corrects the museum\'s misspelt %s', (_what, display, title, nationality) => {
+    expect(artistOf(display, title).nationality).toBe(nationality);
+  });
+});
+
+describe('AIC credits: whose name it is', () => {
+  const none = { nationality: undefined, lifespan: undefined };
+  const factsOf = (display: string, title: string) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    return { nationality, lifespan };
+  };
+
+  it.each([
+    ['French, after John Smith (English, 1600-1650)', undefined],
+    ['French, 1700-1750; after John Smith (English, 1600-1650)', '1700-1750'],
+    ['French, 1700-1750, printed by John Smith (English, 1600-1650)', '1700-1750'],
+  ])('gives each maker their own facts in "%s" below a name', (line, lifespan) => {
+    const display = `Jane Doe\n${line}`;
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality: 'English', lifespan: '1600-1650' });
+  });
+
+  it('gives a third maker, below such a line, their own facts', () => {
+    const display = 'Jane Doe\nFrench, after John Smith (English, 1600-1650)\nMary Roe\nDutch, 1660-1700';
+    expect(factsOf(display, 'Mary Roe')).toEqual({ nationality: 'Dutch', lifespan: '1660-1700' });
+    expect(factsOf(display, 'John Smith').lifespan).toBe('1600-1650');
+  });
+
+  it.each([
+    ['English, 1835-1976 (following the firm of James Dixon, 1806-1829)', 'English'],
+    ['French or German, 1700-1750 (?)', 'French or German'],
+    ['Flemish, 1530-after March 1572 (?)', 'Flemish'],
+  ])('does not split "%s"', (line, nationality) => {
+    expect(factsOf(`Jane Doe\n${line}`, 'Jane Doe').nationality).toBe(nationality);
+  });
+
+  it.each(['Attributed to', 'Workshop of', 'School of', 'Studio of', 'Assistant of'])(
+    'does not match "%s" one artist with the same words before another',
+    (words) => {
+      expect(factsOf(`${words} Jane Doe\nFrench, 1700-1750`, `${words} John Smith`)).toEqual(none);
+      expect(factsOf(`${words} Jane Doe (French, 1700-1750)`, `${words} John Smith`)).toEqual(none);
+    },
+  );
+
+  it.each([
+    ['Master M.Z.\nGerman, active 1500-1550', 'Master MZ'],
+    ['Conrad Baur, known as Master CB\nGerman, active 1517–32', 'Master C B'],
+  ])('still matches a master known by initials: %s', (display, title) => {
+    expect(factsOf(display, title).nationality).toBe('German');
+  });
+
+  it.each([
+    ['Artist unknown (American, born New York, Washington, 1800-1850)', 'Washington'],
+    ['Artist unknown (American, active in Boston, Washington)', 'Washington'],
+  ])('does not match the places in "%s"', (display, title) => {
+    expect(factsOf(display, title)).toEqual(none);
+  });
+
+  it.each([
+    ['Artist unknown (Navajo, Diné)\nSouthwest', 'Navajo (Diné)', 'Navajo'],
+    [
+      'Artist unknown (Blackfoot, Niitsitapi, possibly Blackfeet Nation, Aamskapi Piikáni)\nNorthern Plains',
+      'Blackfeet',
+      'Blackfoot',
+    ],
+    ['Maker unknown (Mexica, Aztec)\nProbably Tenochtitlan (now Mexico City), Mexico', 'Mexica (Aztec)', 'Mexica'],
+    ['Artist unknown (active Amsterdam, Dutch, 1600–1650)', 'Dutch School', 'Dutch'],
+  ])('still matches the people or school in "%s"', (display, title, nationality) => {
+    expect(factsOf(display, title).nationality).toBe(nationality);
+  });
+
+  it.each(['\nJapanese, 1901-1980', ' (Japanese, 1901-1980)'])('tells generations beyond V apart, with "%s"', (facts) => {
+    expect(factsOf(`Kiyomizu Rokubei VI${facts}`, 'Kiyomizu Rokubei VII')).toEqual(none);
+    expect(factsOf(`Raku XIV${facts}`, 'Raku XV')).toEqual(none);
+    expect(factsOf(`Kiyomizu Rokubei VI${facts}`, 'Kiyomizu Rokubei VI').lifespan).toBe('1901-1980');
+    expect(factsOf(`Kiyomizu Rokubei VI${facts}`, 'Kiyomizu Rokubei').lifespan).toBe('1901-1980');
+    expect(factsOf(`Kiyomizu Rokubei${facts}`, 'Kiyomizu Rokubei VI').lifespan).toBe('1901-1980');
+  });
+
+  it.each([
+    ['Jane Smith (American, 1800-1850)\nJohn Smith (American, 1790-1860)', 'John Smith & Jane Smith'],
+    ['John Smith (American, 1790-1860)\nJane Smith (American, 1800-1850)', 'John Smith & Jane Smith'],
+    ['Johannes van Doetecum (Flemish, active in Antwerp, 1554-1575)', 'Johannes and Lucas van Doetecum'],
+    ['Lucas van Doetecum (Flemish, active in Antwerp, 1554-1575)', 'Johannes and Lucas van Doetecum'],
+  ])('does not give a pair one partner\'s life: %s', (display, title) => {
+    expect(factsOf(display, title).lifespan).toBeUndefined();
+  });
+
+  it.each([
+    ['John Smith and Jane Smith (American, 1800-1850)', 'John Smith & Jane Smith', '1800-1850'],
+    ['Johannes and Lucas van Doetecum (Flemish, active in Antwerp, 1554-1575)', 'Johannes and Lucas van Doetecum', '1554-1575'],
+    ['Johannes, Lucas van Doetecum (Flemish, 1554-1575)', 'Johannes and Lucas van Doetecum', '1554-1575'],
+  ])('keeps the years of a credit that names both: %s', (display, title, lifespan) => {
+    expect(factsOf(display, title).lifespan).toBe(lifespan);
+  });
+
+  it('stays quick on many makers and long lines', () => {
+    const started = performance.now();
+    artistOf('Jane Doe (French, 1700-1750)\n'.repeat(5_000), 'John Smith & Jane Smith');
+    artistOf('Artist unknown (born New York, Washington)\n'.repeat(5_000), 'Washington');
+    for (const part of ['after A ', ', after ', 'born A, ', 'French or ', 'A and ', '1-', 'May ']) {
+      artistOf(`Jane Doe\nFrench, ${part.repeat(20_000)}(1`, 'Jane Doe');
+      artistOf(`Artist unknown (${part.repeat(20_000)})`, `Jane ${part.repeat(20_000)}`);
+    }
+    expect(performance.now() - started).toBeLessThan(4_000);
   });
 });
