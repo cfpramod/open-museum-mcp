@@ -22,6 +22,9 @@ const QUALIFIERS: Partial<Record<Artwork['artist']['attributionType'], string>> 
 const OPENS_WITH_HEDGE =
   /^(?:(?:formerly|traditionally|possibly|probably|attributed (?:here )?to|copy after|after)\b|(?:workshop|studio|school|circle|follower|style|manner|imitator|assistant|pupil) of\b)/i;
 
+/** Some titles put the hedge last: "Allom, Thomas, Style of". */
+const ENDS_WITH_HEDGE = /, (?:workshop|studio|school|circle|follower|style|manner|imitator) of$/i;
+
 /** Published wording that joins two makers and says nothing about the attribution. */
 const JOINING = /^(?:and|or)$/i;
 
@@ -61,7 +64,7 @@ function qualifierFor(a: Artwork): string | undefined {
   if (NAMES_NOBODY.test(name)) return undefined;
   const published = publishedQualifier(a);
   if (published) return name.toLowerCase().startsWith(`${published.toLowerCase()} `) ? undefined : published;
-  if (OPENS_WITH_HEDGE.test(name) || creditStatesType(name, type)) return undefined;
+  if (OPENS_WITH_HEDGE.test(name) || ENDS_WITH_HEDGE.test(name) || creditStatesType(name, type)) return undefined;
   return ownValue(QUALIFIERS, type);
 }
 

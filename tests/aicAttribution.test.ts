@@ -59,6 +59,8 @@ describe('an Art Institute of Chicago qualifier belongs to the maker it stands w
       [14696, 'After a cartoon by Lodewijk van Schoor (died 1702) and Pieter Spierinckx (1635–1711)\nWoven at the workshop of Albert Auwercx (1629–1709)', 'Pieter Spierinckx', 'after', 'after Pieter Spierinckx'],
       // A stray bracket.
       [4, 'Attributed to Jan Smit (Dutch, 1571–1631))\nafter Jan Steen (Dutch, 1626-1679)', 'Jan Steen', 'after', 'after Jan Steen'],
+      [181445, 'Possibly designed by Anna Maria Garthwaite (English, 1720–1756)\nEngland, Spitalfields', 'Anna Maria Garthwaite', 'attributed', 'attributed to Anna Maria Garthwaite'],
+      [84990, 'Attributed to or the style of Tommaso Conca\nItalian, 1734-1822', 'Tommaso Conca', 'attributed', 'attributed to Tommaso Conca'],
       [88677, 'In the style of Bernard Palissy (French, 1510–1590)\nProbably the workshop of the Griffin Master (French, late 1500s)', 'Bernard Palissy', 'follower', 'follower of Bernard Palissy'],
     ]);
   });
@@ -106,6 +108,17 @@ describe('an Art Institute of Chicago qualifier belongs to the maker it stands w
       [59971, 'Paolo Veneziano (Italian, active 1333–1358)', 'Workshop of Paolo Veneziano', 'workshop', 'workshop of Paolo Veneziano'],
       [115876, 'Circle of Henry Barlow Carter (British, 1803-1867)\nor attributed to Joseph Newington Carter (British, 1835-1871)', 'Circle of Henry Barlow Carter', 'circle', 'circle of Henry Barlow Carter'],
     ]);
+  });
+
+  it('adds no second qualifier to a title that ends with one', () => {
+    for (const [id, display, title] of [
+      [85283, 'Style of Thomas Allom\nEnglish, 1804-1872', 'Allom, Thomas, Style of'],
+      [83914, 'Style of Francesco Allegrini\nItalian, c. 1615 - after 1679', 'Allegrini, Francesco, Style of'],
+    ] as const) {
+      const c = credited(display, title);
+      expect(c.short, `aic:${id}`).toBe(`T (${title}, D)`);
+      expect(c.full.startsWith(`${title}, T. D.`), `aic:${id}`).toBe(true);
+    }
   });
 
   it('puts no qualifier before an unknown artist', () => {
