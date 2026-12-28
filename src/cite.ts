@@ -25,7 +25,9 @@ const OPENS_WITH_HEDGE =
 /** Published wording that joins two makers and says nothing about the attribution. */
 const JOINING = /^(?:and|or)$/i;
 
-const NAMES_NOBODY = /^(?:unknown|anonymous|unidentified)/i;
+/** "Anonymous Fabriczy" is a maker art history knows by that name. */
+const NAMES_NOBODY =
+  /^(?:(?:unknown|anonymous|unidentified)(?:\s+(?:artist|maker))?|(?:artist|maker) unknown)(?=$|\s*[,;(])/i;
 
 /** Within an "anonymous" credit: a qualifier followed by a name, or a name marked as mentioned on the object. */
 const QUALIFIED_NAME_WITHIN =
@@ -55,6 +57,8 @@ function isUncredited(a: Artwork): boolean {
  */
 function qualifierFor(a: Artwork): string | undefined {
   const { name, attributionType: type } = a.artist;
+  // "After Unknown artist" says nothing.
+  if (NAMES_NOBODY.test(name)) return undefined;
   const published = publishedQualifier(a);
   if (published) return name.toLowerCase().startsWith(`${published.toLowerCase()} `) ? undefined : published;
   if (OPENS_WITH_HEDGE.test(name) || creditStatesType(name, type)) return undefined;

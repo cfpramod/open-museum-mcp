@@ -201,6 +201,29 @@ describe('cite', () => {
       }
     });
 
+    it('puts no qualifier before a name that names nobody', () => {
+      for (const name of ['Unknown artist', 'Artist unknown', 'Maker unknown', 'Anonymous', 'Unidentified artist']) {
+        for (const wording of [undefined, 'possibly by']) {
+          const a = qualified('after', name);
+          if (wording) a.artist.attributionQualifier = wording;
+          expect(cite(a, 'short'), name).toBe(`Local animals with a dodo (${name}, 1632 - 1634)`);
+          expect(cite(a, 'full').startsWith(`${name}, Local animals with a dodo. `), name).toBe(true);
+          expect(cite(a, 'caption').startsWith(`${name}, Local animals with a dodo, `), name).toBe(true);
+        }
+      }
+    });
+
+    it('keeps the qualifier of a maker known as "Anonymous"', () => {
+      const a = qualified('attributed', 'Anonymous Fabriczy');
+      expect(cite(a, 'short')).toBe('Local animals with a dodo (attributed to Anonymous Fabriczy, 1632 - 1634)');
+    });
+
+    it('prints a wording that only starts with "or"', () => {
+      const a = qualified('named');
+      a.artist.attributionQualifier = 'or workshop of';
+      expect(cite(a, 'short')).toBe('Local animals with a dodo (or workshop of Adriaen Matham, 1632 - 1634)');
+    });
+
     it('leaves out a word that only joins a named maker to another', () => {
       for (const wording of ['and', 'or', 'And']) {
         const a = qualified('named');
@@ -231,6 +254,12 @@ describe('cite', () => {
         ['workshop', 'Studio of Johannes Vermeer'],
         ['after', 'copy after Jan de Baen'],
         ['after', 'after sculpture by Matthijs Kessels'],
+        ['workshop', 'Probably workshop of Guido Durantino'],
+        ['follower', 'Traditionally attributed to Dong Yuan'],
+        ['follower', 'Pupil of Jacob Jordaens'],
+        ['follower', 'Circle of Titian'],
+        ['circle', 'Follower of Titian'],
+        ['attributed', 'Assistant of Titian'],
       ] as const) {
         const a = qualified(type, name);
         const rest = name.slice(1);
@@ -276,6 +305,9 @@ describe('cite', () => {
         'anonymous, Johann Sadeler (mentioned on object)',
         'Unknown, style of Kano Motonobu',
         'Unidentified, possibly by Jan Lanting',
+        'Unknown, attributed to Jan Lanting',
+        'Unknown, probably by Jan Lanting',
+        ...['workshop', 'studio', 'circle', 'follower', 'manner', 'imitator'].map((w) => `Unknown, ${w} of Jan Lanting`),
       ]) {
         const a = qualified('anonymous', name);
         expect(cite(a, 'full').startsWith(`${name}, Local animals with a dodo. `), name).toBe(true);
