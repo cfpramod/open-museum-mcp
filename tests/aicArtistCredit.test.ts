@@ -908,9 +908,32 @@ describe('AIC credits: another maker who shares a name', () => {
     ['aic:36827', 'Germany, Dresden\nGottlob Samuel Mohn (German, 1789-1825)', 'Samuel Mohn'],
     ['aic:75700', 'Samuel Field McIntire (American, 1780–1819)', 'Samuel McIntire'],
     ['aic:4740', 'Elisha Ryan (Irish, born 1837/38)\nIreland', 'Eliza Ryan'],
+    ['aic:92238', 'Possibly made by Adam Schuster\nGerman, active 18th century', 'Adam Schuyler'],
     ['a name of two letters is not short for a longer one', 'Wang Lixin (Chinese, 1700-1750)', 'Wang Li'],
   ])('gives no facts of a namesake or relative (%s)', (_id, display, title) => {
     expect(factsOf(display, title)).toEqual(none);
+  });
+
+  it.each([
+    ['aic:188965', 'Anne-Louis Girodet de Roucy-Trioson\nFrench, 1767-1824', 'Anne-Louis Girodet de Roussy-Trioson', 'French', '1767-1824'],
+    ['aic:11649', 'Benjamin Arlaud (Swiss, died 1719)', 'Benoît Arlaud', 'Swiss', undefined],
+    ['aic:61044', 'Godfried Schalcken\nDutch, 1643-1706', 'Cottfried Schalcken', 'Dutch', '1643-1706'],
+    ['aic:149566', 'Fitz Hugh Lane (American, 1804-1865)\npublished by Thayer\'s Lithography', 'Fitz Henry Lane', 'American', '1804-1865'],
+    ['aic:265940', 'Attributed to Girolamo Faccioli (Italian, active by 1527/30–died 1574)\nafter Domenico Giunti (Italian, 1505-1560)', 'Girolamo Fagiuoli', 'Italian', undefined],
+    ['aic:55017', 'after Girolamo da Treviso the Younger\nItalian, 1497-1544', 'Girolamo Pennacchi, the Younger', 'Italian', '1497-1544'],
+    ['aic:26804', 'Jan Thomas\nFlemish, 1617-1673', 'Han Thomas', 'Flemish', '1617-1673'],
+    ['aic:95705', 'Henry Price Bone (English, 1779-1855)\nor Charles Leslie (English, active, 1835-1863)', 'Henry Pierce Bone', 'English', '1779-1855'],
+    ['aic:114218', 'Hans Conrad Gyger\nSwiss, 1599-1674', 'John Conrad Geiger', 'Swiss', '1599-1674'],
+    ['aic:55052', 'Jean-Antoine Julien\nFrench, 1736-1799', 'Julien de Parme', 'French', '1736-1799'],
+    ['aic:36440', 'Keisen Eisen\nJapanese, 1790-1848', 'Keisai Eisen', 'Japanese', '1790-1848'],
+    ['aic:85061', 'Lazzo Tavarone (Italian, 1556-1641)\nor Andrea Lilio (Italian, 1555-1642)', 'Lazzaro Tavarone', 'Italian', '1556-1641'],
+    ['aic:81661', 'Livio Mehus\nFlemish, c. 1630-1691', 'Lieven Mehus', 'Flemish', 'c. 1630-1691'],
+    ['aic:140638', 'Giovanni Marco Pitteri (Italian, 1702-1786)\nGiovanni Battista Piazzetta (Italian, 1682-1754)', 'Marco Alvise Pitteri', 'Italian', '1702-1786'],
+    ['aic:157057', 'Auguste Mestral\nFrench, 1812–1884', 'O. Mestral', 'French', '1812–1884'],
+    ['aic:42830', 'Suzuki Kiichi \nJapanese, 1796-1858', 'Suzuki Kiitsu', 'Japanese', '1796-1858'],
+    ['aic:154082', 'Ochiai Yoshiiku\nJapanese, 1833-1904', 'Utagawa Yoshiiku', 'Japanese', '1833-1904'],
+  ])('knows a maker under two names or a misspelt one (%s)', (_id, display, title, nationality, lifespan) => {
+    expect(factsOf(display, title)).toEqual({ nationality, lifespan });
   });
 
   it.each([
@@ -922,6 +945,7 @@ describe('AIC credits: another maker who shares a name', () => {
     ['Katsukawa Shunsen', 'Katsukawa Shunzan'],
     ["Katsukawa Shun'ei", 'Katsukawa Shuntei'],
     ['Katsukawa Shun’ei', 'Katsukawa Shunsho'],
+    ["Katsukawa Shun'ei", 'Katsukawa Shunsho'],
     ['Kanô Naonobu', 'Kano Naganobu'],
   ])('keeps two Japanese artists with nearly the same name apart: %s and %s', (a, b) => {
     expect(factsOf(`${a}\nJapanese, 1750-1800`, b)).toEqual(none);
