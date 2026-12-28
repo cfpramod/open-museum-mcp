@@ -993,6 +993,7 @@ describe('AIC credits: another maker who shares a name', () => {
     ['Jan Smith (Dutch, 1600-1650)', 'Pieter Smith'],
     ['Pieter Jones (Dutch, 1600-1650)', 'Pieter smith'],
     ['Jan Smith (Dutch, 1600-1650)', 'pieter smith'],
+    ['Jan Smith (Dutch, 1600-1650)', 'per Smith'],
   ])('gives no facts of another maker, however the title is capitalised: %s, titled %s', (display, title) => {
     expect(factsOf(display, title)).toEqual(none);
   });
@@ -1014,12 +1015,21 @@ describe('AIC credits: another maker who shares a name', () => {
     expect(factsOf(display, title)).toEqual({ nationality: 'Dutch', lifespan: '1600-1650' });
   });
 
-  it('knows partners who share a given name by their surnames', () => {
-    const title = 'John Smith & John Jones';
-    expect(factsOf('John Smith, John Jones (American, 1800-1850)', title).lifespan).toBe('1800-1850');
-    expect(factsOf('John Smith (American, 1800-1850)', title).lifespan).toBeUndefined();
-    expect(factsOf('John Jones (American, 1800-1850)', title).lifespan).toBeUndefined();
-    expect(factsOf('Jan van Doetecum (Dutch, 1530-1605)', 'Jan and Jan van Doetecum').lifespan).toBeUndefined();
+  it('reads a title with a lowercase word that is no name (aic:67306)', () => {
+    const display = 'Master I.B. with the Bird (Giovanni Battista Palumba)\nItalian, active c. 1500-1525';
+    expect(factsOf(display, 'Master I.B. with the Bird').nationality).toBe('Italian');
+  });
+
+  // Neither has a word of their own but the surname, and a surname alone may be another person's.
+  it.each([
+    'John Smith, John Jones',
+    'John Smith, Jane Jones',
+    'Anna Smith, John Jones',
+    'John Smith-Jones',
+    'John Smith',
+    'John Jones',
+  ])('gives no years to partners who share a given name: %s', (credit) => {
+    expect(factsOf(`${credit} (American, 1800-1850)`, 'John Smith & John Jones').lifespan).toBeUndefined();
   });
 
   it.each([

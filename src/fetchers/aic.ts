@@ -474,13 +474,10 @@ const CONTRACTED = new Map([
   ['marcantonio', ['marco', 'antonio']],
 ]);
 
-// Lowercase words of a title that are no name: "Jacopo Palma, called il Vecchio".
-const TITLE_CONNECTIVES = new Set(
-  (
-    'baron born called comte d dal dall dalla dei del dell della delle den e en et family fils firm il jeune le per pere ' +
-    'peoples s ten ter und with y'
-  ).split(' '),
-);
+// Lowercase words that are no name in the museum's titles: "Francisco José de Goya y
+// Lucientes", "Master I.B. with the Bird". Each word added here is one more that can
+// hide another maker's name, so only words that a record needs are listed.
+const TITLE_CONNECTIVES = new Set(['dei', 'with', 'y']);
 
 // The words of a text that may be names, and no role or generation. A credit also holds
 // other words, so there a name is capitalised; a title may be written "pieter Smith".
@@ -612,13 +609,9 @@ function namesSameMaker(credit: string, artistTitle: string): boolean {
   }
   // Each partner by a word of their own. "Johannes and Lucas van Doetecum", "Anna Maria
   // and Jan van der Berg" and "John Smith & Jane Smith" share a surname, which names neither.
-  // It does name the second of "John Smith & John Jones", who has no other word of their own.
   const surname = second.length > 1 ? [...second].reverse().find((w) => !GENERATIONS.includes(w)) : undefined;
-  const names = (partner: string[], other: Set<string>): boolean => {
-    const own = partner.filter((w) => !other.has(w));
-    const given = own.filter((w) => w !== surname);
-    return (given.length > 0 ? given : own).some((w) => credited.has(w));
-  };
+  const names = (partner: string[], other: Set<string>): boolean =>
+    partner.some((w) => credited.has(w) && !other.has(w) && w !== surname);
   return names(first, new Set(second)) && names(second, new Set(first));
 }
 
