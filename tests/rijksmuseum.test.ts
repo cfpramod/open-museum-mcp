@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cite } from '../src/cite.js';
+import { buildClearancePayload } from '../src/core/clearance/manifest.js';
 import { rijksmuseumFetcher } from '../src/fetchers/rijksmuseum.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -106,6 +108,7 @@ describe('Rijksmuseum direct (Linked-Art + Micrio IIIF) normalization', () => {
 const DODO_ID = 'rijksmuseum:200489255';
 const MATHAM = 'https://id.rijksmuseum.nl/2108277';
 const AAT_ATTRIBUTED_TO = 'http://vocab.getty.edu/aat/300404269';
+const AAT_CREDIT_TEXT = 'http://vocab.getty.edu/aat/300435417';
 const AAT_POSSIBLY = 'http://vocab.getty.edu/aat/300435722';
 
 type Responses = Record<string, unknown>;
@@ -184,6 +187,7 @@ describe('Rijksmuseum makers named by attribution, and records with several time
     const object = responses['https://id.rijksmuseum.nl/200489255'] as any;
     object.produced_by.part.push({
       type: 'Production',
+      referred_to_by: [{ type: 'LinguisticObject', content: 'Adriaen Matham', classified_as: [{ id: AAT_CREDIT_TEXT, type: 'Type' }] }],
       carried_out_by: [{ id: MATHAM, type: 'Person', notation: [{ '@language': 'en', '@value': 'Adriaen Matham' }] }],
     });
     const a = await normalizeDodo(responses);
@@ -218,9 +222,8 @@ describe('Rijksmuseum makers named by attribution, and records with several time
     expect(a.artist.attributionType).toBe('anonymous');
   });
 
-  // Not yet mapped: "possibly" and the unqualified form the museum shows as
-  // "(mentioned on object)" need attribution types of their own. Until they have
-  // them, neither may surface as a named or attributed maker.
+  // Not mapped: no attribution type says "possibly" without claiming more than
+  // the museum does, so it must not surface as a named or attributed maker.
   it('does not credit a maker the museum gives only as "possibly"', async () => {
     const responses = dodoResponses();
     dodoPart(responses).assigned_by[0].classified_as = [{ id: AAT_POSSIBLY, type: 'Type' }];
@@ -229,7 +232,9 @@ describe('Rijksmuseum makers named by attribution, and records with several time
     expect(a.artist.attributionType).toBe('anonymous');
   });
 
-  it('does not credit a name the museum gives only as "mentioned on object"', async () => {
+  it('does not credit an unqualified assignment whose credit text does not say "mentioned on object"', async () => {
+    // Without a qualifier the assignment alone does not say what the name means:
+    // the museum also uses this form for "(signed by artist)" (200108291).
     const responses = dodoResponses();
     delete dodoPart(responses).assigned_by[0].classified_as;
     const a = await normalizeDodo(responses);
@@ -373,5 +378,209 @@ describe('Rijksmuseum makers named by attribution, and records with several time
     const r = rijksmuseumFetcher.normalize(fixture());
     if (r.status !== 'accepted') throw new Error('expected accepted');
     expect([r.artwork.yearStart, r.artwork.yearEnd]).toEqual([1660, 1660]);
+  });
+});
+
+// Two prints whose maker the museum knows only from a name on the object:
+// 200135019 (Kuniyoshi, a bare person reference) and 200248127 (Sadeler, whom the
+// museum also lists as writer, on a part outside its credit line). Upstream
+// responses captured live.
+describe('Rijksmuseum names "mentioned on object"', () => {
+  const realFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const KUNIYOSHI = 'Utagawa Kuniyoshi (mentioned on object)';
+  const SADELER = 'Johann Sadeler (I) (mentioned on object)';
+  const recorded = (name: string): Responses =>
+    JSON.parse(readFileSync(join(here, 'fixtures', `rijksmuseum-mentioned-${name}.json`), 'utf-8')).responses;
+  const parts = (responses: Responses, id: string): any[] =>
+    (responses[`https://id.rijksmuseum.nl/${id}`] as any).produced_by.part;
+  const creditTexts = (part: any): any[] =>
+    (part.referred_to_by ?? []).filter((r: any) => r.classified_as.some((c: any) => c.id === AAT_CREDIT_TEXT));
+  const creditedPart = (responses: Responses, id: string): any =>
+    parts(responses, id).find((p) => creditTexts(p).length > 0);
+  const creditText = (content: string) => ({
+    type: 'LinguisticObject',
+    content,
+    classified_as: [{ id: AAT_CREDIT_TEXT, type: 'Type' }],
+    language: [{ id: 'http://vocab.getty.edu/aat/300388277', type: 'Language' }],
+  });
+  const person = (id: string, name: string) => ({
+    id: `https://id.rijksmuseum.nl/${id}`,
+    type: 'Person',
+    notation: [{ '@language': 'en', '@value': name }],
+  });
+
+  async function artworkOf(responses: Responses, id: string) {
+    const calls = stubFetch(responses);
+    const result = rijksmuseumFetcher.normalize(await rijksmuseumFetcher.getRaw(`rijksmuseum:${id}`));
+    if (result.status !== 'accepted') throw new Error(`expected accepted, got ${JSON.stringify(result)}`);
+    return { artwork: result.artwork, calls };
+  }
+
+  for (const [fixtureName, id, credit] of [
+    ['kuniyoshi', '200135019', KUNIYOSHI],
+    ['sadeler', '200248127', SADELER],
+  ] as const) {
+    it(`keeps the museum's wording in the record, the clearance manifest and every citation (${fixtureName})`, async () => {
+      const { artwork } = await artworkOf(recorded(fixtureName), id);
+      expect(artwork.artist).toEqual({ name: credit, nationality: undefined, lifespan: undefined, attributionType: 'named' });
+      const payload = buildClearancePayload({ status: 'accepted', artwork }, { engineVersion: '0.0.0' } as any);
+      expect(payload.work.artist).toEqual(artwork.artist);
+      expect(cite(artwork, 'full').startsWith(`${credit}, `)).toBe(true);
+      expect(cite(artwork, 'caption').startsWith(`${credit}, `)).toBe(true);
+      expect(cite(artwork, 'short')).toContain(`(${credit}, `);
+    });
+  }
+
+  it('asks the museum for no person record, since the credit text already names them', async () => {
+    const { calls } = await artworkOf(recorded('kuniyoshi'), '200135019');
+    expect(calls).not.toContain('https://id.rijksmuseum.nl/2107113');
+  });
+
+  it('leaves out a name on a part outside the museum credit line (the publisher Iseya Rihei)', async () => {
+    const { artwork } = await artworkOf(recorded('kuniyoshi'), '200135019');
+    expect(artwork.artist.name).not.toContain('Iseya');
+  });
+
+  it('credits the bare name when the museum also credits that person directly in its credit line', async () => {
+    const responses = recorded('sadeler');
+    parts(responses, '200248127').push({
+      type: 'Production',
+      referred_to_by: [creditText('Johann Sadeler (I)')],
+      carried_out_by: [person('21023730', 'Johann Sadeler (I)')],
+    });
+    const { artwork } = await artworkOf(responses, '200248127');
+    expect(artwork.artist.name).toBe('Johann Sadeler (I)');
+    expect(artwork.artist.attributionType).toBe('named');
+  });
+
+  it('matches the person by name when the two references differ', async () => {
+    const responses = recorded('sadeler');
+    const direct = parts(responses, '200248127').find((p) => p.carried_out_by);
+    direct.carried_out_by[0].id = 'https://id.rijksmuseum.nl/999';
+    const { artwork } = await artworkOf(responses, '200248127');
+    expect(artwork.artist.name).toBe(SADELER);
+  });
+
+  it('does not let an uncredited role turn an attribution into the plain maker', async () => {
+    const responses = recorded('sadeler');
+    const part = creditedPart(responses, '200248127');
+    part.referred_to_by = [creditText('attributed to Johann Sadeler (I)')];
+    part.assigned_by[0].classified_as = [{ id: AAT_ATTRIBUTED_TO, type: 'Type' }];
+    delete part.assigned_by[0].assigned[0].notation;
+    const { artwork } = await artworkOf(responses, '200248127');
+    expect(artwork.artist.name).toBe('Johann Sadeler (I)');
+    expect(artwork.artist.attributionType).toBe('attributed');
+  });
+
+  it('keeps the qualifier on its own name beside another maker', async () => {
+    const responses = recorded('kuniyoshi');
+    parts(responses, '200135019').push({
+      type: 'Production',
+      referred_to_by: [creditText('Hendrick Goltzius')],
+      carried_out_by: [person('1', 'Hendrick Goltzius')],
+    });
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe(`${KUNIYOSHI}, Hendrick Goltzius`);
+    expect(artwork.artist.attributionType).toBe('named');
+  });
+
+  it('types a work by its attribution when one maker is attributed and another only mentioned', async () => {
+    const responses = recorded('kuniyoshi');
+    parts(responses, '200135019').push({
+      type: 'Production',
+      referred_to_by: [creditText('attributed to Hendrick Goltzius')],
+      assigned_by: [{
+        type: 'AttributeAssignment',
+        assigned: [person('1', 'Hendrick Goltzius')],
+        assigned_property: 'carried_out_by',
+        classified_as: [{ id: AAT_ATTRIBUTED_TO, type: 'Type' }],
+      }],
+    });
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe(`${KUNIYOSHI}, attributed to Hendrick Goltzius`);
+    expect(artwork.artist.attributionType).toBe('attributed');
+  });
+
+  it('still cites the name when the museum also lists an anonymous maker', async () => {
+    const responses = recorded('kuniyoshi');
+    parts(responses, '200135019').push({
+      type: 'Production',
+      referred_to_by: [creditText('anonymous')],
+      carried_out_by: [person('210640', 'anonymous')],
+    });
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(cite(artwork, 'caption')).toContain(KUNIYOSHI);
+  });
+
+  it('gives the English wording when only the Dutch credit text exists', async () => {
+    const responses = recorded('kuniyoshi');
+    const part = creditedPart(responses, '200135019');
+    part.referred_to_by = part.referred_to_by.filter((r: any) => !r.content.includes('mentioned on object'));
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe(KUNIYOSHI);
+  });
+
+  it('reads the English credit text alone when the Dutch one spells the name differently', async () => {
+    const responses = recorded('kuniyoshi');
+    creditTexts(creditedPart(responses, '200135019')).find((r) => r.content.includes('vermeld op object')).content =
+      'Kuniyoshi Utagawa (vermeld op object)';
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe(KUNIYOSHI);
+  });
+
+  it('does not credit a "possibly" assignment even when the credit text says "mentioned on object"', async () => {
+    const responses = recorded('kuniyoshi');
+    creditedPart(responses, '200135019').assigned_by[0].classified_as = [{ id: AAT_POSSIBLY, type: 'Type' }];
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe('Unknown');
+  });
+
+  it('matches the person by reference when the credit text spells the name differently', async () => {
+    const responses = recorded('sadeler');
+    parts(responses, '200248127').push({
+      type: 'Production',
+      referred_to_by: [creditText('Johannes Sadeler')],
+      carried_out_by: [person('21023730', 'Johannes Sadeler')],
+    });
+    parts(responses, '200248127').find((p) => p.carried_out_by && !creditTexts(p).length).carried_out_by = [];
+    const { artwork } = await artworkOf(responses, '200248127');
+    expect(artwork.artist.name).toBe('Johannes Sadeler');
+  });
+
+  it('adds no marker the credit text does not have', async () => {
+    const responses = recorded('sadeler');
+    creditedPart(responses, '200248127').referred_to_by = [creditText('Johann Sadeler (I) (signed by artist)')];
+    const { artwork } = await artworkOf(responses, '200248127');
+    expect(artwork.artist.name).toBe('Johann Sadeler (I)');
+  });
+
+  it('credits nobody when the credit text holds the qualifier but no name', async () => {
+    const responses = recorded('kuniyoshi');
+    creditedPart(responses, '200135019').referred_to_by = [creditText(' (mentioned on object)')];
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe('Unknown');
+    expect(artwork.artist.attributionType).toBe('anonymous');
+  });
+
+  it('never cuts the qualifier off a long credit', async () => {
+    const responses = recorded('kuniyoshi');
+    creditedPart(responses, '200135019').referred_to_by = [creditText(`${'K'.repeat(195)} (mentioned on object)`)];
+    const lone = await artworkOf(responses, '200135019');
+    expect(lone.artwork.artist.name).toHaveLength(200);
+    expect(lone.artwork.artist.name).toMatch(/^K+ \(mentioned on object\)$/);
+
+    const several = recorded('kuniyoshi');
+    parts(several, '200135019').unshift({
+      type: 'Production',
+      referred_to_by: [creditText('G')],
+      carried_out_by: [person('1', 'G'.repeat(170))],
+    });
+    const beside = await artworkOf(several, '200135019');
+    // The second credit does not fit whole, so it is left out, never shown as a bare name.
+    expect(beside.artwork.artist.name).toBe('G'.repeat(170));
   });
 });
