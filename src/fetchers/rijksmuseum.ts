@@ -213,17 +213,24 @@ async function fetchPersonName(uri: string): Promise<string> {
 /** A Linked Art field as a list: it may be absent, one value or several. */
 const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
 
-// A signed text that says more than one name does: a list, a second marker or a doubt.
-const MORE_THAN_A_NAME = /[,;/&+?]|\b(?:and|en|with)\b|\((?:signed|eigenhandig|mentioned|vermeld|possibly|mogelijk)\b/i;
-// The Dutch wordings for a doubt, a copy or an unknown maker; detectAttributionType knows the English ones.
+// What one person's name looks like in the museum's credit texts: capitalised words, with
+// particles only before one of them, then additions such as "(I)" or "jr.". The museum writes
+// qualifiers in lower case ("studio of", "manner of"), so a wording not listed anywhere
+// fails here by itself, as do a list of names, a second marker and a doubt.
+const NAME_WORD = "(?:[dl]['’])?\\p{Lu}[\\p{L}\\p{M}.'’-]*";
+const NAME_PARTICLE =
+  "(?:van|de|den|der|des|het|'t|’t|te|ten|ter|tot|op|in|met|von|vom|zu|zur|zum|af|av|da|dal|dalla|del|della|di|do|dos|du|la|le|el)";
+const NAME_ADDITION = `(?:jr\\.?|sr\\.?|the (?:Elder|Younger)|\\([IVX]+\\)|\\(le (?:vieux|jeune)\\)|\\((?:${NAME_PARTICLE} )+${NAME_WORD}\\))`;
+const ONE_NAME = new RegExp(`^${NAME_WORD}(?: (?:${NAME_PARTICLE} )*${NAME_WORD})*(?: ${NAME_ADDITION})*$`, 'u');
+// Dutch wordings that would look like a name if written with a capital ("Atelier van Gerrit
+// Dou"); detectAttributionType knows the English ones.
 const DUTCH_QUALIFIER =
-  /^(?:toegeschreven aan|atelier van|werkplaats van|kring van|omgeving van|navolger van|manier van|trant van|kopie naar|naar|mogelijk|waarschijnlijk|onbekend|anoniem)\b/i;
+  /^(?:atelier van|werkplaats van|kring van|omgeving van|navolger van|manier van|trant van|naar|mogelijk|waarschijnlijk|onbekend|anoniem)\b/i;
 
 /** The one name in a credit text that is a name and the signature marker and nothing else, or ''. */
 function signedName(text: string): string {
   const name = markedNames([text], [SIGNED, SIGNED_NL])[0] ?? '';
-  const plain = detectAttributionType(name) === 'named' && !DUTCH_QUALIFIER.test(name) && !MORE_THAN_A_NAME.test(name);
-  return plain ? name : '';
+  return ONE_NAME.test(name) && detectAttributionType(name) === 'named' && !DUTCH_QUALIFIER.test(name) ? name : '';
 }
 
 /**

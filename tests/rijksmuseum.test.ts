@@ -785,6 +785,17 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       'unknown (signed by artist)',
       'onbekend (eigenhandig gesigneerd)',
       `naar ${BOSSCHAERT} (eigenhandig gesigneerd)`,
+      `studio of ${BOSSCHAERT} (signed by artist)`,
+      `Studio of ${BOSSCHAERT} (signed by artist)`,
+      `school of ${BOSSCHAERT} (signed by artist)`,
+      `pupil of ${BOSSCHAERT} (signed by artist)`,
+      `retouched by ${BOSSCHAERT} (signed by artist)`,
+      `leerling van ${BOSSCHAERT} (eigenhandig gesigneerd)`,
+      `Atelier van ${BOSSCHAERT} (eigenhandig gesigneerd)`,
+      `${BOSSCHAERT} & Gerard Valck (signed by artist)`,
+      `${BOSSCHAERT} workshop (signed by artist)`,
+      `${BOSSCHAERT} van (signed by artist)`,
+      'Master of the Soest Altarpiece (signed by artist)',
     ])('credits nobody from a signed text that is more or less than one name: "%s"', async (content) => {
       const responses = signed();
       creditedPart(responses, ID).referred_to_by = [creditText(content)];
@@ -793,7 +804,20 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       expect(artwork.artist.attributionType).toBe('anonymous');
     });
 
-    it.each(['Johann Sadeler (I)', 'Master of the Soest Altarpiece', 'Herri met de Bles', 'Willem Hekking jr.'])(
+    it.each([
+      'Johann Sadeler (I)',
+      'Herri met de Bles',
+      'Willem Hekking jr.',
+      'Caesar Boëtius van Everdingen',
+      'Claes Jacobsz. van der Heck',
+      "Melchior d'Hondecoeter",
+      'François-Joseph Bosio',
+      'J.C. Greive',
+      'Jan Steen (van Alkmaar)',
+      'Jean Petitot (le vieux)',
+      'Ambrosius Bosschaert the Elder',
+      'Rembrandt',
+    ])(
       'credits a signed name with an addition of its own: "%s"',
       async (name) => {
         const responses = signed();
