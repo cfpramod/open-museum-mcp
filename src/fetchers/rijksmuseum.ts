@@ -84,8 +84,9 @@ function notationName(actor: Record<string, unknown>): string {
 // the wording the museum puts before the name. Rijks also uses 300435722
 // ("possibly", a weaker attribution than "attributed to"). No attribution type
 // says that without claiming more than the museum does, so it stays out of the
-// credit.
+// credit, and a role outside the credit line does not bring the plain name back.
 const ATTRIBUTION_QUALIFIERS = new Map<string, string>([['300404269', 'attributed to']]);
+const AAT_POSSIBLY = '300435722';
 
 // The short credit text a production part carries when the museum credits it
 // (AAT 300435417, "abstract note": "attributed to Adriaen Matham"). Role parts
@@ -111,7 +112,8 @@ const PERSON_URI = /^https:\/\/id\.rijksmuseum\.nl\/\d+$/;
 type Maker =
   | { kind: 'direct'; credited: boolean; uri: string; name: string }
   | { kind: 'attributed'; qualifier: string; uri: string; name: string }
-  | { kind: 'mentioned'; uri: string; name: string };
+  | { kind: 'mentioned'; uri: string; name: string }
+  | { kind: 'possibly'; uri: string; name: string };
 
 /** The names a part's credit text gives as "mentioned on object", without that marker. */
 function mentionedNames(creditTexts: Record<string, unknown>[]): string[] {
@@ -130,6 +132,7 @@ function mentionedNames(creditTexts: Record<string, unknown>[]): string[] {
  * carried_out_by directly, and, on a part the museum credits, actors attributed
  * by a mapped qualifier (produced_by.part[].assigned_by[], which names them by a
  * bare reference) or assigned without one and credited as "mentioned on object".
+ * Those assigned as "possibly" are listed too, but never credited.
  */
 function pickMakers(object: Record<string, unknown>): Maker[] {
   const produced = isObj(object.produced_by) ? object.produced_by : undefined;
@@ -149,6 +152,9 @@ function pickMakers(object: Record<string, unknown>): Maker[] {
       const actors = arr(assignment.assigned).filter(isObj);
       if (!qualifier) {
         if (classifierIds(assignment).length === 0) unqualified.push(...actors);
+        if (hasAat(assignment, AAT_POSSIBLY)) {
+          for (const actor of actors) makers.push({ kind: 'possibly', uri: str(actor.id), name: notationName(actor) });
+        }
         continue;
       }
       for (const actor of actors) {
@@ -203,7 +209,8 @@ type Credit = { name: string; kind: Maker['kind'] };
  * person credited both directly and with a qualifier is credited once: by the
  * bare name when the museum's credit line has it, as its own page does, and with
  * the qualifier when the direct credit is a role outside that line (Johann
- * Sadeler, mentioned on 200248127 as printmaker and listed as its writer).
+ * Sadeler, mentioned on 200248127 as printmaker and listed as its writer). An
+ * "anonymous" outside the credit line adds nothing beside a qualified name.
  */
 function pickCreators(object: Record<string, unknown>, personNames: ReadonlyMap<string, string>): Credit[] {
   const makers = pickMakers(object);
@@ -213,10 +220,13 @@ function pickCreators(object: Record<string, unknown>, personNames: ReadonlyMap<
   const samePerson = (a: Maker, b: Maker) => a.name === b.name || (a.uri !== '' && a.uri === b.uri);
   const plain = resolved.filter((m) => m.kind === 'direct' && m.credited);
   const qualified = resolved.filter((m) => m.kind !== 'direct');
+  const namesSomeone = qualified.some((m) => m.kind !== 'possibly');
 
   const credits: Credit[] = [];
   for (const maker of resolved) {
+    if (maker.kind === 'possibly') continue;
     if (maker.kind === 'direct') {
+      if (!maker.credited && namesSomeone && detectAttributionType(maker.name) === 'anonymous') continue;
       const outranked = !plain.some((m) => samePerson(m, maker)) && qualified.some((m) => samePerson(m, maker));
       if (outranked) continue;
     } else if (plain.some((m) => samePerson(m, maker))) {

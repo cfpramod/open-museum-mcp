@@ -393,6 +393,7 @@ describe('Rijksmuseum names "mentioned on object"', () => {
 
   const KUNIYOSHI = 'Utagawa Kuniyoshi (mentioned on object)';
   const SADELER = 'Johann Sadeler (I) (mentioned on object)';
+  const RATELBAND = 'Ratelband en J. Bouwer, De erven de weduwe J. (mentioned on object)';
   const recorded = (name: string): Responses =>
     JSON.parse(readFileSync(join(here, 'fixtures', `rijksmuseum-mentioned-${name}.json`), 'utf-8')).responses;
   const parts = (responses: Responses, id: string): any[] =>
@@ -423,6 +424,8 @@ describe('Rijksmuseum names "mentioned on object"', () => {
   for (const [fixtureName, id, credit] of [
     ['kuniyoshi', '200135019', KUNIYOSHI],
     ['sadeler', '200248127', SADELER],
+    // The museum also lists an anonymous printmaker, outside its credit line.
+    ['ratelband', '200101170', RATELBAND],
   ] as const) {
     it(`keeps the museum's wording in the record, the clearance manifest and every citation (${fixtureName})`, async () => {
       const { artwork } = await artworkOf(recorded(fixtureName), id);
@@ -513,6 +516,8 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       carried_out_by: [person('210640', 'anonymous')],
     });
     const { artwork } = await artworkOf(responses, '200135019');
+    // This one is in the museum's credit line, so it stays.
+    expect(artwork.artist.name).toBe(`${KUNIYOSHI}, anonymous`);
     expect(cite(artwork, 'caption')).toContain(KUNIYOSHI);
   });
 
@@ -537,6 +542,63 @@ describe('Rijksmuseum names "mentioned on object"', () => {
     creditedPart(responses, '200135019').assigned_by[0].classified_as = [{ id: AAT_POSSIBLY, type: 'Type' }];
     const { artwork } = await artworkOf(responses, '200135019');
     expect(artwork.artist.name).toBe('Unknown');
+  });
+
+  it('does not let an uncredited role turn a "possibly" into the plain maker', async () => {
+    const responses = recorded('sadeler');
+    const part = creditedPart(responses, '200248127');
+    part.referred_to_by = [creditText('Johann Sadeler (I) (possibly)')];
+    part.assigned_by[0].classified_as = [{ id: AAT_POSSIBLY, type: 'Type' }];
+    const { artwork } = await artworkOf(responses, '200248127');
+    expect(artwork.artist.name).toBe('Unknown');
+    expect(artwork.artist.attributionType).toBe('anonymous');
+  });
+
+  it('keeps the plain name of a "possibly" maker whom the credit line also names plainly', async () => {
+    const responses = recorded('sadeler');
+    const part = creditedPart(responses, '200248127');
+    part.referred_to_by = [creditText('Johann Sadeler (I) (possibly)')];
+    part.assigned_by[0].classified_as = [{ id: AAT_POSSIBLY, type: 'Type' }];
+    parts(responses, '200248127').push({
+      type: 'Production',
+      referred_to_by: [creditText('Johann Sadeler (I)')],
+      carried_out_by: [person('21023730', 'Johann Sadeler (I)')],
+    });
+    const { artwork } = await artworkOf(responses, '200248127');
+    expect(artwork.artist.name).toBe('Johann Sadeler (I)');
+  });
+
+  it('keeps an anonymous maker outside the credit line when nobody else is credited', async () => {
+    const responses = recorded('ratelband');
+    const part = creditedPart(responses, '200101170');
+    part.referred_to_by = [];
+    const { artwork } = await artworkOf(responses, '200101170');
+    expect(artwork.artist.name).toBe('anonymous');
+    expect(artwork.artist.attributionType).toBe('anonymous');
+  });
+
+  it('keeps every word of a lone mentioned credit', async () => {
+    const responses = recorded('kuniyoshi');
+    creditedPart(responses, '200135019').referred_to_by = [creditText('workshop of Utagawa Kuniyoshi (mentioned on object)')];
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe('workshop of Utagawa Kuniyoshi (mentioned on object)');
+  });
+
+  it.each([
+    ['one text for two people', ['Gerard Valck (mentioned on object)'], ['1', '2']],
+    ['two texts for one person', ['Gerard Valck (mentioned on object)', 'Pieter Schenk (mentioned on object)'], ['1']],
+  ])('does not tie a name to a reference that may be someone else\'s: %s', async (_case, texts, assigned) => {
+    const responses = recorded('kuniyoshi');
+    const part = creditedPart(responses, '200135019');
+    part.referred_to_by = texts.map(creditText);
+    part.assigned_by[0].assigned = assigned.map((id) => ({ id: `https://id.rijksmuseum.nl/${id}`, type: 'Person' }));
+    parts(responses, '200135019').push({
+      type: 'Production',
+      referred_to_by: [creditText('Pieter Schenk')],
+      carried_out_by: [person('1', 'Pieter Schenk')],
+    });
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe('Gerard Valck (mentioned on object), Pieter Schenk');
   });
 
   it('matches the person by reference when the credit text spells the name differently', async () => {
@@ -582,5 +644,28 @@ describe('Rijksmuseum names "mentioned on object"', () => {
     const beside = await artworkOf(several, '200135019');
     // The second credit does not fit whole, so it is left out, never shown as a bare name.
     expect(beside.artwork.artist.name).toBe('G'.repeat(170));
+  });
+
+  it('counts the comma between two credits when it checks their length', async () => {
+    for (const [length, fits] of [[200, true], [201, false]] as const) {
+      const responses = recorded('kuniyoshi');
+      const first = 'G'.repeat(length - ', '.length - KUNIYOSHI.length);
+      parts(responses, '200135019').unshift({
+        type: 'Production',
+        referred_to_by: [creditText('G')],
+        carried_out_by: [person('1', first)],
+      });
+      const { artwork } = await artworkOf(responses, '200135019');
+      expect(artwork.artist.name).toBe(fits ? `${first}, ${KUNIYOSHI}` : first);
+    }
+  });
+
+  it('cuts a single name that is too long, and does not drop it', async () => {
+    const responses = recorded('kuniyoshi');
+    creditedPart(responses, '200135019').referred_to_by = [creditText('G')];
+    creditedPart(responses, '200135019').assigned_by = [];
+    creditedPart(responses, '200135019').carried_out_by = [person('1', 'G'.repeat(250))];
+    const { artwork } = await artworkOf(responses, '200135019');
+    expect(artwork.artist.name).toBe('G'.repeat(200));
   });
 });
