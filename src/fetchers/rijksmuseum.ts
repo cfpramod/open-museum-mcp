@@ -105,6 +105,21 @@ const MENTIONED_NL = ' (vermeld op object)';
 const SIGNED = ' (signed by artist)';
 const SIGNED_NL = ' (eigenhandig gesigneerd)';
 
+type AttributionType = Artwork['artist']['attributionType'];
+
+// Qualifiers that credit someone near, or after, the artist they name. That artist did
+// not make the work, so the credit is the museum's whole text, qualifier included. The
+// text must open with the qualifier's own wording, or nobody is credited. The museum
+// also writes "attributed to workshop of" and "after design by".
+const RELATED_QUALIFIERS: { aat: string; type: AttributionType; wording: RegExp }[] = [
+  { aat: '300404274', type: 'workshop', wording: /^(?:attributed to |toegeschreven aan )?(?:workshop of|atelier van) \S/ },
+  { aat: '300404283', type: 'circle', wording: /^(?:attributed to |toegeschreven aan )?(?:circle of|omgeving van) \S/ },
+  { aat: '300404282', type: 'follower', wording: /^(?:attributed to |toegeschreven aan )?(?:follower of|navolger van) \S/ },
+  { aat: '300404288', type: 'follower', wording: /^(?:manner of|manier van) \S/ },
+  { aat: '300404287', type: 'after', wording: /^(?:copy after|kopie naar) \S/ },
+  { aat: '300404286', type: 'after', wording: /^(?:after|naar) \S/ },
+];
+
 // Person records fetched per object. No record in a live sample of 376 needed
 // more than one; the cap bounds what an upstream record can make us fetch.
 const PERSON_FETCH_CAP = 6;
@@ -117,18 +132,47 @@ type Maker =
   | { kind: 'direct'; credited: boolean; signed: boolean; uri: string; name: string }
   | { kind: 'attributed'; qualifier: string; uri: string; name: string }
   | { kind: 'mentioned'; uri: string; name: string }
+  | { kind: 'related'; type: AttributionType; uri: string; name: string }
   | { kind: 'possibly'; uri: string; name: string };
 
-/** The names a part's credit text gives with one of these markers, without the marker. */
-function markedNames(creditTexts: Record<string, unknown>[], markers: string[]): string[] {
+/** A part's credit texts, in English where the museum has it. */
+function creditLines(creditTexts: Record<string, unknown>[]): string[] {
   const inEnglish = (t: Record<string, unknown>) => arr(t.language).filter(isObj).some((l) => str(l.id).includes(AAT_LANG_EN));
   const english = creditTexts.filter(inEnglish);
-  const names = (english.length ? english : creditTexts).map((t) => {
-    const text = str(t.content).trimEnd();
-    const marker = markers.find((m) => text.endsWith(m));
-    return marker ? text.slice(0, -marker.length).trim() : '';
+  return [...new Set((english.length ? english : creditTexts).map((t) => str(t.content).trim()))];
+}
+
+/** The names these credit lines give with one of the markers, without the marker. */
+function markedNames(lines: string[], markers: string[]): string[] {
+  const names = lines.map((line) => {
+    const marker = markers.find((m) => line.endsWith(m));
+    return marker ? line.slice(0, -marker.length).trim() : '';
   });
   return [...new Set(names.filter(Boolean))];
+}
+
+/**
+ * The artists an assignment names as the source of a related credit: the influence
+ * on the work itself, or on the group (a workshop, a circle) that made it.
+ */
+function relatedArtists(assignment: Record<string, unknown>): Record<string, unknown>[] {
+  const assigned = arr(assignment.assigned).filter(isObj);
+  if (str(assignment.assigned_property) === 'influenced_by') return assigned;
+  return assigned.flatMap((group) => (isObj(group.formed_by) ? arr(group.formed_by.influenced_by).filter(isObj) : []));
+}
+
+/** The credits a part gives by a related qualifier, each the museum's whole text. */
+function relatedMakers(carrier: Record<string, unknown>, lines: string[]): Maker[] {
+  const assignments = arr(carrier.assigned_by)
+    .filter(isObj)
+    .filter((a) => ['carried_out_by', 'influenced_by'].includes(str(a.assigned_property)) && !hasAat(a, AAT_POSSIBLY));
+  return RELATED_QUALIFIERS.flatMap(({ aat, type, wording }) => {
+    const artists = assignments.filter((a) => hasAat(a, aat)).flatMap(relatedArtists);
+    const names = artists.length ? lines.filter((line) => wording.test(line)) : [];
+    // As for a marked name, the reference is only known to be theirs when both are single.
+    const uri = names.length === 1 && artists.length === 1 ? str(artists[0].id) : '';
+    return names.map((name) => ({ kind: 'related' as const, type, uri, name }));
+  });
 }
 
 /**
@@ -136,7 +180,8 @@ function markedNames(creditTexts: Record<string, unknown>[], markers: string[]):
  * carried_out_by directly, and, on a part the museum credits, actors attributed
  * by a mapped qualifier (produced_by.part[].assigned_by[], which names them by a
  * bare reference) or assigned without one and credited as "signed by artist",
- * which is a direct credit, or as "mentioned on object".
+ * which is a direct credit, or as "mentioned on object", and credits to someone
+ * near or after an artist ("workshop of", "copy after").
  * Those assigned as "possibly" are listed too, but never credited.
  */
 function pickMakers(object: Record<string, unknown>): Maker[] {
@@ -150,6 +195,9 @@ function pickMakers(object: Record<string, unknown>): Maker[] {
       makers.push({ kind: 'direct', credited, signed: false, uri: str(actor.id), name: notationName(actor) });
     }
     if (!credited) continue;
+    const lines = creditLines(creditTexts);
+    const related = relatedMakers(carrier, lines);
+    makers.push(...related);
     const unqualified: Record<string, unknown>[] = [];
     for (const assignment of arr(carrier.assigned_by).filter(isObj)) {
       if (str(assignment.assigned_property) !== 'carried_out_by') continue;
@@ -167,8 +215,9 @@ function pickMakers(object: Record<string, unknown>): Maker[] {
       }
     }
     if (unqualified.length === 0) continue;
-    const signed = markedNames(creditTexts, [SIGNED, SIGNED_NL]);
-    const mentioned = markedNames(creditTexts, [MENTIONED, MENTIONED_NL]);
+    const ownLines = lines.filter((line) => !related.some((m) => m.name === line));
+    const signed = markedNames(ownLines, [SIGNED, SIGNED_NL]);
+    const mentioned = markedNames(ownLines, [MENTIONED, MENTIONED_NL]);
     // The text names the person; the reference is only known to be theirs when both are single.
     const uri = signed.length + mentioned.length === 1 && unqualified.length === 1 ? str(unqualified[0].id) : '';
     for (const name of signed) makers.push({ kind: 'direct', credited, signed: true, uri, name });
@@ -209,7 +258,7 @@ async function fetchPersonName(uri: string): Promise<string> {
   }
 }
 
-type Credit = { name: string; kind: Maker['kind'] };
+type Credit = { name: string; kind: Maker['kind']; type?: AttributionType };
 
 /**
  * Credit names in the museum's order, a qualified one carrying its qualifier. A
@@ -218,6 +267,7 @@ type Credit = { name: string; kind: Maker['kind'] };
  * the qualifier when the direct credit is a role outside that line (Johann
  * Sadeler, mentioned on 200248127 as printmaker and listed as its writer). An
  * "anonymous" outside the credit line adds nothing beside a qualified or signed name.
+ * A workshop or a copyist is not the artist named, so a credit line with both keeps both.
  */
 function pickCreators(object: Record<string, unknown>, personNames: ReadonlyMap<string, string>): Credit[] {
   const makers = pickMakers(object);
@@ -238,11 +288,11 @@ function pickCreators(object: Record<string, unknown>, personNames: ReadonlyMap<
       if (outranked) continue;
       // A signed name is the credit text's, which can spell it differently from a role.
       if (!maker.credited && plain.some((m) => m.signed && samePerson(m, maker))) continue;
-    } else if (plain.some((m) => samePerson(m, maker))) {
+    } else if (maker.kind !== 'related' && plain.some((m) => samePerson(m, maker))) {
       continue;
     }
     const name = creditName(maker);
-    if (!credits.some((c) => c.name === name)) credits.push({ name, kind: maker.kind });
+    if (!credits.some((c) => c.name === name)) credits.push({ name, kind: maker.kind, type: maker.kind === 'related' ? maker.type : undefined });
   }
   return wholeCreditsWithin(credits, ARTIST_NAME_MAX);
 }
@@ -269,15 +319,18 @@ function wholeCreditsWithin(credits: Credit[], max: number): Credit[] {
 /**
  * The work's attribution type. A maker credited directly types the work, and each
  * qualified name beside it keeps its qualifier in the credit text. Without one,
- * the work is attributed when any maker is, and 'named' when the museum only
+ * the work is attributed when any maker is, then takes the type of the first credit
+ * such as "workshop of", and is 'named' when the museum only
  * mentions a name: a name is given, and its marker says what it means. Typing it
  * 'anonymous' would make citations deny a name the museum prints.
  */
-function creditType(credits: Credit[]): Artwork['artist']['attributionType'] {
+function creditType(credits: Credit[]): AttributionType {
   const direct = credits.filter((c) => c.kind === 'direct').map((c) => c.name);
   const directType = detectAttributionType(direct.join(', '));
   if (directType !== 'anonymous') return directType;
   if (credits.some((c) => c.kind === 'attributed')) return 'attributed';
+  const related = credits.find((c) => c.type)?.type;
+  if (related) return related;
   if (credits.some((c) => c.kind === 'mentioned')) return 'named';
   return directType;
 }
@@ -533,8 +586,9 @@ export const rijksmuseumFetcher: Fetcher = {
     const artistRaw = creators.join(', ').slice(0, ARTIST_NAME_MAX);
     // A lone attributed maker reads as the bare name with attributionType
     // 'attributed'; beside other makers, each qualifier stays with its own name.
-    // A mentioned name is the museum's own text and stays as it is.
-    const verbatim = creators.length > 1 || credits[0]?.kind === 'mentioned';
+    // A mentioned name and a credit such as "workshop of" are the museum's own text
+    // and stay as they are.
+    const verbatim = creators.length > 1 || credits[0]?.kind === 'mentioned' || credits[0]?.kind === 'related';
     const artistName = verbatim ? artistRaw : cleanArtistName(artistRaw);
     const { yearStart, yearEnd, display } = pickYears(object);
     const displayDate = display || parseAndFormat(yearStart, yearEnd);
