@@ -211,6 +211,10 @@ const LATER_MAKER =
 function laterMaker(line: string): number {
   let depth = 0;
   let read = 0;
+  // The first maker with only a nationality in their bracket, as long as no years follow
+  // that could go back to the maker of this line, and how far the line is read for those.
+  let undated = -1;
+  let datesFrom = 0;
   for (const match of line.matchAll(LATER_MAKER)) {
     for (; read < match.index; read++) depth += line[read] === '(' ? 1 : line[read] === ')' ? -1 : 0;
     if (depth !== 0) continue;
@@ -218,13 +222,19 @@ function laterMaker(line: string): number {
     // "French or Northern Italian (17th century)" goes on about the first maker.
     const first = name.toLowerCase().split(/[\s,;]+/).find((w) => !NATIONALITY_QUALIFIERS.has(w)) ?? '';
     if (NATIONALITIES.has(first)) continue;
-    if (/\d/.test(bracket)) return match.index;
-    // "active in Rome and Paris (France), 1700-1750" names a place, and "worked with
-    // Rubens (Flemish), 1600-1650" goes back to the first maker's years.
-    const rest = line.indexOf(')', match.index);
-    if (nationalityIn(bracket.split(',')[0].trim()) !== undefined && !/\d/.test(line.slice(rest))) return match.index;
+    // "worked with Rubens (Flemish), 1600-1650" goes back to the first maker's years.
+    if (undated >= 0) {
+      if (/\d/.test(line.slice(datesFrom, match.index))) undated = -1;
+      datesFrom = match.index;
+    }
+    if (/\d/.test(bracket)) return undated >= 0 ? undated : match.index;
+    // "active in Rome and Paris (France), 1700-1750" names a place.
+    if (undated < 0 && nationalityIn(bracket.split(',')[0].trim()) !== undefined) {
+      undated = match.index;
+      datesFrom = match.index;
+    }
   }
-  return -1;
+  return undated >= 0 && !/\d/.test(line.slice(datesFrom)) ? undated : -1;
 }
 
 // How much of the line below a name gives that maker's facts: "Dutch, 1565–1629". A
@@ -464,24 +474,38 @@ const CONTRACTED = new Map([
   ['marcantonio', ['marco', 'antonio']],
 ]);
 
-// The words of a text that may be names: capitalised, and no role or generation.
-function properNames(s: string): Set<string> {
+// Lowercase words of a title that are no name: "Jacopo Palma, called il Vecchio".
+const TITLE_CONNECTIVES = new Set(
+  (
+    'baron born called comte d dal dall dalla dei del dell della delle den e en et family fils firm il jeune le per pere ' +
+    'peoples s ten ter und with y'
+  ).split(' '),
+);
+
+// The words of a text that may be names, and no role or generation. A credit also holds
+// other words, so there a name is capitalised; a title may be written "pieter Smith".
+function properNames(s: string, isTitle = false): Set<string> {
   // "Shun'ei" is one name, and not short for "Shunsho".
   const whole = s.replace(/(?<=\p{Ll}\p{Ll})['’](?=\p{Ll}{2})/gu, '');
-  const capitalised = (whole.match(/[\p{L}\p{M}\d]+/gu) ?? []).filter((w) => /^\p{Lu}/u.test(w)).join(' ');
-  const words = [...nameWords(capitalised)].flatMap((w) => CONTRACTED.get(w) ?? [w]);
+  // "Eung-won" and "Prud'hon" are cut in two; only their first half stands for the name.
+  const lowercase = isTitle ? (whole.match(/(?<![\p{L}\p{M}\d'’-])\p{Ll}[\p{L}\p{M}\d]*/gu) ?? []) : [];
+  const capitalised = (whole.match(/[\p{L}\p{M}\d]+/gu) ?? []).filter((w) => /^\p{Lu}/u.test(w));
+  const words = [
+    ...nameWords(capitalised.join(' ')),
+    ...[...nameWords(lowercase.join(' '))].filter((w) => !TITLE_CONNECTIVES.has(w)),
+  ].flatMap((w) => CONTRACTED.get(w) ?? [w]);
   return new Set(words.filter((w) => !ROLES.has(w) && !NOT_A_NAME.has(w) && !GENERATIONS.includes(w)));
 }
 
 const sameWords = (a: Set<string>, b: Set<string>): boolean => a.size === b.size && [...a].every((w) => b.has(w));
 
-const [SAME_PAIRS, OTHER_PAIRS] = [SAME_MAKER, OTHER_MAKER].map((pairs) => pairs.map((pair) => pair.map(properNames)));
+const [SAME_PAIRS, OTHER_PAIRS] = [SAME_MAKER, OTHER_MAKER].map((pairs) => pairs.map((pair) => pair.map((name) => properNames(name))));
 
 // The names of a title, with those its maker also has and those of a known other maker.
 type Titled = { names: Set<string>; same: Set<string>[]; other: Set<string>[] };
 
 function titledNames(artistTitle: string): Titled {
-  const names = properNames(artistTitle);
+  const names = properNames(artistTitle, true);
   const partners = (pairs: Set<string>[][]): Set<string>[] =>
     pairs.flatMap(([a, b]) => (sameWords(a, names) ? [b] : sameWords(b, names) ? [a] : []));
   return { names, same: partners(SAME_PAIRS), other: partners(OTHER_PAIRS) };
@@ -500,7 +524,7 @@ function editDistance(a: string, b: string): number {
 }
 
 // "Philips" and "Philip", "A." and "Adolphe", "Jan" and "Johannes", "Adolph" and "Adolf",
-// "Mytens" and "Mijtens", "Vanloo" and "Loo" (of "van Loo"), "Iwasa" and "Isawa".
+// "Mytens" and "Mijtens", "Vanloo" and "Loo" (of "van Loo"), "Vandermeer" and "Meer", "Iwasa" and "Isawa".
 function sameName(a: string, b: string): boolean {
   if (GIVEN_NAMES.some((names) => names.has(a) && names.has(b))) return true;
   const [short, long] = [a, b]
@@ -508,7 +532,7 @@ function sameName(a: string, b: string): boolean {
     .sort((x, y) => x.length - y.length);
   if (long.length > 30) return false;
   if (long.startsWith(short) && short.length !== 2) return true;
-  if (long.endsWith(short) && /^(?:van|de|du|la|le|ter)$/.test(long.slice(0, -short.length))) return true;
+  if (long.endsWith(short) && /^(?:van(?:de[nr]?)?|de(?:la)?|du|la|le|ter)$/.test(long.slice(0, -short.length))) return true;
   if ([...short].sort().join('') === [...long].sort().join('')) return true;
   return short.length > 3 && editDistance(short, long) <= (short.length < 7 ? 1 : 2);
 }
@@ -588,9 +612,13 @@ function namesSameMaker(credit: string, artistTitle: string): boolean {
   }
   // Each partner by a word of their own. "Johannes and Lucas van Doetecum", "Anna Maria
   // and Jan van der Berg" and "John Smith & Jane Smith" share a surname, which names neither.
+  // It does name the second of "John Smith & John Jones", who has no other word of their own.
   const surname = second.length > 1 ? [...second].reverse().find((w) => !GENERATIONS.includes(w)) : undefined;
-  const names = (partner: string[], other: Set<string>): boolean =>
-    partner.some((w) => credited.has(w) && !other.has(w) && w !== surname);
+  const names = (partner: string[], other: Set<string>): boolean => {
+    const own = partner.filter((w) => !other.has(w));
+    const given = own.filter((w) => w !== surname);
+    return (given.length > 0 ? given : own).some((w) => credited.has(w));
+  };
   return names(first, new Set(second)) && names(second, new Set(first));
 }
 

@@ -16,9 +16,10 @@ const NUMERIC_INDEX = new Set([
 ]);
 
 function variableLookups(source: string): string[] {
-  // A key that is only a number or a quoted text is fixed. An empty bracket is a type.
+  // A key that is only a number or a quoted text is fixed. An empty bracket is a type,
+  // and so is `typeof LIST[number]`. A line comment is not code; "https://" opens none.
   const reads = source.matchAll(
-    /\b[A-Z][A-Z0-9_]+\s*!?\s*(?:\?\.)?\s*\[(?!\s*(?:\d+|'[^']*'|"[^"]*")?\s*\])[^\]]+\](?!\s*=(?!=))/g,
+    /(?<!(?:^|\s)\/\/.*)\b(?!(?<=\btypeof\s+)[A-Z0-9_]+\s*\[\s*number\s*\])[A-Z][A-Z0-9_]+\s*!?\s*(?:\?\.)?\s*\[(?!\s*(?:\d+|'[^']*'|"[^"]*")?\s*\])[^\]]+\](?!\s*=(?!=))/gm,
   );
   return [...reads].map(([read]) => read);
 }
@@ -32,6 +33,12 @@ it('recognises a lookup by a variable, and nothing else', () => {
   expect(variableLookups("LICENSES['cc' + key]; LICENSES[`cc${key}`]")).toHaveLength(2);
   expect(variableLookups('LIST[ 0]; LIST[0 ]; NAMES[ "a" ]; NAMES[\'a]b\']')).toEqual([]);
   expect(variableLookups('LIST[number]')).toEqual(['LIST[number]']);
+  // A name that ends a line comment is not read by the bracket on the next line.
+  expect(variableLookups('// NAMES\n[code].forEach(f); x = 1; // see NAMES\n[code].map(f)')).toEqual([]);
+  expect(variableLookups("get('https://x.org', NAMES[code]); // a table\nLICENSES[type]")).toEqual(['NAMES[code]', 'LICENSES[type]']);
+  // A type, unlike the kind of value a table holds.
+  expect(variableLookups('type Entry = typeof LIST[number]; type E = typeof LIST [ number ];')).toEqual([]);
+  expect(variableLookups('if (typeof NAMES[code] === x) {}')).toEqual(['NAMES[code]']);
 });
 
 it('reads no constant table by a variable key outside ownValue', () => {

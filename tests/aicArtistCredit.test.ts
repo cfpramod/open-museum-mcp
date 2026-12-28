@@ -836,7 +836,7 @@ describe('AIC credits: a later maker on the line below a name', () => {
   ])('takes no place, remark or nationality for a later maker: %s', (line, nationality, lifespan) => {
     const facts = factsOf(`Jane Doe\n${line}`, 'Jane Doe');
     expect(facts.nationality?.startsWith(nationality)).toBe(true);
-    if (lifespan) expect(facts.lifespan).toBe(lifespan);
+    expect(facts.lifespan).toBe(lifespan);
   });
 
   it.each(['French or Italian', 'French or Northern Italian'])('reads the century of an unknown maker after "%s" (aic:81823)', (words) => {
@@ -984,7 +984,69 @@ describe('AIC credits: another maker who shares a name', () => {
   ])('still matches another spelling or name of the same maker: %s', (display, title, lifespan) => {
     const facts = factsOf(display, title);
     expect(facts.nationality).toBeDefined();
-    if (lifespan) expect(facts.lifespan).toBe(lifespan);
+    expect(facts.lifespan).toBe(lifespan);
+  });
+
+  it.each([
+    ['Jan Smith (Dutch, 1600-1650)', 'pieter Smith'],
+    ['Pieter Smith (Dutch, 1600-1650)', 'jan Smith'],
+    ['Jan Smith (Dutch, 1600-1650)', 'Pieter Smith'],
+    ['Pieter Jones (Dutch, 1600-1650)', 'Pieter smith'],
+    ['Jan Smith (Dutch, 1600-1650)', 'pieter smith'],
+  ])('gives no facts of another maker, however the title is capitalised: %s, titled %s', (display, title) => {
+    expect(factsOf(display, title)).toEqual(none);
+  });
+
+  it.each([
+    ['Jan Smith (Dutch, 1600-1650)', 'jan Smith'],
+    ['Jan Smith (Dutch, 1600-1650)', 'jan smith'],
+    ['F. P. S. Gérard (Dutch, 1600-1650)', 'baron François Pascal Simon Gérard'],
+    ['Palma Vecchio, Jacopo (Dutch, 1600-1650)', 'Jacopo Palma, called il Vecchio'],
+    ['Francisco Goya Maria (Dutch, 1600-1650)', 'Francisco Goya y'],
+    ["Kim Eungwon Lee (Dutch, 1600-1650)", 'Kim Eung-won'],
+    // "van der" written apart and as part of the name, both ways round.
+    ['Jan van der Meer (Dutch, 1600-1650)', 'Jan Vandermeer'],
+    ['Jan Vandermeer (Dutch, 1600-1650)', 'Jan van der Meer'],
+    ['Jan van den Berg (Dutch, 1600-1650)', 'Jan Vandenberg'],
+    ['Jan van de Velde (Dutch, 1600-1650)', 'Jan Vandevelde'],
+    ['Jan de la Croix (Dutch, 1600-1650)', 'Jan Delacroix'],
+  ])('still matches the same maker: %s, titled %s', (display, title) => {
+    expect(factsOf(display, title)).toEqual({ nationality: 'Dutch', lifespan: '1600-1650' });
+  });
+
+  it('knows partners who share a given name by their surnames', () => {
+    const title = 'John Smith & John Jones';
+    expect(factsOf('John Smith, John Jones (American, 1800-1850)', title).lifespan).toBe('1800-1850');
+    expect(factsOf('John Smith (American, 1800-1850)', title).lifespan).toBeUndefined();
+    expect(factsOf('John Jones (American, 1800-1850)', title).lifespan).toBeUndefined();
+    expect(factsOf('Jan van Doetecum (Dutch, 1530-1605)', 'Jan and Jan van Doetecum').lifespan).toBeUndefined();
+  });
+
+  it.each([
+    // The years in Amy Jones's bracket are hers, so John Smith is a later maker as well.
+    ['French, 1700-1750; after John Smith (English); after Amy Jones (German, 1600-1650)', '1700-1750', 'English', undefined],
+    ['French, 1700-1750; after John Smith (English); after Bob Roe (Irish); after Amy Jones (German, 1600-1650)', '1700-1750', 'English', undefined],
+    ['French, 1700-1750; after John Smith (English)', '1700-1750', 'English', undefined],
+  ])('ends the first maker\'s facts before later makers: %s', (line, life, nationality, lifespan) => {
+    const display = `Jane Doe\n${line}`;
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan: life });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality, lifespan });
+    if (line.includes('Amy')) expect(factsOf(display, 'Amy Jones')).toEqual({ nationality: 'German', lifespan: '1600-1650' });
+    if (line.includes('Bob')) expect(factsOf(display, 'Bob Roe')).toEqual({ nationality: 'Irish', lifespan: undefined });
+  });
+
+  it.each([
+    'Dutch, worked with Rubens (Flemish) and with Bol (Dutch), 1600-1650',
+    'Dutch, worked with Rubens (Flemish), 1600-1650, after Amy Jones (German, 1500-1550)',
+  ])('goes back to the first maker for years outside every bracket: %s', (line) => {
+    expect(factsOf(`Jane Doe\n${line}`, 'Jane Doe')).toEqual({ nationality: 'Dutch', lifespan: '1600-1650' });
+  });
+
+  it('stays quick on a line that names many makers without dates', () => {
+    const line = `French, 1700-1750${'; after John Smith (English)'.repeat(40_000)}; 1900`;
+    const started = performance.now();
+    artistOf(`Jane Doe\n${line}`, 'Jane Doe');
+    expect(performance.now() - started).toBeLessThan(3_000);
   });
 
   it('stays quick on many credits and many names', () => {
