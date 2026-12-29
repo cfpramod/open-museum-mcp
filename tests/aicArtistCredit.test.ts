@@ -798,3 +798,277 @@ describe('AIC credits: whose name it is', () => {
     expect(performance.now() - started).toBeLessThan(4_000);
   });
 });
+
+describe('AIC credits: a later maker on the line below a name', () => {
+  const factsOf = (display: string, title: string) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    return { nationality, lifespan };
+  };
+
+  it.each(
+    ['after a design by', 'after designs by', 'after a painting by', 'from a drawing by', 'and later by'].flatMap((words) =>
+      ['; ', ' ', ', '].map((separator) => [separator + words]),
+    ),
+  )('gives both makers their own facts around "%s"', (words) => {
+    const display = `Jane Doe\nFrench, 1700-1750${words} John Smith (English, 1600-1650)`;
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan: '1700-1750' });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality: 'English', lifespan: '1600-1650' });
+  });
+
+  it('ends the first maker\'s facts at a later maker who has a nationality only', () => {
+    const display = 'Jane Doe\nFrench, 1700-1750; after John Smith (English)';
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan: '1700-1750' });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality: 'English', lifespan: undefined });
+  });
+
+  it('ends the first maker\'s facts at a later maker who has years only', () => {
+    const display = 'Jane Doe\nFrench, 1700-1750; after John Smith (1600-1650)';
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan: '1700-1750' });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality: undefined, lifespan: '1600-1650' });
+  });
+
+  it.each([
+    ['Dutch, active in Rome and Paris (France), 1700-1750', 'Dutch', '1700-1750'],
+    ['Dutch, worked with Rubens (Flemish), 1600-1650', 'Dutch', '1600-1650'],
+    ['French or Italian (Florence), 1700-1750', 'French or Italian (Florence)', '1700-1750'],
+    ['French or Northern Italian (Florence), 1700-1750', 'French or Northern Italian (Florence)', '1700-1750'],
+    ['Dutch, 1600-1650 (worked with Piet Bol (Haarlem))', 'Dutch', undefined],
+  ])('takes no place, remark or nationality for a later maker: %s', (line, nationality, lifespan) => {
+    const facts = factsOf(`Jane Doe\n${line}`, 'Jane Doe');
+    expect(facts.nationality?.startsWith(nationality)).toBe(true);
+    expect(facts.lifespan).toBe(lifespan);
+  });
+
+  it.each(['French or Italian', 'French or Northern Italian'])('reads the century of an unknown maker after "%s" (aic:81823)', (words) => {
+    expect(factsOf(`Unknown artist\n${words} (17th century)`, 'French School').lifespan).toBe('17th century');
+  });
+
+  it('reads a life that is still open', () => {
+    expect(factsOf('Jane Doe (Irish, 1900-living)', 'Jane Doe').lifespan).toBe('1900-living');
+    expect(factsOf('Jane Doe (Irish, 1900-present)', 'Jane Doe').lifespan).toBe('1900-present');
+  });
+
+  it('takes a month without a day or year for a second person', () => {
+    expect(factsOf('Jane Doe (French, 1800–May)', 'Jane Doe').lifespan).toBeUndefined();
+  });
+
+  it.each([
+    ['German born American', 'German born American'],
+    ['Dutch and later American', 'Dutch and later American'],
+    ['American born Germany', 'American'],
+    ['Dutch draftsman and printmaker', 'Dutch'],
+    ['Chinese for the European market', 'Chinese'],
+  ])('keeps a second nationality, and only that: %s', (words, nationality) => {
+    expect(factsOf(`Jane Doe (${words}, 1700-1750)`, 'Jane Doe')).toEqual({ nationality, lifespan: '1700-1750' });
+  });
+});
+
+describe('AIC credits: another maker who shares a name', () => {
+  const factsOf = (display: string, title: string) => {
+    const { nationality, lifespan } = artistOf(display, title);
+    return { nationality, lifespan };
+  };
+  const none = { nationality: undefined, lifespan: undefined };
+
+  it('does not give a pair the life of a first partner with two given names', () => {
+    const title = 'Anna Maria and Jan van der Berg';
+    expect(factsOf('Anna Maria van der Berg (Dutch, 1600-1650)', title).lifespan).toBeUndefined();
+    expect(factsOf('Jan van der Berg (Dutch, 1600-1650)', title).lifespan).toBeUndefined();
+    expect(factsOf(`${title} (Dutch, 1600-1650)`, title).lifespan).toBe('1600-1650');
+  });
+
+  it('keeps the years of a pair with one surname when the credit names both', () => {
+    expect(factsOf('John Smith, Jane Smith (American, 1800-1850)', 'Smith & Smith').lifespan).toBe('1800-1850');
+    expect(factsOf('John Smith (American, 1800-1850)', 'Smith & Smith').lifespan).toBeUndefined();
+  });
+
+  it.each([
+    'Formerly attributed to', 'Factory of', 'Firm of', 'Office of', 'Shop of', 'Atelier of', 'Family of',
+    'Associate of', 'Foundry of', 'Copy after',
+  ])('does not match "%s" one artist with the same words before another', (words) => {
+    expect(factsOf(`${words} Jane Doe\nFrench, 1700-1750`, `${words} John Smith`)).toEqual(none);
+    expect(factsOf(`${words} Jane Doe (French, 1700-1750)`, `${words} John Smith`)).toEqual(none);
+    expect(factsOf(`${words} Jane Doe (French, 1700-1750)`, `${words} Jane Doe`).nationality).toBe('French');
+  });
+
+  it.each([
+    ['aic:89859', 'Charles Williams (English, active 1797-1830)\npublished by John Walker (active, 1789 - 1813)', 'Charles Knight'],
+    ['aic:31467', 'After an engraving by John Hall (English, 1739–1797), after a painting by Benjamin West (American, 1738–1826) \nEngland', 'John Boydell'],
+    ['aic:152452', 'Jan Wierix\nFlemish, 1549-c. 1620', 'Hieronymous Wierix'],
+    ['aic:197085', 'Katsukawa Shuntei\nJapanese, 1770-1824', 'Katsukawa Shunsho'],
+    ['aic:13261', 'Katsukawa Shunsho 勝川 春章\nJapanese, 1726-1792', 'Katsukawa Shunchô'],
+    ['aic:81338', 'Yanagawa Shigenobu\nJapanese, 1787–1832', 'Utagawa Hiroshige II (Shigenobu)'],
+    ['aic:71498', 'Jesse Hart (American, 1814-1894)\nWilmington, Clinton County, Ohio, United States', 'James McDougal Hart'],
+    ['aic:41406', 'Gabriel Jacques de Saint-Aubin (French, 1724-1780)\nprobably after Charles Nicolas Cochin I (French, 1688-1754)', 'Augustin de Saint-Aubin'],
+    ['aic:43684', 'Pierre Drevet (French, 1663-1738)\nafter Hyacinthe Rigaud (French, 1659-1743)', 'Pierre-Imbert Drevet'],
+    ['aic:221704', 'Johann Heinrich Wilhelm Tischbein\nGerman, 1751-1829', 'Johann Heinrich Tischbein, II'],
+    ['aic:74843', 'Workshop of Jan Emens Mennicken\n(Flemish, active 1568-94)', 'Workshop of Jan Baldems Menniken'],
+    ['aic:90068', 'Isaac Robert Cruikshank (English, 1789-1856)\npublished by J. Sidebotham (English, active 1802-1820)', 'Isaac Cruikshank'],
+    ['aic:112182', 'Recto by Thomas Barter (English, 1769-1847)\nVerso by Thomas Jones Barker (English, 1815-1882)', 'Thomas Barker'],
+    ['aic:36827', 'Germany, Dresden\nGottlob Samuel Mohn (German, 1789-1825)', 'Samuel Mohn'],
+    ['aic:75700', 'Samuel Field McIntire (American, 1780–1819)', 'Samuel McIntire'],
+    ['aic:4740', 'Elisha Ryan (Irish, born 1837/38)\nIreland', 'Eliza Ryan'],
+    ['aic:92238', 'Possibly made by Adam Schuster\nGerman, active 18th century', 'Adam Schuyler'],
+    ['a name of two letters is not short for a longer one', 'Wang Lixin (Chinese, 1700-1750)', 'Wang Li'],
+  ])('gives no facts of a namesake or relative (%s)', (_id, display, title) => {
+    expect(factsOf(display, title)).toEqual(none);
+  });
+
+  it.each([
+    ['aic:188965', 'Anne-Louis Girodet de Roucy-Trioson\nFrench, 1767-1824', 'Anne-Louis Girodet de Roussy-Trioson', 'French', '1767-1824'],
+    ['aic:11649', 'Benjamin Arlaud (Swiss, died 1719)', 'Benoît Arlaud', 'Swiss', undefined],
+    ['aic:61044', 'Godfried Schalcken\nDutch, 1643-1706', 'Cottfried Schalcken', 'Dutch', '1643-1706'],
+    ['aic:149566', 'Fitz Hugh Lane (American, 1804-1865)\npublished by Thayer\'s Lithography', 'Fitz Henry Lane', 'American', '1804-1865'],
+    ['aic:265940', 'Attributed to Girolamo Faccioli (Italian, active by 1527/30–died 1574)\nafter Domenico Giunti (Italian, 1505-1560)', 'Girolamo Fagiuoli', 'Italian', undefined],
+    ['aic:55017', 'after Girolamo da Treviso the Younger\nItalian, 1497-1544', 'Girolamo Pennacchi, the Younger', 'Italian', '1497-1544'],
+    ['aic:26804', 'Jan Thomas\nFlemish, 1617-1673', 'Han Thomas', 'Flemish', '1617-1673'],
+    ['aic:95705', 'Henry Price Bone (English, 1779-1855)\nor Charles Leslie (English, active, 1835-1863)', 'Henry Pierce Bone', 'English', '1779-1855'],
+    ['aic:114218', 'Hans Conrad Gyger\nSwiss, 1599-1674', 'John Conrad Geiger', 'Swiss', '1599-1674'],
+    ['aic:55052', 'Jean-Antoine Julien\nFrench, 1736-1799', 'Julien de Parme', 'French', '1736-1799'],
+    ['aic:36440', 'Keisen Eisen\nJapanese, 1790-1848', 'Keisai Eisen', 'Japanese', '1790-1848'],
+    ['aic:85061', 'Lazzo Tavarone (Italian, 1556-1641)\nor Andrea Lilio (Italian, 1555-1642)', 'Lazzaro Tavarone', 'Italian', '1556-1641'],
+    ['aic:81661', 'Livio Mehus\nFlemish, c. 1630-1691', 'Lieven Mehus', 'Flemish', 'c. 1630-1691'],
+    ['aic:140638', 'Giovanni Marco Pitteri (Italian, 1702-1786)\nGiovanni Battista Piazzetta (Italian, 1682-1754)', 'Marco Alvise Pitteri', 'Italian', '1702-1786'],
+    ['aic:157057', 'Auguste Mestral\nFrench, 1812–1884', 'O. Mestral', 'French', '1812–1884'],
+    ['aic:42830', 'Suzuki Kiichi \nJapanese, 1796-1858', 'Suzuki Kiitsu', 'Japanese', '1796-1858'],
+    ['aic:154082', 'Ochiai Yoshiiku\nJapanese, 1833-1904', 'Utagawa Yoshiiku', 'Japanese', '1833-1904'],
+  ])('knows a maker under two names or a misspelt one (%s)', (_id, display, title, nationality, lifespan) => {
+    expect(factsOf(display, title)).toEqual({ nationality, lifespan });
+  });
+
+  it.each([
+    ['Utagawa Kunisada', 'Utagawa Kunimasa'],
+    ['Utagawa Yoshikazu', 'Utagawa Yoshikata'],
+    ['Torii Kiyonaga', 'Torii Kiyomasa'],
+    ['Torii Kiyomasu', 'Torii Kiyomasa'],
+    ['Katsukawa Shunkô', 'Katsukawa Shunjô'],
+    ['Katsukawa Shunsen', 'Katsukawa Shunzan'],
+    ["Katsukawa Shun'ei", 'Katsukawa Shuntei'],
+    ['Katsukawa Shun’ei', 'Katsukawa Shunsho'],
+    ["Katsukawa Shun'ei", 'Katsukawa Shunsho'],
+    ['Kanô Naonobu', 'Kano Naganobu'],
+  ])('keeps two Japanese artists with nearly the same name apart: %s and %s', (a, b) => {
+    expect(factsOf(`${a}\nJapanese, 1750-1800`, b)).toEqual(none);
+    expect(factsOf(`${b}\nJapanese, 1750-1800`, a)).toEqual(none);
+    expect(factsOf(`${a}\nJapanese, 1750-1800`, a).lifespan).toBe('1750-1800');
+  });
+
+  it.each([
+    ['James Gillray (English, 1757-1815)\npublished by Hannah Humphrey (English, c. 1745-1818)', 'Gillian James', '1757-1815'],
+    ['Agostino Veneziano (Italian, active 1514–1536)\nafter Raffaello Sanzio, called Raphael (Italian, 1483-1520)', 'Agostino dei Musi', undefined],
+    ['Possibly Johann von Aachen\nGerman, 1552-1616', 'Hans von Aachen', '1552-1616'],
+    ['A. Braun (French, 1811-1877)', 'Adolphe Braun', '1811-1877'],
+    ['Louis Henri Sullivan (American, 1856-1924)\nGeorge Grant Elmslie (American, born Scotland, 1869-1952)', 'Louis H. Sullivan', '1856-1924'],
+    ['Andrew J. Russell\nAmerican, 1830-1902', 'Andrew Joseph Russell', '1830-1902'],
+    ['New London Glassworks\nAmerican, c. 1860–c. 1866\nNew London, Connecticut', 'New London Glass Works', 'c. 1860–c. 1866'],
+    ['Adolf Menzel (German, 1815-1905)', 'Adolph Friedrich Erdmann von Menzel', '1815-1905'],
+    ['Philip Galle (Flemish, 1537-1612)', 'Philips Galle', '1537-1612'],
+    ['Edgar Degas (French, 1834-1917)', 'Hilaire Germain Edgar Degas', '1834-1917'],
+    ['Louis Le Coeur (French, active 1780-1806)', 'Louis Lecoeur', undefined],
+    ['Carle Vanloo\nFrench, 1705-1765', 'Carle van Loo', '1705-1765'],
+    ['Jan Kip (Dutch, c. 1653-1722)', 'Johannes Kip', 'c. 1653-1722'],
+    ['Daniël Mijtens, the Younger\nDutch, 1644-1688', 'Daniel Mytens, II', '1644-1688'],
+    ['Iwasa Matabei \nJapanese, 1578-1650', 'Isawa Matabei', '1578-1650'],
+    ['Sébastien Cœuré\nFrench, 1778-c.1831', 'Sébastien Coeuré', '1778-c.1831'],
+    ['Giambattista Tinti \nItalian, 1558–1604', 'Giovanni Battista Tinti', '1558–1604'],
+    ['After Francesco Raibolini, called Il Francia\nItalian, c. 1450-1517/18', 'Francesco Francia', 'c. 1450-1517/18'],
+    ['Mariano José María Bernardo Fortuny y Carbó\nSpanish, 1838-1874', 'Mariano Fortuny y Marsal', '1838-1874'],
+    ['Battista Franco called Il Semolei\nItalian, c. 1510-1561', 'Giovanni Battista Franco', 'c. 1510-1561'],
+    [
+      'Workshop of the Master of the Very Small Hours of Anne of Brittany (French, active Paris, 1480-1510)',
+      'Master of the Unicorn Hunt',
+      '1480-1510',
+    ],
+    ['Underhill and Vernon\nAmerican, active 1786–87\nNew York, NY', 'Thomas Underhill', undefined],
+    ['Tiffany and Company (American, founded 1837)\nNew York', 'Louis Comfort Tiffany', undefined],
+  ])('still matches another spelling or name of the same maker: %s', (display, title, lifespan) => {
+    const facts = factsOf(display, title);
+    expect(facts.nationality).toBeDefined();
+    expect(facts.lifespan).toBe(lifespan);
+  });
+
+  it.each([
+    ['Jan Smith (Dutch, 1600-1650)', 'pieter Smith'],
+    ['Pieter Smith (Dutch, 1600-1650)', 'jan Smith'],
+    ['Jan Smith (Dutch, 1600-1650)', 'Pieter Smith'],
+    ['Pieter Jones (Dutch, 1600-1650)', 'Pieter smith'],
+    ['Jan Smith (Dutch, 1600-1650)', 'pieter smith'],
+    ['Jan Smith (Dutch, 1600-1650)', 'per Smith'],
+  ])('gives no facts of another maker, however the title is capitalised: %s, titled %s', (display, title) => {
+    expect(factsOf(display, title)).toEqual(none);
+  });
+
+  it.each([
+    ['Jan Smith (Dutch, 1600-1650)', 'jan Smith'],
+    ['Jan Smith (Dutch, 1600-1650)', 'jan smith'],
+    ['F. P. S. Gérard (Dutch, 1600-1650)', 'baron François Pascal Simon Gérard'],
+    ['Palma Vecchio, Jacopo (Dutch, 1600-1650)', 'Jacopo Palma, called il Vecchio'],
+    ['Francisco Goya Maria (Dutch, 1600-1650)', 'Francisco Goya y'],
+    ["Kim Eungwon Lee (Dutch, 1600-1650)", 'Kim Eung-won'],
+    // "van der" written apart and as part of the name, both ways round.
+    ['Jan van der Meer (Dutch, 1600-1650)', 'Jan Vandermeer'],
+    ['Jan Vandermeer (Dutch, 1600-1650)', 'Jan van der Meer'],
+    ['Jan van den Berg (Dutch, 1600-1650)', 'Jan Vandenberg'],
+    ['Jan van de Velde (Dutch, 1600-1650)', 'Jan Vandevelde'],
+    ['Jan de la Croix (Dutch, 1600-1650)', 'Jan Delacroix'],
+  ])('still matches the same maker: %s, titled %s', (display, title) => {
+    expect(factsOf(display, title)).toEqual({ nationality: 'Dutch', lifespan: '1600-1650' });
+  });
+
+  it('reads a title with a lowercase word that is no name (aic:67306)', () => {
+    const display = 'Master I.B. with the Bird (Giovanni Battista Palumba)\nItalian, active c. 1500-1525';
+    expect(factsOf(display, 'Master I.B. with the Bird').nationality).toBe('Italian');
+  });
+
+  // Neither has a word of their own but the surname, and a surname alone may be another person's.
+  it.each([
+    'John Smith, John Jones',
+    'John Smith, Jane Jones',
+    'Anna Smith, John Jones',
+    'John Smith-Jones',
+    'John Smith',
+    'John Jones',
+  ])('gives no years to partners who share a given name: %s', (credit) => {
+    expect(factsOf(`${credit} (American, 1800-1850)`, 'John Smith & John Jones').lifespan).toBeUndefined();
+  });
+
+  it.each([
+    // The years in Amy Jones's bracket are hers, so John Smith is a later maker as well.
+    ['French, 1700-1750; after John Smith (English); after Amy Jones (German, 1600-1650)', '1700-1750', 'English', undefined],
+    ['French, 1700-1750; after John Smith (English); after Bob Roe (Irish); after Amy Jones (German, 1600-1650)', '1700-1750', 'English', undefined],
+    ['French, 1700-1750; after John Smith (English)', '1700-1750', 'English', undefined],
+  ])('ends the first maker\'s facts before later makers: %s', (line, life, nationality, lifespan) => {
+    const display = `Jane Doe\n${line}`;
+    expect(factsOf(display, 'Jane Doe')).toEqual({ nationality: 'French', lifespan: life });
+    expect(factsOf(display, 'John Smith')).toEqual({ nationality, lifespan });
+    if (line.includes('Amy')) expect(factsOf(display, 'Amy Jones')).toEqual({ nationality: 'German', lifespan: '1600-1650' });
+    if (line.includes('Bob')) expect(factsOf(display, 'Bob Roe')).toEqual({ nationality: 'Irish', lifespan: undefined });
+  });
+
+  it.each([
+    'Dutch, worked with Rubens (Flemish) and with Bol (Dutch), 1600-1650',
+    'Dutch, worked with Rubens (Flemish), 1600-1650, after Amy Jones (German, 1500-1550)',
+  ])('goes back to the first maker for years outside every bracket: %s', (line) => {
+    expect(factsOf(`Jane Doe\n${line}`, 'Jane Doe')).toEqual({ nationality: 'Dutch', lifespan: '1600-1650' });
+  });
+
+  it('stays quick on a line that names many makers without dates', () => {
+    const line = `French, 1700-1750${'; after John Smith (English)'.repeat(40_000)}; 1900`;
+    const started = performance.now();
+    artistOf(`Jane Doe\n${line}`, 'Jane Doe');
+    expect(performance.now() - started).toBeLessThan(3_000);
+  });
+
+  it('stays quick on many credits and many names', () => {
+    const started = performance.now();
+    artistOf('Jane Doe (French, 1700-1750)\n'.repeat(5_000), 'Jane Smith');
+    artistOf(`${'Jane Doe, '.repeat(20_000)}(French, 1700-1750)`, 'Jane Smith');
+    expect(performance.now() - started).toBeLessThan(4_000);
+  });
+
+  it('gives the named maker\'s facts when a namesake is credited beside them', () => {
+    const display = 'Charles Williams (English, 1797-1830)\npublished by Charles Knight (English, 1743-1827)';
+    expect(factsOf(display, 'Charles Knight').lifespan).toBe('1743-1827');
+    expect(factsOf(display, 'Charles Williams').lifespan).toBe('1797-1830');
+  });
+});
