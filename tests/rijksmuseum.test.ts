@@ -1183,6 +1183,8 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       const copies = [influence(OTHER, '300404287'), influence(ARTIST, '300404287', '300435722'), mention];
       const copied = creditText('copy after Jan Steen (mentioned on object)');
       expect(await artistOf(withCredit([copied], ...copies))).toEqual(['Unknown', 'anonymous']);
+      // The same when the doubtful copy is the part's only one.
+      expect(await artistOf(withCredit([copied], ...copies.slice(1)))).toEqual(['Unknown', 'anonymous']);
       const mentioned = 'Gerard Valck (mentioned on object)';
       expect(await artistOf(withCredit([copied, creditText(mentioned)], ...copies))).toEqual([mentioned, 'named']);
     });
@@ -1253,6 +1255,54 @@ describe('Rijksmuseum names "mentioned on object"', () => {
     ])('does not take the source of a copy for a name on the object: "%s"', async (content) => {
       const mention = { type: 'AttributeAssignment', assigned: [{ id: ARTIST, type: 'Person' }], assigned_property: 'carried_out_by' };
       expect(await artistOf(withCredit([creditText(content)], mention, influence(ARTIST, '300404286')))).toEqual([content, 'after']);
+    });
+  });
+
+  // 200116117, a bronze after Matthijs Kessels: the museum gives the founder's name as
+  // one object, where most records have a list with an English and a Dutch name.
+  describe('beside a maker whose name is a single object', () => {
+    const ID = '200116117';
+    const FOUNDER = 'Compagnie des Bronzes';
+    const bronze = (): Responses =>
+      JSON.parse(readFileSync(join(here, 'fixtures', 'rijksmuseum-single-name-bronzes.json'), 'utf-8')).responses;
+    const founder = (responses: Responses): any => parts(responses, ID).find((p) => p.carried_out_by).carried_out_by[0];
+
+    it('credits that maker, in the credit line and in the citation', async () => {
+      const { artwork } = await artworkOf(bronze(), ID);
+      expect(artwork.artist.name).toBe(`after sculpture by Matthijs Kessels, ${FOUNDER}`);
+      expect(artwork.artist.attributionType).toBe('named');
+      expect(cite(artwork, 'full')).toContain(FOUNDER);
+    });
+
+    it('takes markup out of such a name', async () => {
+      const responses = bronze();
+      founder(responses).notation = { '@language': 'nl', '@value': '<i>Compagnie</i> des Bronzes' };
+      expect((await artworkOf(responses, ID)).artwork.artist.name).toBe(`after sculpture by Matthijs Kessels, ${FOUNDER}`);
+    });
+
+    it('still prefers the English name of a list, and takes the first without one', async () => {
+      const dutch = { '@language': 'nl', '@value': 'Bronsgieterij' };
+      for (const [notation, name] of [
+        [[dutch, { '@language': 'en', '@value': 'Bronze foundry' }], 'Bronze foundry'],
+        [[dutch, { '@language': 'fr', '@value': FOUNDER }], 'Bronsgieterij'],
+      ] as const) {
+        const responses = bronze();
+        founder(responses).notation = notation;
+        expect((await artworkOf(responses, ID)).artwork.artist.name).toBe(`after sculpture by Matthijs Kessels, ${name}`);
+      }
+    });
+
+    it.each([
+      ['none', undefined],
+      ['null', null],
+      ['plain text', FOUNDER],
+      ['a list with an empty entry', [null]],
+      ['an object without a value', { '@language': 'nl' }],
+      ['a value that is not text', { '@language': 'nl', '@value': 7 }],
+    ])('leaves that maker out when the name is %s', async (_case, notation) => {
+      const responses = bronze();
+      founder(responses).notation = notation;
+      expect((await artworkOf(responses, ID)).artwork.artist.name).toBe('after sculpture by Matthijs Kessels');
     });
   });
 });

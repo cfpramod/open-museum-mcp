@@ -73,9 +73,12 @@ function pickPrimaryName(entity: Record<string, unknown>): string {
   return str((english ?? pool[0])?.content);
 }
 
-/** An actor's inline display name without markup, preferring the English notation. */
+/**
+ * An actor's inline display name without markup, preferring the English notation. The
+ * museum gives a list, or for some makers a single object.
+ */
 function notationName(actor: Record<string, unknown>): string {
-  const notations = arr(actor.notation).filter(isObj);
+  const notations = listOf(actor.notation).filter(isObj);
   const en = notations.find((n) => str(n['@language']) === 'en');
   return stripHtml(str((en ?? notations[0])?.['@value']));
 }
