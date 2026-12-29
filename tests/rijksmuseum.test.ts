@@ -1178,6 +1178,29 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       expect(await artistOf(responses)).toEqual(['workshop of Jan Steen', 'workshop']);
     });
 
+    it('does not take a doubtful wording for a name on the object, and keeps another name mentioned there', async () => {
+      const mention = { type: 'AttributeAssignment', assigned: [{ id: OTHER, type: 'Person' }], assigned_property: 'carried_out_by' };
+      const copies = [influence(OTHER, '300404287'), influence(ARTIST, '300404287', '300435722'), mention];
+      const copied = creditText('copy after Jan Steen (mentioned on object)');
+      expect(await artistOf(withCredit([copied], ...copies))).toEqual(['Unknown', 'anonymous']);
+      const mentioned = 'Gerard Valck (mentioned on object)';
+      expect(await artistOf(withCredit([copied, creditText(mentioned)], ...copies))).toEqual([mentioned, 'named']);
+    });
+
+    it.each([[['anonymous', 'Jan Steen']], [['Jan Steen', 'anonymous']]])(
+      'types a work by its named direct maker, in any order, beside such a credit: %s',
+      async (names) => {
+        const responses = withCredit([creditText('workshop of Gerrit Dou')], nearArtist(ARTIST, '300404274'));
+        const direct = names.map((name, i) => ({
+          type: 'Production',
+          referred_to_by: [creditText(name)],
+          carried_out_by: [person(String(i + 1), name)],
+        }));
+        parts(responses, ID).unshift(...direct);
+        expect(await artistOf(responses)).toEqual([`${names.join(', ')}, workshop of Gerrit Dou`, 'named']);
+      },
+    );
+
     it('takes the type of such a credit before that of a name only mentioned', async () => {
       const responses = circle();
       parts(responses, ID).unshift({

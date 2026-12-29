@@ -161,6 +161,14 @@ function relatedArtists(assignment: Record<string, unknown>): Record<string, unk
   return assigned.flatMap((group) => (isObj(group.formed_by) ? arr(group.formed_by.influenced_by).filter(isObj) : []));
 }
 
+/** The assignments of a part that carry a related qualifier, "possibly" or not. */
+function relatedAssignments(carrier: Record<string, unknown>): Record<string, unknown>[] {
+  return arr(carrier.assigned_by)
+    .filter(isObj)
+    .filter((a) => ['carried_out_by', 'influenced_by'].includes(str(a.assigned_property)))
+    .filter((a) => RELATED_QUALIFIERS.some(({ aat }) => hasAat(a, aat)));
+}
+
 /**
  * The credits a part gives by a related qualifier, each the museum's whole text, in the
  * museum's order. A qualifier the part also gives as "possibly" credits nobody, since the
@@ -169,10 +177,7 @@ function relatedArtists(assignment: Record<string, unknown>): Record<string, unk
  * "possibly": a role outside the credit line credits none.
  */
 function relatedMakers(carrier: Record<string, unknown>, lines: string[]): Maker[] {
-  const assignments = arr(carrier.assigned_by)
-    .filter(isObj)
-    .filter((a) => ['carried_out_by', 'influenced_by'].includes(str(a.assigned_property)))
-    .filter((a) => RELATED_QUALIFIERS.some(({ aat }) => hasAat(a, aat)));
+  const assignments = relatedAssignments(carrier);
   const stated = RELATED_QUALIFIERS.filter(({ aat }) => {
     const own = assignments.filter((a) => hasAat(a, aat));
     return own.some((a) => relatedArtists(a).length > 0) && !own.some((a) => hasAat(a, AAT_POSSIBLY));
@@ -225,7 +230,9 @@ function pickMakers(object: Record<string, unknown>): Maker[] {
       }
     }
     if (unqualified.length === 0) continue;
-    const ownLines = lines.filter((line) => !related.some((m) => m.name === line));
+    // A wording that belongs to a qualifier of this part is never a name on the object, credited or in doubt.
+    const wordings = RELATED_QUALIFIERS.filter(({ aat }) => relatedAssignments(carrier).some((a) => hasAat(a, aat)));
+    const ownLines = lines.filter((line) => !wordings.some(({ wording }) => wording.test(line)));
     const names = markedNames(ownLines, [MENTIONED, MENTIONED_NL]);
     // The text names the person; the reference is only known to be theirs when both are single.
     const uri = names.length === 1 && unqualified.length === 1 ? str(unqualified[0].id) : '';
@@ -401,7 +408,11 @@ function creditType(credits: Credit[]): AttributionType {
   if (directType !== 'anonymous') return directType;
   if (credits.some((c) => c.kind === 'attributed')) return 'attributed';
   const related = credits.find((c) => c.type)?.type;
-  if (related) return related;
+  if (related) {
+    // An anonymous maker listed first must not hide a named one.
+    const named = direct.filter((name) => detectAttributionType(name) !== 'anonymous');
+    return named.length ? detectAttributionType(named.join(', ')) : related;
+  }
   if (credits.some((c) => c.kind === 'mentioned')) return 'named';
   return directType;
 }
