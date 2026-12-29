@@ -1183,6 +1183,8 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       const copies = [influence(OTHER, '300404287'), influence(ARTIST, '300404287', '300435722'), mention];
       const copied = creditText('copy after Jan Steen (mentioned on object)');
       expect(await artistOf(withCredit([copied], ...copies))).toEqual(['Unknown', 'anonymous']);
+      // The same when the doubtful copy is the part's only one.
+      expect(await artistOf(withCredit([copied], ...copies.slice(1)))).toEqual(['Unknown', 'anonymous']);
       const mentioned = 'Gerard Valck (mentioned on object)';
       expect(await artistOf(withCredit([copied, creditText(mentioned)], ...copies))).toEqual([mentioned, 'named']);
     });
@@ -1272,6 +1274,12 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       expect(cite(artwork, 'full')).toContain(FOUNDER);
     });
 
+    it('takes markup out of such a name', async () => {
+      const responses = bronze();
+      founder(responses).notation = { '@language': 'nl', '@value': '<i>Compagnie</i> des Bronzes' };
+      expect((await artworkOf(responses, ID)).artwork.artist.name).toBe(`after sculpture by Matthijs Kessels, ${FOUNDER}`);
+    });
+
     it('still prefers the English name of a list, and takes the first without one', async () => {
       const dutch = { '@language': 'nl', '@value': 'Bronsgieterij' };
       for (const [notation, name] of [
@@ -1288,6 +1296,7 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       ['none', undefined],
       ['null', null],
       ['plain text', FOUNDER],
+      ['a list with an empty entry', [null]],
       ['an object without a value', { '@language': 'nl' }],
       ['a value that is not text', { '@language': 'nl', '@value': 7 }],
     ])('leaves that maker out when the name is %s', async (_case, notation) => {
