@@ -162,19 +162,24 @@ function relatedArtists(assignment: Record<string, unknown>): Record<string, unk
 }
 
 /**
- * The credits a part gives by a related qualifier, each the museum's whole text, and
- * the artists those qualifiers name. None of these made the work, whichever text is
- * theirs, so they are listed as "possibly": a role outside the credit line credits none.
+ * The credits a part gives by a related qualifier, each the museum's whole text, in the
+ * museum's order. A qualifier the part also gives as "possibly" credits nobody, since the
+ * texts do not say which assignment is in doubt. The artists those qualifiers name
+ * follow. None of them made the work, whichever text is theirs, so they are listed as
+ * "possibly": a role outside the credit line credits none.
  */
 function relatedMakers(carrier: Record<string, unknown>, lines: string[]): Maker[] {
   const assignments = arr(carrier.assigned_by)
     .filter(isObj)
     .filter((a) => ['carried_out_by', 'influenced_by'].includes(str(a.assigned_property)))
     .filter((a) => RELATED_QUALIFIERS.some(({ aat }) => hasAat(a, aat)));
-  const credits = RELATED_QUALIFIERS.flatMap(({ aat, type, wording }) => {
-    const stated = assignments.some((a) => hasAat(a, aat) && !hasAat(a, AAT_POSSIBLY) && relatedArtists(a).length > 0);
-    const names = stated ? lines.filter((line) => wording.test(line)) : [];
-    return names.map((name) => ({ kind: 'related' as const, type, uri: '', name }));
+  const stated = RELATED_QUALIFIERS.filter(({ aat }) => {
+    const own = assignments.filter((a) => hasAat(a, aat));
+    return own.some((a) => relatedArtists(a).length > 0) && !own.some((a) => hasAat(a, AAT_POSSIBLY));
+  });
+  const credits = lines.flatMap((name) => {
+    const qualifier = stated.find(({ wording }) => wording.test(name));
+    return qualifier ? [{ kind: 'related' as const, type: qualifier.type, uri: '', name }] : [];
   });
   const artists = assignments.flatMap(relatedArtists);
   return [...credits, ...artists.map((a) => ({ kind: 'possibly' as const, uri: str(a.id), name: notationName(a) }))];

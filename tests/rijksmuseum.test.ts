@@ -1154,6 +1154,30 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       expect(await artistOf(responses)).toEqual([`circle of ${GEERTGEN}, copy after Jan Steen`, 'circle']);
     });
 
+    it.each([
+      [['after Jan Steen', 'workshop of Gerrit Dou'], 'after'],
+      [['workshop of Gerrit Dou', 'after Jan Steen'], 'workshop'],
+    ])("keeps the museum's order when one part has two such credits: %s", async (texts, type) => {
+      const responses = withCredit(texts.map(creditText), influence(OTHER, '300404286'), nearArtist(ARTIST, '300404274'));
+      expect(await artistOf(responses)).toEqual([texts.join(', '), type]);
+    });
+
+    // The texts do not say which of the two assignments is the doubtful one.
+    it('credits no copy when the part has a certain and a "possibly" one, in either order', async () => {
+      const certain = influence(OTHER, '300404287');
+      const doubtful = influence(ARTIST, '300404287', '300435722');
+      const texts = [creditText('copy after Jan Steen'), creditText('copy after Gerrit Dou (possibly)')];
+      for (const assignments of [[certain, doubtful], [doubtful, certain]]) {
+        expect(await artistOf(withCredit(texts, ...assignments))).toEqual(['Unknown', 'anonymous']);
+      }
+    });
+
+    it('keeps a certain credit beside a "possibly" one with another wording', async () => {
+      const texts = [creditText('workshop of Jan Steen'), creditText('copy after Gerrit Dou (possibly)')];
+      const responses = withCredit(texts, nearArtist(OTHER, '300404274'), influence(ARTIST, '300404287', '300435722'));
+      expect(await artistOf(responses)).toEqual(['workshop of Jan Steen', 'workshop']);
+    });
+
     it('takes the type of such a credit before that of a name only mentioned', async () => {
       const responses = circle();
       parts(responses, ID).unshift({
