@@ -22,9 +22,9 @@ export interface Artist {
   /**
    * The museum's own attribution qualifier, verbatim ("possibly by", "attributed to"), when it publishes one as
    * a separate field. `attributionType` is the nearest controlled bucket and can be broader than the museum's
-   * wording, so a credit printed for a reader should use this text when present and `attributionType` is not
-   * 'named'; on a 'named' maker it can be a joining word ("and", "assisted by"). Absent when the museum
-   * publishes no qualifier. Not part of the Clearance Manifest.
+   * wording, so a credit printed for a reader should put this text before the name whenever it is present, on a
+   * 'named' maker too ("firm of", "assisted by"). The exceptions are "and" and "or", which only join two
+   * makers. Absent when the museum publishes no qualifier. Not part of the Clearance Manifest.
    */
   attributionQualifier?: string;
 }

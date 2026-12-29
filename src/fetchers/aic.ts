@@ -2,7 +2,7 @@ import { parseDisplayDate } from '../dateParser.js';
 import { validateAicLicense } from '../licenseGate.js';
 import { cleanArtistName, detectAttributionType, normalizeRegion } from '../mappings.js';
 import { normalizeMedium } from '../medium.js';
-import type { Artwork, ValidationResult } from '../types.js';
+import type { Artist, Artwork, ValidationResult } from '../types.js';
 import {
   asFiniteNumber,
   asOptionalString,
@@ -667,6 +667,104 @@ function parseArtistDisplay(
   return { nationality, lifespan: onePerson ? lifespan : undefined };
 }
 
+// Where a new statement about a maker begins inside a line: a qualifier ("after", not
+// "after 1564"), or "by" ("published by").
+const STATEMENT =
+  /\b(?:(?:workshop|circle|follower|style|manner|imitator) of|attributed to|possibly|probably|by|after(?!\s+(?:c\.?\s*|ca\.?\s*|circa\s+|about\s+)?\d{3,4}\b))\b/gi;
+
+// Words the museum may capitalise that are no part of a name: "Probably Manufactured by X".
+const WORK_WORDS =
+  /\b(?:design|drawing|engraving|painting|designed|engraved|made|manufactured|modeled|printed|produced|published|woven)\b/gi;
+
+type Statement = { text: string; type: Artist['attributionType'] };
+
+const isQualified = (type: Artist['attributionType']): boolean => type !== 'named' && type !== 'anonymous';
+
+// The credit without its brackets, which hold dates and places.
+function withoutBrackets(display: string): string {
+  let out = '';
+  let depth = 0;
+  for (const c of display) {
+    if (c === '(') {
+      if (depth++ === 0) out += ' ';
+    } else if (c === ')' && depth > 0) depth--;
+    else if (depth === 0) out += c;
+  }
+  return out;
+}
+
+// Each maker in the credit with the qualifier that stands with them.
+function splitStatements(display: string): Statement[] {
+  const statements: Statement[] = [];
+  for (const line of withoutBrackets(display).split('\n')) {
+    const starts = [0, ...[...line.matchAll(STATEMENT)].map((m) => m.index).filter((i) => i > 0)];
+    // A qualifier met before the name it belongs to: "after a design by X", and the first
+    // of the two in "attributed to or after X".
+    let pending: Artist['attributionType'] | undefined;
+    starts.forEach((start, i) => {
+      const text = line.slice(start, starts[i + 1] ?? line.length).trim();
+      const type = detectAttributionType(text);
+      if (/[\p{Lu}\p{Lo}]/u.test(text.replace(STATEMENT, '').replace(WORK_WORDS, ''))) {
+        // "After a cartoon by X and Y" says it of both.
+        for (const name of text.split(/\s*\b(?:and|or)\b\s*/i)) if (name) statements.push({ text: name, type: pending ?? type });
+        pending = undefined;
+        return;
+      }
+      const last = statements.at(-1);
+      const next = line.slice(starts[i + 1] ?? line.length);
+      // "Salomon Weininger, workshop of", but not "Caspar Netscher, or after"
+      if (!next && i > 0 && isQualified(type) && last?.type === 'named' && line.slice(0, start).trimEnd().endsWith(',')) last.type = type;
+      else if (/\S\s+or(?: an?| the)?$/i.test(text) || (isQualified(type) && /^by\b/i.test(next))) pending = type;
+    });
+  }
+  return statements;
+}
+
+const NOBODY = /^(?:(?:artist|maker) unknown|unknown|anonymous|unidentified)\b/i;
+
+// Whether a statement names the titled maker and not only someone with the same first
+// name: "John Hall" is not "John Boydell". The museum spells a last name in two ways
+// ("Maratti", "Maratta"; "Le Moyne", "Lemoyne").
+function namesTitled(words: Set<string>, wanted: Set<string>, surname: string): boolean {
+  const shared = [...words].filter((w) => wanted.has(w));
+  if (shared.length === 0) return false;
+  if (words.has(surname) || shared.length > 1 || shared.length === words.size) return true;
+  return [...words].some((w) => !wanted.has(w) && (w.startsWith(surname.slice(0, 2)) || w.endsWith(surname.slice(-4))));
+}
+
+// The attribution of the maker the record names. The credit holds every maker, so a
+// qualifier in it may belong to another one: "Jacob Matham / after Hendrick Goltzius"
+// is Matham's own work.
+function attributionOf(display: string, artistTitle: string): Artist['attributionType'] {
+  const titled = detectAttributionType(artistTitle);
+  if (artistTitle && isQualified(titled)) return titled;
+  const credit = stripHtml(display);
+  const whole = detectAttributionType(credit);
+  if (!isQualified(whole)) return whole;
+  // The name is then the start of the credit.
+  if (!artistTitle) return detectAttributionType(credit.split('(')[0]);
+  if (NOBODY.test(artistTitle)) return 'anonymous';
+
+  const wanted = nameWords(artistTitle);
+  const surname = [...wanted].filter((w) => !GENERATIONS.includes(w)).at(-1) ?? '';
+  // The statement that shares most with the title; then the one with the fewest other words:
+  // "William Parrott" before "William Samuel Parrott".
+  let best: Statement[] = [];
+  let bestScore = 0;
+  for (const statement of splitStatements(display)) {
+    const words = new Set([...nameWords(statement.text)].filter((w) => !ROLES.has(w)));
+    const shared = [...wanted].filter((w) => words.has(w)).length;
+    if (!namesTitled(words, wanted, surname) || otherGeneration(words, wanted)) continue;
+    const score = shared - words.size / 1000;
+    if (score > bestScore) best = [];
+    if (score >= bestScore) best.push(statement);
+    bestScore = Math.max(bestScore, score);
+  }
+  // Named outright as well, or in no statement: the credit does not qualify this maker.
+  if (best.length === 0 || best.some((s) => !isQualified(s.type))) return 'named';
+  return best[0].type;
+}
+
 export const aicFetcher: Fetcher = {
   code: 'aic',
   name: 'Art Institute of Chicago',
@@ -748,7 +846,7 @@ export const aicFetcher: Fetcher = {
     const artistDisplay = sanitizeArtistName(asString(r.artist_display));
     const artistTitle = asString(r.artist_title);
     const attributionType = artistDisplay
-      ? detectAttributionType(artistDisplay)
+      ? attributionOf(stripHtmlKeepingLines(asString(r.artist_display)), stripHtml(artistTitle))
       : 'anonymous';
     // Prefer `artist_title` (canonical name without the parenthetical).
     // Fall back to mining `artist_display` if artist_title is missing.

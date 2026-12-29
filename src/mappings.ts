@@ -1,4 +1,5 @@
 import regionsData from './data/regions.json' with { type: 'json' };
+import type { Artist } from './types.js';
 
 const regionMap = regionsData as Record<string, string[]>;
 
@@ -58,6 +59,11 @@ export function detectAttributionType(
     if (test.test(credit)) return type;
   }
   return 'named';
+}
+
+/** Whether the credit's own text states this attribution type, wherever in the text the wording stands. */
+export function creditStatesType(credit: string, type: Artist['attributionType']): boolean {
+  return ATTRIBUTION_PATTERNS.some((p) => p.type === type && p.test.test(credit.trim()));
 }
 
 export function cleanArtistName(input: string): string {

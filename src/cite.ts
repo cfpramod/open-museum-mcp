@@ -1,3 +1,4 @@
+import { creditStatesType } from './mappings.js';
 import type { Artwork } from './types.js';
 import { ownValue } from './ownValue.js';
 
@@ -7,8 +8,84 @@ function joinNonEmpty(parts: Array<string | undefined | null>, sep: string): str
   return parts.filter((p): p is string => Boolean(p && p.trim())).join(sep);
 }
 
+// Adapters store the bare name and carry the qualifier beside it, so the
+// citation puts the qualifier back: a bare name would claim the work outright.
+const QUALIFIERS: Partial<Record<Artwork['artist']['attributionType'], string>> = {
+  attributed: 'attributed to',
+  workshop: 'workshop of',
+  circle: 'circle of',
+  follower: 'follower of',
+  after: 'after',
+};
+
+/** A name that opens with a hedge already says how the work relates to the maker. */
+const OPENS_WITH_HEDGE =
+  /^(?:(?:formerly|traditionally|possibly|probably|attributed (?:here )?to|copy after|after)\b|(?:workshop|studio|school|circle|follower|style|manner|imitator|assistant|pupil) of\b)/i;
+
+/** Some titles put the hedge last: "Allom, Thomas, Style of". */
+const ENDS_WITH_HEDGE = /, (?:workshop|studio|school|circle|follower|style|manner|imitator) of$/i;
+
+/** Published wording that joins two makers and says nothing about the attribution. */
+const JOINING = /^(?:and|or)$/i;
+
+/** "Anonymous Fabriczy" is a maker art history knows by that name. */
+const NAMES_NOBODY =
+  /^(?:(?:unknown|anonymous|unidentified)(?:\s+(?:artist|maker))?|(?:artist|maker) unknown)(?=$|\s*[,;(])/i;
+
+/** Within an "anonymous" credit: a qualifier followed by a name, or a name marked as mentioned on the object. */
+const QUALIFIED_NAME_WITHIN =
+  /\b(?:attributed to|(?:possibly|probably) by|(?:workshop|studio|circle|follower|style|manner|imitator) of) \S|, (?!unknown|anonymous|unidentified)[^,]+ \(mentioned on object\)/i;
+
+/**
+ * The museum's own qualifier, when it publishes one that says something about the
+ * attribution. That the field is there decides, whatever the type: "firm of" and
+ * "assisted by" come with a `named` maker, and the bare name would be wrong there too.
+ */
+function publishedQualifier(a: Artwork): string | undefined {
+  const qualifier = a.artist.attributionQualifier?.trim();
+  return qualifier && !JOINING.test(qualifier) ? qualifier : undefined;
+}
+
+/** Whether the credit names nobody, so a citation has no artist to print. */
+function isUncredited(a: Artwork): boolean {
+  if (a.artist.attributionType !== 'anonymous') return false;
+  if (publishedQualifier(a) && !NAMES_NOBODY.test(a.artist.name)) return false;
+  return !QUALIFIED_NAME_WITHIN.test(a.artist.name);
+}
+
+/**
+ * The qualifier to print before the name, if any. The museum's own wording is
+ * exact and comes first; the type's phrase stands in when there is none, unless
+ * the name already states the type or opens with a hedge of its own.
+ */
+function qualifierFor(a: Artwork): string | undefined {
+  const { name, attributionType: type } = a.artist;
+  // "After Unknown artist" says nothing.
+  if (NAMES_NOBODY.test(name)) return undefined;
+  const published = publishedQualifier(a);
+  if (published) return name.toLowerCase().startsWith(`${published.toLowerCase()} `) ? undefined : published;
+  if (OPENS_WITH_HEDGE.test(name) || ENDS_WITH_HEDGE.test(name) || creditStatesType(name, type)) return undefined;
+  return ownValue(QUALIFIERS, type);
+}
+
+/**
+ * The credited artist with a leading qualifier set in the given case: capital
+ * where it opens a sentence (full, caption), lower case inline (short). Only a
+ * qualifier is recased; a name is printed as the museum gives it.
+ */
+function casedArtist(a: Artwork, opensSentence: boolean): string {
+  const { name, attributionType } = a.artist;
+  const qualifier = qualifierFor(a);
+  const artist = qualifier ? `${qualifier} ${name}` : name;
+  if (!qualifier && (attributionType === 'named' || !OPENS_WITH_HEDGE.test(name))) return artist;
+  const first = artist.charAt(0);
+  return (opensSentence ? first.toUpperCase() : first.toLowerCase()) + artist.slice(1);
+}
+
+const leadingArtist = (a: Artwork): string => casedArtist(a, true);
+
 function metFull(a: Artwork): string {
-  const artist = a.artist.attributionType === 'anonymous' ? '' : a.artist.name;
+  const artist = isUncredited(a) ? '' : leadingArtist(a);
   const head = joinNonEmpty([artist, a.title], ', ');
   const date = a.displayDate;
   const tail = `${a.museum.name}. ${a.license.type}. ${a.source.pageUrl}`;
@@ -17,7 +94,7 @@ function metFull(a: Artwork): string {
 }
 
 function metCaption(a: Artwork): string {
-  const artist = a.artist.attributionType === 'anonymous' ? 'Unknown artist' : a.artist.name;
+  const artist = isUncredited(a) ? 'Unknown artist' : leadingArtist(a);
   const parts: string[] = [`${artist}, ${a.title}, ${a.displayDate}`];
   if (a.medium && a.medium.trim()) parts.push(a.medium.trim());
   parts.push(`${a.museum.name}, ${a.license.type}`);
@@ -31,7 +108,7 @@ function metCaption(a: Artwork): string {
 // "Title (Unknown, 1500)" over "Title (Unknown artist, 1500)". Captions are
 // standalone sentences where the longer form is conventional.
 function shortStyle(a: Artwork): string {
-  const artist = a.artist.attributionType === 'anonymous' ? 'Unknown' : a.artist.name;
+  const artist = isUncredited(a) ? 'Unknown' : casedArtist(a, false);
   const date = a.displayDate || (a.yearStart != null ? String(a.yearStart) : '');
   return `${a.title} (${artist}, ${date})`;
 }
