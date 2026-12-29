@@ -406,13 +406,14 @@ function creditType(credits: Credit[]): AttributionType {
   const direct = credits.filter((c) => c.kind === 'direct').map((c) => c.name);
   const directType = detectAttributionType(direct.join(', '));
   if (directType !== 'anonymous') return directType;
-  if (credits.some((c) => c.kind === 'attributed')) return 'attributed';
   const related = credits.find((c) => c.type)?.type;
   if (related) {
     // An anonymous maker listed first must not hide a named one.
     const named = direct.filter((name) => detectAttributionType(name) !== 'anonymous');
-    return named.length ? detectAttributionType(named.join(', ')) : related;
+    if (named.length) return detectAttributionType(named.join(', '));
   }
+  if (credits.some((c) => c.kind === 'attributed')) return 'attributed';
+  if (related) return related;
   if (credits.some((c) => c.kind === 'mentioned')) return 'named';
   return directType;
 }

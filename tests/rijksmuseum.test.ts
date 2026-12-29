@@ -1198,6 +1198,21 @@ describe('Rijksmuseum names "mentioned on object"', () => {
         }));
         parts(responses, ID).unshift(...direct);
         expect(await artistOf(responses)).toEqual([`${names.join(', ')}, workshop of Gerrit Dou`, 'named']);
+        // An attributed maker beside them does not change that.
+        parts(responses, ID).push({
+          type: 'Production',
+          referred_to_by: [creditText('attributed to Pieter de Hooch')],
+          assigned_by: [{
+            type: 'AttributeAssignment',
+            assigned: [person('9', 'Pieter de Hooch')],
+            assigned_property: 'carried_out_by',
+            classified_as: aats('300404269'),
+          }],
+        });
+        expect(await artistOf(responses)).toEqual([
+          `${names.join(', ')}, workshop of Gerrit Dou, attributed to Pieter de Hooch`,
+          'named',
+        ]);
       },
     );
 
