@@ -241,9 +241,9 @@ describe('Rijksmuseum makers named by attribution, and records with several time
     expect(a.artist.attributionType).toBe('anonymous');
   });
 
-  it('does not credit an unqualified assignment whose credit text does not say "mentioned on object"', async () => {
-    // Without a qualifier the assignment alone does not say what the name means:
-    // the museum also uses this form for "(signed by artist)" (200108291).
+  it('does not credit an unqualified assignment whose credit text does not say what the name means', async () => {
+    // Without a qualifier the assignment alone does not say it: the museum uses this
+    // form both for "(mentioned on object)" and for "(signed by artist)".
     const responses = dodoResponses();
     delete dodoPart(responses).assigned_by[0].classified_as;
     const a = await normalizeDodo(responses);
@@ -721,5 +721,214 @@ describe('Rijksmuseum names "mentioned on object"', () => {
     });
     const { artwork } = await artworkOf(responses, '200135019');
     expect(artwork.artist.name).toBe('Utagawa Kuniyoshi');
+  });
+
+  // 200108291, a painting Ambrosius Bosschaert signed. A signature does make the
+  // person its maker, so the credit is the plain name. It is read only where the signed
+  // part is all the record says about makers; any other record keeps the credit it has.
+  describe('beside "signed by artist"', () => {
+    const ID = '200108291';
+    const BOSSCHAERT = 'Ambrosius Bosschaert';
+    const signed = (): Responses =>
+      JSON.parse(readFileSync(join(here, 'fixtures', 'rijksmuseum-signed-bosschaert.json'), 'utf-8')).responses;
+
+    it('credits the maker who signed in the record, the clearance manifest and every citation', async () => {
+      const { artwork, calls } = await artworkOf(signed(), ID);
+      expect(artwork.artist).toEqual({ name: BOSSCHAERT, nationality: undefined, lifespan: undefined, attributionType: 'named' });
+      const payload = buildClearancePayload({ status: 'accepted', artwork }, { engineVersion: '0.0.0' } as any);
+      expect(payload.work.artist).toEqual(artwork.artist);
+      expect(cite(artwork, 'full').startsWith(`${BOSSCHAERT}, `)).toBe(true);
+      expect(cite(artwork, 'caption').startsWith(`${BOSSCHAERT}, `)).toBe(true);
+      expect(cite(artwork, 'short')).toContain(`(${BOSSCHAERT}, `);
+      expect(calls).not.toContain('https://id.rijksmuseum.nl/2101720');
+    });
+
+    it('reads the Dutch wording when no English credit text exists', async () => {
+      const responses = signed();
+      const part = creditedPart(responses, ID);
+      part.referred_to_by = part.referred_to_by.filter((r: any) => !r.content.includes('signed by artist'));
+      expect((await artworkOf(responses, ID)).artwork.artist.name).toBe(BOSSCHAERT);
+    });
+
+    it.each([
+      ['possibly', AAT_POSSIBLY, 'Unknown', 'anonymous'],
+      ['attributed to', AAT_ATTRIBUTED_TO, BOSSCHAERT, 'attributed'],
+      ['workshop of', 'http://vocab.getty.edu/aat/300404274', 'Unknown', 'anonymous'],
+    ])('lets a qualifier on the assignment win over the text (%s)', async (_words, aat, name, type) => {
+      const responses = signed();
+      const { assigned_by: assignedBy } = creditedPart(responses, ID);
+      assignedBy[0].classified_as = [{ id: aat, type: 'Type' }];
+      assignedBy[0].assigned[0].notation = [{ '@language': 'en', '@value': BOSSCHAERT }];
+      const { artwork } = await artworkOf(responses, ID);
+      expect(artwork.artist.name).toBe(name);
+      expect(artwork.artist.attributionType).toBe(type);
+    });
+
+    it.each([' (signed by artist)', `${BOSSCHAERT} (signed by artist) (?)`, `(signed by artist) ${BOSSCHAERT}`])(
+      'credits nobody from a text that does not end in the marker after a name: "%s"',
+      async (content) => {
+        const responses = signed();
+        creditedPart(responses, ID).referred_to_by = [creditText(content)];
+        expect((await artworkOf(responses, ID)).artwork.artist.name).toBe('Unknown');
+      },
+    );
+
+    // Not one name: the text lists a second one, or says the signer is unknown or in doubt.
+    it.each([
+      `Gerard Valck (mentioned on object), ${BOSSCHAERT} (signed by artist)`,
+      `Gerard Valck (mentioned on object) ${BOSSCHAERT} (signed by artist)`,
+      `Gerard Valck, ${BOSSCHAERT} (signed by artist)`,
+      `Gerard Valck and ${BOSSCHAERT} (signed by artist)`,
+      `${BOSSCHAERT} (possibly) (signed by artist)`,
+      `${BOSSCHAERT} (?) (signed by artist)`,
+      `after ${BOSSCHAERT} (signed by artist)`,
+      'unknown (signed by artist)',
+      'onbekend (eigenhandig gesigneerd)',
+      `naar ${BOSSCHAERT} (eigenhandig gesigneerd)`,
+      `studio of ${BOSSCHAERT} (signed by artist)`,
+      `Studio of ${BOSSCHAERT} (signed by artist)`,
+      `school of ${BOSSCHAERT} (signed by artist)`,
+      `pupil of ${BOSSCHAERT} (signed by artist)`,
+      `retouched by ${BOSSCHAERT} (signed by artist)`,
+      `leerling van ${BOSSCHAERT} (eigenhandig gesigneerd)`,
+      `Atelier van ${BOSSCHAERT} (eigenhandig gesigneerd)`,
+      `${BOSSCHAERT} & Gerard Valck (signed by artist)`,
+      `${BOSSCHAERT} workshop (signed by artist)`,
+      `${BOSSCHAERT} van (signed by artist)`,
+      'Master of the Soest Altarpiece (signed by artist)',
+    ])('credits nobody from a signed text that is more or less than one name: "%s"', async (content) => {
+      const responses = signed();
+      creditedPart(responses, ID).referred_to_by = [creditText(content)];
+      const { artwork } = await artworkOf(responses, ID);
+      expect(artwork.artist.name).toBe('Unknown');
+      expect(artwork.artist.attributionType).toBe('anonymous');
+    });
+
+    it.each([
+      'Johann Sadeler (I)',
+      'Herri met de Bles',
+      'Willem Hekking jr.',
+      'Caesar Boëtius van Everdingen',
+      'Claes Jacobsz. van der Heck',
+      "Melchior d'Hondecoeter",
+      'François-Joseph Bosio',
+      'J.C. Greive',
+      'Jan Steen (van Alkmaar)',
+      'Jean Petitot (le vieux)',
+      'Ambrosius Bosschaert the Elder',
+      'Rembrandt',
+    ])(
+      'credits a signed name with an addition of its own: "%s"',
+      async (name) => {
+        const responses = signed();
+        creditedPart(responses, ID).referred_to_by = [creditText(`${name} (signed by artist)`)];
+        expect((await artworkOf(responses, ID)).artwork.artist.name).toBe(name);
+      },
+    );
+
+    it('removes markup from the credit text of a signed work', async () => {
+      const responses = signed();
+      creditedPart(responses, ID).referred_to_by = [creditText(`<p title="${'x'.repeat(250)}">${BOSSCHAERT} (signed by artist)</p>`)];
+      expect((await artworkOf(responses, ID)).artwork.artist.name).toBe(BOSSCHAERT);
+    });
+
+    const ELDER = 'Ambrosius Bosschaert the Elder';
+    const creditedRole = (id: string, name: string) => ({
+      type: 'Production',
+      referred_to_by: [creditText(name)],
+      carried_out_by: [person(id, name)],
+    });
+    const role = (id: string, name: string) => ({ type: 'Production', carried_out_by: [person(id, name)] });
+    const assignedPart = (id: string, text: string, qualifier?: string, name?: string) => ({
+      type: 'Production',
+      referred_to_by: [creditText(text)],
+      assigned_by: [assignment(id, qualifier, name)],
+    });
+    const assignment = (id: string, qualifier?: string, name?: string) => ({
+      type: 'AttributeAssignment',
+      assigned: [name ? person(id, name) : { id: `https://id.rijksmuseum.nl/${id}`, type: 'Person' }],
+      assigned_property: 'carried_out_by',
+      ...(qualifier ? { classified_as: [{ id: qualifier, type: 'Type' }] } : {}),
+    });
+
+    // Each of these gives the credit it would give if the signed text were not there.
+    it.each<[string, (all: any[], part: any) => void, string, string]>([
+      ['the signer is mentioned in another part', (all) => all.push(assignedPart('2101720', `${ELDER} (mentioned on object)`)), `${ELDER} (mentioned on object)`, 'named'],
+      ['another name is mentioned in the same part', (_all, part) => part.referred_to_by.push(creditText('Gerard Valck (mentioned on object)')), 'Gerard Valck (mentioned on object)', 'named'],
+      ['a publisher has a role outside the credit line', (all) => all.push(role('1', 'Claes Jansz. Visscher')), 'Claes Jansz. Visscher', 'named'],
+      ['an anonymous maker comes first in the credit line', (all) => all.unshift(creditedRole('210640', 'anonymous')), 'anonymous', 'anonymous'],
+      ['a role in the credit line spells the signer differently', (all) => all.push(creditedRole('2101720', ELDER)), ELDER, 'named'],
+      [
+        'two parts are signed by one person in two spellings, and a role has the second',
+        (all) => all.push(assignedPart('2101720', `${ELDER} (signed by artist)`), creditedRole('999', ELDER)),
+        ELDER,
+        'named',
+      ],
+      [
+        'another person of the same name is "attributed to" in another part',
+        (all) => all.push(assignedPart('999', `attributed to ${BOSSCHAERT}`, AAT_ATTRIBUTED_TO, BOSSCHAERT)),
+        BOSSCHAERT,
+        'attributed',
+      ],
+      [
+        'the part also has a "possibly" and a mentioned name, whose person has a role under another spelling',
+        (all, part) => {
+          part.referred_to_by.push(creditText('Gerard Valck (mentioned on object)'));
+          part.assigned_by.push(assignment('1', AAT_POSSIBLY, 'Claes Jansz. Visscher'));
+          all.push(role('2101720', 'Gerard Leendertsz. Valck'));
+        },
+        'Gerard Valck (mentioned on object)',
+        'named',
+      ],
+      ['the part also carries a maker "attributed to"', (_all, part) => part.assigned_by.push(assignment('1', AAT_ATTRIBUTED_TO, BOSSCHAERT)), BOSSCHAERT, 'attributed'],
+      ['the part also carries a maker "workshop of"', (_all, part) => part.assigned_by.push(assignment('1', 'http://vocab.getty.edu/aat/300404274')), 'Unknown', 'anonymous'],
+      ['the part assigns two persons', (_all, part) => part.assigned_by[0].assigned.push(person('1', 'Claes Jansz. Visscher')), 'Unknown', 'anonymous'],
+      ['the part also has a direct maker', (_all, part) => (part.carried_out_by = [person('1', 'Claes Jansz. Visscher')]), 'Claes Jansz. Visscher', 'named'],
+      ['two names are signed', (_all, part) => part.referred_to_by.push(creditText('Gerard Valck (signed by artist)')), 'Unknown', 'anonymous'],
+      ['the assigned list holds nothing', (_all, part) => (part.assigned_by[0].assigned = [null]), 'Unknown', 'anonymous'],
+      ['the assigned maker is a group', (_all, part) => (part.assigned_by[0].assigned[0].type = 'Group'), 'Unknown', 'anonymous'],
+      [
+        'the assigned maker is the placeholder for an unknown one',
+        (_all, part) => (part.assigned_by[0].assigned[0].type = ['Group', 'Person']),
+        'Unknown',
+        'anonymous',
+      ],
+      ['the assigned person has no reference', (_all, part) => delete part.assigned_by[0].assigned[0].id, 'Unknown', 'anonymous'],
+      ['a part cannot be read', (all) => all.push(null), 'Unknown', 'anonymous'],
+      ['the part has parts of its own', (_all, part) => (part.part = [role('1', 'Claes Jansz. Visscher')]), 'Unknown', 'anonymous'],
+      [
+        'the part names an artist it was made after',
+        (_all, part) => (part.influenced_by = [person('1', 'Claes Jansz. Visscher')]),
+        'Unknown',
+        'anonymous',
+      ],
+      [
+        'another part has a credit text without a maker',
+        (all) => all.push({ type: 'Production', referred_to_by: [creditText('Gerard Valck')] }),
+        'Unknown',
+        'anonymous',
+      ],
+      [
+        'the Dutch text says something else than the English one',
+        (_all, part) => {
+          creditTexts(part).find((r) => r.content.includes('eigenhandig')).content = `toegeschreven aan ${BOSSCHAERT}`;
+        },
+        'Unknown',
+        'anonymous',
+      ],
+      ['the assignment is not about who made it', (_all, part) => (part.assigned_by[0].assigned_property = 'influenced_by'), 'Unknown', 'anonymous'],
+      [
+        'a single qualifier is given without a list',
+        (_all, part) => (part.assigned_by[0].classified_as = { id: AAT_POSSIBLY, type: 'Type' }),
+        'Unknown',
+        'anonymous',
+      ],
+    ])('adds nothing when %s', async (_shape, change, name, type) => {
+      const responses = signed();
+      change(parts(responses, ID), creditedPart(responses, ID));
+      const { artwork } = await artworkOf(responses, ID);
+      expect(artwork.artist.name).toBe(name);
+      expect(artwork.artist.attributionType).toBe(type);
+    });
   });
 });

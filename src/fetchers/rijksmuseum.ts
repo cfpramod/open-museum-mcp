@@ -101,6 +101,10 @@ const AAT_CREDIT_TEXT = '300435417';
 const MENTIONED = ' (mentioned on object)';
 const MENTIONED_NL = ' (vermeld op object)';
 
+// How it marks a name the artist signed. That person is the maker, so the credit is the plain name.
+const SIGNED = ' (signed by artist)';
+const SIGNED_NL = ' (eigenhandig gesigneerd)';
+
 // Person records fetched per object. No record in a live sample of 376 needed
 // more than one; the cap bounds what an upstream record can make us fetch.
 const PERSON_FETCH_CAP = 6;
@@ -115,14 +119,18 @@ type Maker =
   | { kind: 'mentioned'; uri: string; name: string }
   | { kind: 'possibly'; uri: string; name: string };
 
-/** The names a part's credit text gives as "mentioned on object", without that marker or any markup. */
-function mentionedNames(creditTexts: Record<string, unknown>[]): string[] {
+/** A part's credit texts without markup, each once, in English where the museum has it. */
+function creditLines(creditTexts: Record<string, unknown>[]): string[] {
   const inEnglish = (t: Record<string, unknown>) => arr(t.language).filter(isObj).some((l) => str(l.id).includes(AAT_LANG_EN));
   const english = creditTexts.filter(inEnglish);
-  const names = (english.length ? english : creditTexts).map((t) => {
-    const text = stripHtml(str(t.content));
-    const marker = [MENTIONED, MENTIONED_NL].find((m) => text.endsWith(m));
-    return marker ? text.slice(0, -marker.length).trim() : '';
+  return [...new Set((english.length ? english : creditTexts).map((t) => stripHtml(str(t.content))))];
+}
+
+/** The names these credit lines give with one of the markers, without the marker. */
+function markedNames(lines: string[], markers: string[]): string[] {
+  const names = lines.map((line) => {
+    const marker = markers.find((m) => line.endsWith(m));
+    return marker ? line.slice(0, -marker.length).trim() : '';
   });
   return [...new Set(names.filter(Boolean))];
 }
@@ -162,7 +170,7 @@ function pickMakers(object: Record<string, unknown>): Maker[] {
       }
     }
     if (unqualified.length === 0) continue;
-    const names = mentionedNames(creditTexts);
+    const names = markedNames(creditLines(creditTexts), [MENTIONED, MENTIONED_NL]);
     // The text names the person; the reference is only known to be theirs when both are single.
     const uri = names.length === 1 && unqualified.length === 1 ? str(unqualified[0].id) : '';
     for (const name of names) makers.push({ kind: 'mentioned', uri, name });
@@ -202,6 +210,64 @@ async function fetchPersonName(uri: string): Promise<string> {
   }
 }
 
+/** A Linked Art field as a list: it may be absent, one value or several. */
+const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
+
+// What one person's name looks like in the museum's credit texts: capitalised words, with
+// particles only before one of them, then additions such as "(I)" or "jr.". The museum writes
+// qualifiers in lower case ("studio of", "manner of"), so a wording not listed anywhere
+// fails here by itself, as do a list of names, a second marker and a doubt.
+const NAME_WORD = "(?:[dl]['’])?\\p{Lu}[\\p{L}\\p{M}.'’-]*";
+const NAME_PARTICLE =
+  "(?:van|de|den|der|des|het|'t|’t|te|ten|ter|tot|op|in|met|von|vom|zu|zur|zum|af|av|da|dal|dalla|del|della|di|do|dos|du|la|le|el)";
+const NAME_ADDITION = `(?:jr\\.?|sr\\.?|the (?:Elder|Younger)|\\([IVX]+\\)|\\(le (?:vieux|jeune)\\)|\\((?:${NAME_PARTICLE} )+${NAME_WORD}\\))`;
+const ONE_NAME = new RegExp(`^${NAME_WORD}(?: (?:${NAME_PARTICLE} )*${NAME_WORD})*(?: ${NAME_ADDITION})*$`, 'u');
+// Dutch wordings that would look like a name if written with a capital ("Atelier van Gerrit
+// Dou"); detectAttributionType knows the English ones.
+const DUTCH_QUALIFIER =
+  /^(?:atelier van|werkplaats van|kring van|omgeving van|navolger van|manier van|trant van|naar|mogelijk|waarschijnlijk|onbekend|anoniem)\b/i;
+
+/** The one name in a credit text that is a name and the signature marker and nothing else, or ''. */
+function signedName(text: string): string {
+  const name = markedNames([text], [SIGNED, SIGNED_NL])[0] ?? '';
+  return ONE_NAME.test(name) && detectAttributionType(name) === 'named' && !DUTCH_QUALIFIER.test(name) ? name : '';
+}
+
+/**
+ * The maker who signed the work, or '' when the record has any other shape than the
+ * plain one: a single part says anything about makers, by one assignment of one person
+ * without a qualifier, and each of its credit texts is one name with the marker. With a
+ * second maker, role or marked name the record does not say how they relate to the
+ * signature, so it adds nothing there. The museum's "unknown (signed by artist)" and a
+ * signature assigned to a group name no person either.
+ */
+function soleSigner(object: Record<string, unknown>): string {
+  const produced = isObj(object.produced_by) ? object.produced_by : undefined;
+  if (!produced) return '';
+  const parts = listOf(produced.part);
+  const readable = parts.filter(isObj);
+  if (readable.length !== parts.length || readable.some((part) => listOf(part.part).length > 0)) return '';
+  const textsOf = (carrier: Record<string, unknown>) =>
+    listOf(carrier.referred_to_by).filter(isObj).filter((r) => hasAat(r, AAT_CREDIT_TEXT));
+  const naming = [produced, ...readable].filter((carrier) =>
+    [carrier.carried_out_by, carrier.assigned_by, carrier.influenced_by, textsOf(carrier)].some((v) => listOf(v).length > 0),
+  );
+  if (naming.length !== 1) return '';
+  const [part] = naming;
+  const assignments = listOf(part.assigned_by);
+  const [assignment] = assignments;
+  if (listOf(part.carried_out_by).length > 0 || listOf(part.influenced_by).length > 0) return '';
+  if (assignments.length !== 1 || !isObj(assignment)) return '';
+  if (str(assignment.assigned_property) !== 'carried_out_by' || listOf(assignment.classified_as).length > 0) return '';
+  const assigned = listOf(assignment.assigned);
+  const [signer] = assigned;
+  if (assigned.length !== 1 || !isObj(signer) || signer.type !== 'Person' || !PERSON_URI.test(str(signer.id))) return '';
+  const texts = textsOf(part);
+  if (!texts.every((t) => signedName(stripHtml(str(t.content))))) return '';
+  const lines = creditLines(texts);
+  return lines.length === 1 ? signedName(lines[0]) : '';
+}
+
 type Credit = { name: string; kind: Maker['kind'] };
 
 /**
@@ -211,8 +277,11 @@ type Credit = { name: string; kind: Maker['kind'] };
  * the qualifier when the direct credit is a role outside that line (Johann
  * Sadeler, mentioned on 200248127 as printmaker and listed as its writer). An
  * "anonymous" outside the credit line adds nothing beside a qualified name.
+ * A signature is read only where it stands alone (soleSigner).
  */
 function pickCreators(object: Record<string, unknown>, personNames: ReadonlyMap<string, string>): Credit[] {
+  const signer = soleSigner(object);
+  if (signer) return [{ name: signer, kind: 'direct' }];
   const makers = pickMakers(object);
   const nameByUri = new Map(personNames);
   for (const m of makers) if (m.kind === 'direct' && m.uri && m.name) nameByUri.set(m.uri, m.name);
