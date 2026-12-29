@@ -268,9 +268,9 @@ const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : v === undefine
 // particles only before one of them, then additions such as "(I)" or "jr.". The museum writes
 // qualifiers in lower case ("studio of", "manner of"), so a wording not listed anywhere
 // fails here by itself, as do a list of names, a second marker and a doubt.
-const NAME_WORD = "(?:[dl]['’])?\\p{Lu}[\\p{L}\\p{M}.'’-]*";
+const NAME_WORD = "(?:[dl]['’]|['’]s-)?\\p{Lu}[\\p{L}\\p{M}.'’-]*";
 const NAME_PARTICLE =
-  "(?:van|de|den|der|des|het|'t|’t|te|ten|ter|tot|op|in|met|von|vom|zu|zur|zum|af|av|da|dal|dalla|del|della|di|do|dos|du|la|le|el)";
+  "(?:van|de|den|der|des|het|'t|’t|'s|’s|te|ten|ter|tot|op|in|met|von|vom|zu|zur|zum|af|av|da|dal|dalla|del|della|di|do|dos|du|la|le|el)";
 const NAME_ADDITION = `(?:jr\\.?|sr\\.?|the (?:Elder|Younger)|\\([IVX]+\\)|\\(le (?:vieux|jeune)\\)|\\((?:${NAME_PARTICLE} )+${NAME_WORD}\\))`;
 const ONE_NAME = new RegExp(`^${NAME_WORD}(?: (?:${NAME_PARTICLE} )*${NAME_WORD})*(?: ${NAME_ADDITION})*$`, 'u');
 // Dutch wordings that would look like a name if written with a capital ("Atelier van Gerrit
