@@ -1,0 +1,2917 @@
+{
+ "responses": {
+  "https://id.rijksmuseum.nl/200107774": {
+   "@context": "https://linked.art/ns/v1/linked-art.json",
+   "id": "https://id.rijksmuseum.nl/200107774",
+   "type": "HumanMadeObject",
+   "assigned_by": [
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300404620",
+             "type": "Type"
+            }
+           ],
+           "content": "13"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/301147809",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300404620",
+             "type": "Type"
+            }
+           ],
+           "content": "14"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/301100933",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300404620",
+             "type": "Type"
+            }
+           ],
+           "content": "14"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/301101288",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300404620",
+             "type": "Type"
+            }
+           ],
+           "content": "24"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/30194352",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300404620",
+             "type": "Type"
+            }
+           ],
+           "content": "33"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/301244089",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300404620",
+             "type": "Type"
+            }
+           ],
+           "content": "33"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/301244300",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300404620",
+             "type": "Type"
+            }
+           ],
+           "content": "93"
+          },
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300445022",
+             "type": "Type"
+            }
+           ],
+           "content": "p. 127-130"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/30139403",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300445022",
+             "type": "Type"
+            }
+           ],
+           "content": "p. 172-173"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/301185464",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "type": "LinguisticObject",
+       "identified_by": [
+        {
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300311705",
+           "type": "Type"
+          }
+         ],
+         "part": [
+          {
+           "type": "Identifier",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300445022",
+             "type": "Type"
+            }
+           ],
+           "content": "p. 48-49"
+          }
+         ]
+        }
+       ],
+       "part_of": [
+        {
+         "id": "https://id.rijksmuseum.nl/301133850",
+         "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+        }
+       ]
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "id": "https://id.rijksmuseum.nl/301125340",
+       "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "id": "https://id.rijksmuseum.nl/301153609",
+       "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "id": "https://id.rijksmuseum.nl/301153778",
+       "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "id": "https://id.rijksmuseum.nl/301154610",
+       "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "id": "https://id.rijksmuseum.nl/301302766",
+       "type": "http://id.loc.gov/ontologies/bibframe/Instance"
+      }
+     ],
+     "assigned_property": "referred_to_by",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300311954",
+       "type": "Type"
+      }
+     ]
+    }
+   ],
+   "attributed_by": [
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Klein, P."
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015552",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "dendrochronology"
+        },
+        {
+         "@language": "nl",
+         "@value": "dendrochronologie"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1987-08-25T00:00:00Z",
+      "end_of_the_end": "1987-08-25T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1987-08-25",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1987-08-25",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Klein, P."
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015552",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "dendrochronology"
+        },
+        {
+         "@language": "nl",
+         "@value": "dendrochronologie"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1995-10-26T00:00:00Z",
+      "end_of_the_end": "1995-10-26T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1995-10-26",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1995-10-26",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Ridder, W. de"
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015551",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "condition report"
+        },
+        {
+         "@language": "nl",
+         "@value": "conditierapport"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2004-07-04T00:00:00Z",
+      "end_of_the_end": "2004-07-04T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2004-07-04",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2004-07-04",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Wallert, A. / Oosterwijk, A. van [2]"
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015557",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "paint samples"
+        },
+        {
+         "@language": "nl",
+         "@value": "verfmonsteronderzoek"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2007-01-09T00:00:00Z",
+      "end_of_the_end": "2007-01-09T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2007-01-09",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2007-01-09",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "carried_out_by": [
+      {
+       "type": "Actor",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "Wolters, M."
+        }
+       ]
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015554",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "infrared reflectography"
+        },
+        {
+         "@language": "nl",
+         "@value": "infraroodreflectografie"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2005-07-04T00:00:00Z",
+      "end_of_the_end": "2005-07-04T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2005-07-04",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2005-07-04",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "id": "https://id.rijksmuseum.nl/20066675",
+       "type": "HumanMadeObject"
+      }
+     ],
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300444120",
+       "type": "Type"
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "object | former frame",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language"
+        }
+       ]
+      },
+      {
+       "type": "Name",
+       "content": "object | voormalige lijst",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "AttributeAssignment",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22015556",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "X-radiography"
+        },
+        {
+         "@language": "nl",
+         "@value": "röntgenonderzoek"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1955-10-19T00:00:00Z",
+      "end_of_the_end": "1955-10-19T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1955-10-19",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1955-10-19",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "classified_as": [
+    {
+     "id": "https://id.rijksmuseum.nl/2208",
+     "type": "Type",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435443",
+       "type": "Type",
+       "_label": "Type of Work"
+      }
+     ],
+     "equivalent": [
+      {
+       "id": "http://vocab.getty.edu/aat/300033618",
+       "type": "Type"
+      },
+      {
+       "id": "http://www.wikidata.org/entity/Q3305213",
+       "type": "Type"
+      }
+     ],
+     "notation": [
+      {
+       "@language": "en",
+       "@value": "painting"
+      },
+      {
+       "@language": "nl",
+       "@value": "schilderij"
+      }
+     ]
+    }
+   ],
+   "current_location": {
+    "type": "Place",
+    "identified_by": [
+     {
+      "type": "Identifier",
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300435449",
+        "type": "Type"
+       }
+      ],
+      "content": "HG-0.1",
+      "part": [
+       {
+        "type": "Identifier",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300004188",
+          "type": "Type"
+         }
+        ],
+        "content": "HG"
+       },
+       {
+        "type": "Identifier",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300260522",
+          "type": "Type"
+         }
+        ],
+        "content": "0.1"
+       }
+      ]
+     },
+     {
+      "type": "Name",
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300404670",
+        "type": "Type",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300418049",
+          "type": "Type",
+          "_label": "brief text"
+         }
+        ]
+       },
+       {
+        "id": "http://vocab.getty.edu/aat/300435449",
+        "type": "Type"
+       }
+      ],
+      "language": [
+       {
+        "id": "http://vocab.getty.edu/aat/300388256",
+        "type": "Language"
+       }
+      ],
+      "part": [
+       {
+        "type": "Name",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300004188",
+          "type": "Type"
+         }
+        ],
+        "content": "Hoofdgebouw",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300260522",
+          "type": "Type"
+         }
+        ],
+        "content": "Christelijke kunst in de Nederlanden",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Name",
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300404670",
+        "type": "Type",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300418049",
+          "type": "Type",
+          "_label": "brief text"
+         }
+        ]
+       },
+       {
+        "id": "http://vocab.getty.edu/aat/300435449",
+        "type": "Type"
+       }
+      ],
+      "language": [
+       {
+        "id": "http://vocab.getty.edu/aat/300388277",
+        "type": "Language"
+       }
+      ],
+      "part": [
+       {
+        "type": "Name",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300004188",
+          "type": "Type"
+         }
+        ],
+        "content": "Main building",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300260522",
+          "type": "Type"
+         }
+        ],
+        "content": "Christian art in the Netherlands",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "dimension": [
+    {
+     "type": "Dimension",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22011",
+       "type": "Type",
+       "equivalent": [
+        {
+         "id": "http://vocab.getty.edu/aat/300055644",
+         "type": "Type"
+        }
+       ],
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "height"
+        },
+        {
+         "@language": "nl",
+         "@value": "hoogte"
+        }
+       ]
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "drager",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      },
+      {
+       "type": "Name",
+       "content": "support",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300379098",
+      "type": "MeasurementUnit"
+     },
+     "value": "89.8"
+    },
+    {
+     "type": "Dimension",
+     "classified_as": [
+      {
+       "id": "https://id.rijksmuseum.nl/22012",
+       "type": "Type",
+       "equivalent": [
+        {
+         "id": "http://vocab.getty.edu/aat/300055647",
+         "type": "Type"
+        }
+       ],
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "width"
+        },
+        {
+         "@language": "nl",
+         "@value": "breedte"
+        }
+       ]
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "drager",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      },
+      {
+       "type": "Name",
+       "content": "support",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300379098",
+      "type": "MeasurementUnit"
+     },
+     "value": "60.6"
+    }
+   ],
+   "equivalent": [
+    {
+     "id": "http://hdl.handle.net/10934/RM0001.COLLECT.4659",
+     "type": "HumanMadeObject"
+    }
+   ],
+   "identified_by": [
+    {
+     "type": "Identifier",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300312355",
+       "type": "Type"
+      },
+      {
+       "id": "https://id.rijksmuseum.nl/22015218",
+       "type": "Type",
+       "notation": [
+        {
+         "@language": "en",
+         "@value": "object number"
+        },
+        {
+         "@language": "nl",
+         "@value": "objectnummer"
+        }
+       ]
+      }
+     ],
+     "content": "SK-A-3901"
+    },
+    {
+     "id": "_:bnode0",
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300417207",
+       "type": "Type"
+      }
+     ],
+     "content": "De boom van Jesse",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "id": "_:bnode1",
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300417207",
+       "type": "Type"
+      }
+     ],
+     "content": "The Tree of Jesse",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "id": "_:bnode2",
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300417200",
+       "type": "Type"
+      }
+     ],
+     "content": "De boom van Jesse",
+     "identified_by": [
+      {
+       "id": "_:bnode3",
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300417200",
+       "type": "Type"
+      }
+     ],
+     "content": "The Tree of Jesse",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ],
+     "translation_of": [
+      {
+       "id": "_:bnode2",
+       "type": "Name",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300417200",
+         "type": "Type"
+        }
+       ],
+       "content": "De boom van Jesse",
+       "identified_by": [
+        {
+         "id": "_:bnode3",
+         "type": "Identifier",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300456575",
+           "type": "Type"
+          }
+         ],
+         "content": "1"
+        }
+       ],
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "made_of": [
+    {
+     "id": "https://id.rijksmuseum.nl/220116",
+     "type": "Material",
+     "equivalent": [
+      {
+       "id": "http://vocab.getty.edu/aat/300014657",
+       "type": "Material"
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "assigned_by": [
+        {
+         "type": "AttributeAssignment",
+         "assigned": [
+          "https://id.rijksmuseum.nl/200107774"
+         ],
+         "assigned_property": "influenced_by"
+        }
+       ],
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "notation": [
+      {
+       "@language": "en",
+       "@value": "panel"
+      },
+      {
+       "@language": "nl",
+       "@value": "paneel"
+      }
+     ]
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/2209",
+     "type": "Material",
+     "equivalent": [
+      {
+       "id": "http://vocab.getty.edu/aat/300015050",
+       "type": "Material"
+      },
+      {
+       "id": "http://www.wikidata.org/entity/Q296955",
+       "type": "Material"
+      },
+      {
+       "id": "https://data.cultureelerfgoed.nl/term/id/cht/d2070bd1-9a89-4623-b793-81f9ec1f5862",
+       "type": "Material"
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "assigned_by": [
+        {
+         "type": "AttributeAssignment",
+         "assigned": [
+          "https://id.rijksmuseum.nl/200107774"
+         ],
+         "assigned_property": "influenced_by"
+        }
+       ],
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "2"
+      }
+     ],
+     "notation": [
+      {
+       "@language": "en",
+       "@value": "oil paint (paint)"
+      },
+      {
+       "@language": "nl",
+       "@value": "olieverf"
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://id.rijksmuseum.nl/260214",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/260215",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/260238",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/260239",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/260251",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/261208",
+     "type": "Set"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/2616",
+     "type": "Set"
+    }
+   ],
+   "modified_by": [
+    {
+     "type": "Modification",
+     "referred_to_by": [
+      {
+       "type": "LinguisticObject",
+       "content": "complete restoration",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "2007-01-01T00:00:00Z",
+      "end_of_the_end": "2008-12-31T23:59:59Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "2007 - 2008",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "2007 - 2008",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "Modification",
+     "carried_out_by": [
+      "https://id.rijksmuseum.nl/210152154"
+     ],
+     "referred_to_by": [
+      {
+       "type": "LinguisticObject",
+       "content": "the overpainting of the nun (showing a brick wall with a wooden gate) removed",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1932-01-01T00:00:00Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1932",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1932",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "type": "Modification",
+     "carried_out_by": [
+      "https://id.rijksmuseum.nl/21059655"
+     ],
+     "referred_to_by": [
+      {
+       "type": "LinguisticObject",
+       "content": "complete restoration",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language"
+        }
+       ]
+      }
+     ],
+     "timespan": {
+      "type": "TimeSpan",
+      "begin_of_the_begin": "1956-01-01T00:00:00Z",
+      "identified_by": [
+       {
+        "type": "Name",
+        "content": "1956",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "Name",
+        "content": "1956",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "produced_by": {
+    "type": "Production",
+    "assigned_by": [
+     {
+      "type": "AttributeAssignment",
+      "assigned": [
+       {
+        "type": "Production",
+        "carried_out_by": [
+         {
+          "id": "https://id.rijksmuseum.nl/2101107",
+          "type": "Person",
+          "equivalent": [
+           {
+            "id": "http://viaf.org/viaf/124704542",
+            "type": "Person"
+           },
+           {
+            "id": "http://vocab.getty.edu/ulan/500006027",
+            "type": "Person"
+           },
+           {
+            "id": "http://www.wikidata.org/entity/Q577279",
+            "type": "Person"
+           },
+           {
+            "id": "https://rkd.nl/artists/57985",
+            "type": "Person"
+           }
+          ],
+          "notation": [
+           {
+            "@language": "en",
+            "@value": "Jan Jansz Mostaert"
+           },
+           {
+            "@language": "nl",
+            "@value": "Jan Jansz Mostaert"
+           }
+          ]
+         }
+        ],
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300379012",
+          "type": "Type"
+         }
+        ],
+        "identified_by": [
+         {
+          "type": "Identifier",
+          "classified_as": [
+           {
+            "id": "http://vocab.getty.edu/aat/300456575",
+            "type": "Type"
+           }
+          ],
+          "content": "2"
+         }
+        ],
+        "referred_to_by": [
+         {
+          "type": "LinguisticObject",
+          "classified_as": [
+           {
+            "id": "http://vocab.getty.edu/aat/300435416",
+            "type": "Type"
+           }
+          ],
+          "content": "painter: Jan Jansz Mostaert [rejected attribution]",
+          "language": [
+           {
+            "id": "http://vocab.getty.edu/aat/300388277",
+            "type": "Language"
+           }
+          ]
+         },
+         {
+          "type": "LinguisticObject",
+          "classified_as": [
+           {
+            "id": "http://vocab.getty.edu/aat/300435416",
+            "type": "Type"
+           }
+          ],
+          "content": "schilder: Jan Jansz Mostaert [verworpen toeschrijving]",
+          "language": [
+           {
+            "id": "http://vocab.getty.edu/aat/300388256",
+            "type": "Language"
+           }
+          ]
+         }
+        ],
+        "technique": [
+         {
+          "id": "https://id.rijksmuseum.nl/2202217",
+          "type": "Type",
+          "equivalent": [
+           {
+            "id": "http://vocab.getty.edu/aat/300025136",
+            "type": "Type"
+           }
+          ],
+          "notation": [
+           {
+            "@language": "en",
+            "@value": "painter"
+           },
+           {
+            "@language": "nl",
+            "@value": "schilder"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "assigned_property": "part_of",
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300404908",
+        "type": "Type"
+       }
+      ]
+     }
+    ],
+    "part": [
+     {
+      "type": "Production",
+      "assigned_by": [
+       {
+        "type": "AttributeAssignment",
+        "assigned": [
+         {
+          "type": "Group",
+          "classified_as": [
+           {
+            "id": "http://vocab.getty.edu/aat/300227479",
+            "type": "Type"
+           }
+          ],
+          "formed_by": {
+           "type": "Formation",
+           "influenced_by": [
+            {
+             "id": "https://id.rijksmuseum.nl/2101938",
+             "type": "Person",
+             "equivalent": [
+              "http://viaf.org/viaf/96538562",
+              "http://vocab.getty.edu/ulan/500115478",
+              "http://www.wikidata.org/entity/Q360888",
+              "https://rkd.nl/artists/30650"
+             ],
+             "notation": [
+              {
+               "@language": "en",
+               "@value": "Geertgen tot Sint Jans"
+              },
+              {
+               "@language": "nl",
+               "@value": "Geertgen tot Sint Jans"
+              }
+             ]
+            }
+           ]
+          }
+         }
+        ],
+        "assigned_property": "carried_out_by",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300404283",
+          "type": "Type"
+         }
+        ]
+       }
+      ],
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300404450",
+        "type": "Type"
+       }
+      ],
+      "identified_by": [
+       {
+        "type": "Identifier",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300456575",
+          "type": "Type"
+         }
+        ],
+        "content": "1"
+       }
+      ],
+      "referred_to_by": [
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435416",
+          "type": "Type"
+         }
+        ],
+        "content": "painter: circle of Geertgen tot Sint Jans, Haarlem",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435416",
+          "type": "Type"
+         }
+        ],
+        "content": "schilder: omgeving van Geertgen tot Sint Jans, Haarlem",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435417",
+          "type": "Type"
+         }
+        ],
+        "content": "circle of Geertgen tot Sint Jans",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388277",
+          "type": "Language"
+         }
+        ]
+       },
+       {
+        "type": "LinguisticObject",
+        "classified_as": [
+         {
+          "id": "http://vocab.getty.edu/aat/300435417",
+          "type": "Type"
+         }
+        ],
+        "content": "omgeving van Geertgen tot Sint Jans",
+        "language": [
+         {
+          "id": "http://vocab.getty.edu/aat/300388256",
+          "type": "Language"
+         }
+        ]
+       }
+      ],
+      "technique": [
+       {
+        "id": "https://id.rijksmuseum.nl/2202217",
+        "type": "Type",
+        "equivalent": [
+         {
+          "id": "http://vocab.getty.edu/aat/300025136",
+          "type": "Type"
+         }
+        ],
+        "notation": [
+         {
+          "@language": "en",
+          "@value": "painter"
+         },
+         {
+          "@language": "nl",
+          "@value": "schilder"
+         }
+        ]
+       }
+      ],
+      "took_place_at": [
+       {
+        "id": "https://id.rijksmuseum.nl/230134",
+        "type": "Place",
+        "equivalent": [
+         {
+          "id": "http://vocab.getty.edu/tgn/7007048",
+          "type": "Place"
+         },
+         {
+          "id": "http://www.wikidata.org/entity/Q9920",
+          "type": "Place"
+         }
+        ],
+        "notation": [
+         {
+          "@language": "en",
+          "@value": "Haarlem"
+         },
+         {
+          "@language": "nl",
+          "@value": "Haarlem"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "referred_to_by": [
+     {
+      "type": "LinguisticObject",
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300435416",
+        "type": "Type"
+       }
+      ],
+      "content": "circle of Geertgen tot Sint Jans",
+      "language": [
+       {
+        "id": "http://vocab.getty.edu/aat/300388277",
+        "type": "Language"
+       }
+      ]
+     },
+     {
+      "type": "LinguisticObject",
+      "classified_as": [
+       {
+        "id": "http://vocab.getty.edu/aat/300435416",
+        "type": "Type"
+       }
+      ],
+      "content": "omgeving van Geertgen tot Sint Jans",
+      "language": [
+       {
+        "id": "http://vocab.getty.edu/aat/300388256",
+        "type": "Language"
+       }
+      ]
+     }
+    ],
+    "timespan": {
+     "type": "TimeSpan",
+     "begin_of_the_begin": "1500-01-01T00:00:00Z",
+     "end_of_the_end": "1500-12-31T23:59:59Z",
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "c. 1500",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language"
+        }
+       ]
+      },
+      {
+       "type": "Name",
+       "content": "ca. 1500",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "referred_to_by": [
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300026687",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "Aankoop met steun van de Vereniging Rembrandt",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300026687",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "Purchased with the support of the Vereniging Rembrandt",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300435452",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "De boom van Jesse. Uit het lichaam van de slapende Jesse rijst een boom met op de takken de rijk twaalf koningen van Juda, de voorvaderen van Christus. Helemaal bovenin zit Maria met het Christuskind. De koningen zijn: David, Salomo, Rehoboam, Abia, Asa, Jehosaphat, Joram, Uzziah, Joatham, Achaz. Hezechias en Manasse. Aan weerszijden van Jesse staan twee profeten, waarschijnlijk Jesaja en Jeremia. Links een knielende non in een wit habijt, de stichtster, waarschijnlijk van de Magdalena-orde.",
+     "created_by": {
+      "type": "Creation",
+      "timespan": {
+       "type": "TimeSpan",
+       "begin_of_the_begin": "2001-02-22T00:00:00Z",
+       "end_of_the_end": "2001-02-22T23:59:59Z",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "2001-02-22",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388256",
+           "type": "Language"
+          }
+         ]
+        },
+        {
+         "type": "Name",
+         "content": "2001-02-22",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388277",
+           "type": "Language"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435429",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "oil on panel",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435429",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "olieverf op paneel",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "drager: hoogte 89,8 cm x breedte 60,6 cm",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435430",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "support: height 89.8 cm x width 60.6 cm",
+     "identified_by": [
+      {
+       "type": "Identifier",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300456575",
+         "type": "Type"
+        }
+       ],
+       "content": "1"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300444174",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "content": "…; ? Wittevrouwenklooster, Haarlem;{Van Luttervelt 1948, pp. 265-68.} ? inventory, Commandery of St John, 1572, the small office (‘Tauoreel vanden boom van Iesse’), or in the salon (‘Tauoreel gechiert vanden boom van Iesse’);{Van Bueren 1993, pp. 394-96, 494-96.} ? inventory, Commandery of St John, Adriaensdoelen, Haarlem, 1573, the upper room with wainscotting (‘Tauoreel sonder deuren vanden boom van Iesse’);{Van Bueren 1993, pp. 395, 515.} …; Kvovinsky, St Petersburg, c. 1850;{Note RMA.} …; Demidoff, St Petersburg [possibly Paul Demidoff (1839-85)];{Note RMA.} …; sale, Chevalier F. Meazza (Milan), sold on the premises (Riblet), 15 (21) April 1884 <em>sqq.</em>, no. 200, as Quinten Massijs; …; Count Grégoire S. Stroganoff (? -1910), Palazzo Stroganoff, Rome, as Geertgen, 1907;{Dülberg III, 1907, p. 8.} from whom purchased by the dealer Charles Albert de Burlet, c. 1923-24;{Note RMA.} from whom purchased by Catalina von Pannwitz (1876-1959), De Hartekamp, Heemstede, as Jan Mostaert, 1926;{Coll. cat. Von Pannwitz 1925-26, p. 3, no. 14, plate VIII.} from whom, as Geertgen, through the dealer S. Rosenberg, New York, $ 58,000 (approx. fl. 211,000) to the museum, with support from the Vereniging Rembrandt, 1956",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ],
+     "referred_to_by": [
+      {
+       "type": "LinguisticObject",
+       "content": "Deze herkomstzin is geformuleerd met een speciale focus op de periode 1933-45 en zou daarom nog onvolledig kunnen zijn. Er kan aanvullende herkomstinformatie in het museum aanwezig zijn.\nIndien het object een mogelijk niet-heldere of incomplete herkomst heeft voor de periode 1933-45, ontvangt het museum graag aanvullende informatie met betrekking tot de Tweede Wereldoorlog-periode.",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language"
+        }
+       ]
+      },
+      {
+       "type": "LinguisticObject",
+       "content": "Please note that this provenance was formulated with a special focus on provenance research for the years 1933-45 and could therefore be incomplete. There may be more (mostly earlier) provenance information known in the museum.\nIn case this item has an uncertain or incomplete provenance for the years 1933-45, the Rijksmuseum welcomes information and assistance in the investigation and clarification of the provenance of all works during that era.",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "https://www.rijksmuseum.nl/collection/SK-A-3901/catalogue-entry",
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300027267",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      }
+     ],
+     "created_by": {
+      "type": "Creation",
+      "part": [
+       {
+        "type": "AttributeAssignment",
+        "assigned": [
+         {
+          "type": "Name",
+          "content": "The Tree of Jesse"
+         }
+        ],
+        "assigned_property": "identified_by",
+        "assigned_to": "https://id.rijksmuseum.nl/200107774"
+       }
+      ],
+      "timespan": {
+       "type": "TimeSpan",
+       "begin_of_the_begin": "2010-09-29T00:00:00Z",
+       "end_of_the_end": "2010-09-29T23:59:59Z",
+       "identified_by": [
+        {
+         "type": "Name",
+         "content": "2010-09-29",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388256",
+           "type": "Language"
+          }
+         ]
+        },
+        {
+         "type": "Name",
+         "content": "2010-09-29",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388277",
+           "type": "Language"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "part_of": [
+      {
+       "id": "https://www.rijksmuseum.nl/en/research/collection-catalogues/early-netherlandish-paintings",
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300417819",
+         "type": "Type"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "shows": [
+    {
+     "id": "https://id.rijksmuseum.nl/202107774",
+     "type": "VisualItem"
+    }
+   ],
+   "subject_of": [
+    {
+     "type": "LinguisticObject",
+     "digitally_carried_by": [
+      {
+       "type": "DigitalObject",
+       "access_point": [
+        {
+         "id": "https://iiif.micr.io/LcfFk/full/max/0/default.jpg",
+         "type": "DigitalObject"
+        }
+       ],
+       "referred_to_by": [
+        {
+         "type": "LinguisticObject",
+         "_label": "Public Domain",
+         "classified_as": [
+          {
+           "id": "https://vocab.getty.edu/aat/300460240",
+           "type": "Type"
+          }
+         ],
+         "content": "https://creativecommons.org/publicdomain/mark/1.0/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "digitally_carried_by": [
+      {
+       "type": "DigitalObject",
+       "access_point": [
+        {
+         "id": "https://www.rijksmuseum.nl/nl/collectie/object/SK-A-3901--f0917552192ee266232480d043b8f141",
+         "type": "DigitalObject"
+        }
+       ],
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300264578",
+         "type": "Type"
+        }
+       ],
+       "format": "text/html"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300417268",
+       "type": "Type"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ],
+     "part": [
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300048722",
+         "type": "Type"
+        }
+       ],
+       "content": "Hier is de symbolische stamboom van Jezus uitgebeeld. De boom groeit uit het lichaam van de slapende Jesse. Hij was de stamvader van een geslacht koningen waartoe volgens de overlevering Salomo, David en Jezus behoorden. De boom is gevuld met de koningen van Israël, waaronder koning David met zijn harp. Helemaal boven troont Maria met Jezus op haar schoot."
+      },
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300312075",
+         "type": "Type"
+        }
+       ],
+       "part": [
+        {
+         "type": "LinguisticObject",
+         "content": "omgeving van Geertgen tot Sint-Jans (ca. 1455/65-1485/95), Haarlem, ca. 1500, olieverf op paneel"
+        },
+        {
+         "id": "_:bnode0",
+         "type": "Name",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300404670",
+           "type": "Type",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300418049",
+             "type": "Type",
+             "_label": "brief text"
+            }
+           ]
+          },
+          {
+           "id": "http://vocab.getty.edu/aat/300417207",
+           "type": "Type"
+          }
+         ],
+         "content": "De boom van Jesse",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388256",
+           "type": "Language"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300418049",
+         "type": "Type",
+         "_label": "brief text"
+        }
+       ]
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300417268",
+       "type": "Type"
+      }
+     ],
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ],
+     "part": [
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300048722",
+         "type": "Type"
+        }
+       ],
+       "content": "Pictured here symbolically is Christ’s family tree. It grows out of the sleeping figure of Jesse, forefather of a line of kings that included, according to tradition, Salomon, David and Jesus.The branches are filled with the kings of Israel, among them King David with his harp. At top, the Virgin is enthroned with the Christ Child on her lap."
+      },
+      {
+       "type": "LinguisticObject",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300312075",
+         "type": "Type"
+        }
+       ],
+       "part": [
+        {
+         "type": "LinguisticObject",
+         "content": "circle of Geertgen tot Sint-Jans (c. 1455/65-1485/95), Haarlem, c. 1500, oil on panel"
+        },
+        {
+         "id": "_:bnode1",
+         "type": "Name",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/aat/300404670",
+           "type": "Type",
+           "classified_as": [
+            {
+             "id": "http://vocab.getty.edu/aat/300418049",
+             "type": "Type",
+             "_label": "brief text"
+            }
+           ]
+          },
+          {
+           "id": "http://vocab.getty.edu/aat/300417207",
+           "type": "Type"
+          }
+         ],
+         "content": "The Tree of Jesse",
+         "language": [
+          {
+           "id": "http://vocab.getty.edu/aat/300388277",
+           "type": "Language"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "https://data.rijksmuseum.nl/200107774",
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300379475",
+       "type": "Type"
+      }
+     ],
+     "subject_to": [
+      {
+       "type": "Right",
+       "classified_as": [
+        {
+         "id": "https://creativecommons.org/publicdomain/zero/1.0/",
+         "type": "Type"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "https://id.rijksmuseum.nl/202107774": {
+   "@context": "https://linked.art/ns/v1/linked-art.json",
+   "id": "https://id.rijksmuseum.nl/202107774",
+   "type": "VisualItem",
+   "about": [
+    {
+     "id": "https://id.rijksmuseum.nl/22012834",
+     "type": "Type"
+    }
+   ],
+   "attributed_by": [
+    {
+     "type": "AttributeAssignment",
+     "assigned": [
+      {
+       "id": "https://id.rijksmuseum.nl/20066675",
+       "type": "HumanMadeObject"
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "object | former frame",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language",
+         "_label": "English"
+        }
+       ]
+      },
+      {
+       "type": "Name",
+       "content": "object | voormalige lijst",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language",
+         "_label": "Dutch"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "digitally_shown_by": [
+    {
+     "id": "https://id.rijksmuseum.nl/5001096550487612110867",
+     "type": "DigitalObject"
+    }
+   ],
+   "represents_instance_of_type": [
+    {
+     "id": "https://id.rijksmuseum.nl/221185",
+     "type": "Type",
+     "equivalent": [
+      {
+       "id": "https://iconclass.org/11P31522",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/221186",
+     "type": "Type",
+     "equivalent": [
+      {
+       "id": "https://iconclass.org/41A635",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/221187",
+     "type": "Type",
+     "equivalent": [
+      {
+       "id": "https://iconclass.org/44B192",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/221188",
+     "type": "Type",
+     "equivalent": [
+      {
+       "id": "https://iconclass.org/11I62%28DAVID%2932",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/221189",
+     "type": "Type",
+     "equivalent": [
+      {
+       "id": "https://iconclass.org/11Q22",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/221190",
+     "type": "Type",
+     "equivalent": [
+      {
+       "id": "https://iconclass.org/11FF4413",
+       "type": "Type"
+      }
+     ]
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/221191",
+     "type": "Type",
+     "equivalent": [
+      {
+       "id": "https://iconclass.org/73A21%28%2B5%29",
+       "type": "Type"
+      }
+     ]
+    }
+   ],
+   "shown_by": [
+    {
+     "id": "https://id.rijksmuseum.nl/200107774",
+     "type": "HumanMadeObject",
+     "equivalent": [
+      {
+       "id": "http://hdl.handle.net/10934/RM0001.COLLECT.4659",
+       "type": "HumanMadeObject"
+      }
+     ]
+    }
+   ],
+   "subject_of": [
+    {
+     "id": "https://data.rijksmuseum.nl/202107774",
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300379475",
+       "type": "Type"
+      }
+     ],
+     "subject_to": [
+      {
+       "type": "Right",
+       "classified_as": [
+        {
+         "id": "https://creativecommons.org/publicdomain/zero/1.0/",
+         "type": "Type"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "subject_to": [
+    {
+     "type": "Right",
+     "classified_as": [
+      {
+       "id": "https://creativecommons.org/publicdomain/mark/1.0/",
+       "type": "Type",
+       "_label": "Public Domain"
+      }
+     ],
+     "identified_by": [
+      {
+       "type": "Name",
+       "content": "Public Domain",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388277",
+         "type": "Language",
+         "_label": "English"
+        }
+       ]
+      },
+      {
+       "type": "Name",
+       "content": "Publieke domein",
+       "language": [
+        {
+         "id": "http://vocab.getty.edu/aat/300388256",
+         "type": "Language",
+         "_label": "Dutch"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "https://id.rijksmuseum.nl/5001096550487612110867": {
+   "@context": "https://linked.art/ns/v1/linked-art.json",
+   "id": "https://id.rijksmuseum.nl/5001096550487612110867",
+   "type": "DigitalObject",
+   "access_point": [
+    {
+     "id": "https://iiif.micr.io/LcfFk/full/max/0/default.jpg",
+     "type": "DigitalObject"
+    }
+   ],
+   "digitally_shows": [
+    {
+     "id": "https://id.rijksmuseum.nl/202107774",
+     "type": "VisualItem"
+    }
+   ],
+   "referred_to_by": [
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435434",
+       "type": "Type"
+      }
+     ],
+     "content": "downloadbaar"
+    },
+    {
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300435434",
+       "type": "Type"
+      }
+     ],
+     "content": "zichtbaar"
+    }
+   ]
+  },
+  "https://iiif.micr.io/LcfFk/info.json": {
+   "@context": "http://iiif.io/api/image/3/context.json",
+   "id": "https://iiif.micr.io/LcfFk",
+   "type": "ImageService3",
+   "protocol": "http://iiif.io/api/image",
+   "profile": "level2",
+   "width": 4202,
+   "height": 6337,
+   "maxArea": 20250000,
+   "extraQualities": [
+    "bitonal"
+   ],
+   "extraFormats": [
+    "webp"
+   ],
+   "extraFeatures": [
+    "baseUriRedirect",
+    "cors",
+    "jsonldMediaType",
+    "regionByPct",
+    "regionByPx",
+    "regionSquare",
+    "rotationBy90s",
+    "sizeByConfinedWh",
+    "sizeByH",
+    "sizeByPct",
+    "sizeByW",
+    "sizeByWh",
+    "sizeUpscaling"
+   ],
+   "tiles": [
+    {
+     "width": 1024,
+     "height": 1024,
+     "scaleFactors": [
+      1,
+      2,
+      4,
+      8
+     ]
+    }
+   ]
+  },
+  "https://id.rijksmuseum.nl/230134": {
+   "@context": "https://linked.art/ns/v1/linked-art.json",
+   "id": "https://id.rijksmuseum.nl/230134",
+   "type": "Place",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300008347",
+     "type": "Type"
+    }
+   ],
+   "equivalent": [
+    {
+     "id": "http://vocab.getty.edu/tgn/7007048",
+     "type": "Place"
+    },
+    {
+     "id": "http://www.wikidata.org/entity/Q9920",
+     "type": "Place"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/330134959",
+     "type": "Place"
+    }
+   ],
+   "identified_by": [
+    {
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type"
+      }
+     ],
+     "content": "Haarlem",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388256",
+       "type": "Language"
+      }
+     ]
+    },
+    {
+     "type": "Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300404670",
+       "type": "Type"
+      }
+     ],
+     "content": "Haarlem",
+     "language": [
+      {
+       "id": "http://vocab.getty.edu/aat/300388277",
+       "type": "Language"
+      }
+     ]
+    }
+   ],
+   "part_of": [
+    {
+     "id": "https://id.rijksmuseum.nl/230140",
+     "type": "Place"
+    },
+    {
+     "id": "https://id.rijksmuseum.nl/230143",
+     "type": "Place"
+    }
+   ],
+   "subject_of": [
+    {
+     "id": "https://data.rijksmuseum.nl/230134",
+     "type": "LinguisticObject",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300379475",
+       "type": "Type"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

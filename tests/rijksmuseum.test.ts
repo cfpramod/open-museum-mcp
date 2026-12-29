@@ -405,8 +405,8 @@ describe('Rijksmuseum names "mentioned on object"', () => {
   const RATELBAND = 'Ratelband en J. Bouwer, De erven de weduwe J. (mentioned on object)';
   const recorded = (name: string): Responses =>
     JSON.parse(readFileSync(join(here, 'fixtures', `rijksmuseum-mentioned-${name}.json`), 'utf-8')).responses;
-  const parts = (responses: Responses, id: string): any[] =>
-    (responses[`https://id.rijksmuseum.nl/${id}`] as any).produced_by.part;
+  const objectOf = (responses: Responses, id: string): any => responses[`https://id.rijksmuseum.nl/${id}`];
+  const parts = (responses: Responses, id: string): any[] => objectOf(responses, id).produced_by.part;
   const creditTexts = (part: any): any[] =>
     (part.referred_to_by ?? []).filter((r: any) => r.classified_as.some((c: any) => c.id === AAT_CREDIT_TEXT));
   const creditedPart = (responses: Responses, id: string): any =>
@@ -782,6 +782,7 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       `${BOSSCHAERT} (possibly) (signed by artist)`,
       `${BOSSCHAERT} (?) (signed by artist)`,
       `after ${BOSSCHAERT} (signed by artist)`,
+      `After ${BOSSCHAERT} (signed by artist)`,
       'unknown (signed by artist)',
       'onbekend (eigenhandig gesigneerd)',
       `naar ${BOSSCHAERT} (eigenhandig gesigneerd)`,
@@ -811,6 +812,10 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       'Caesar Boëtius van Everdingen',
       'Claes Jacobsz. van der Heck',
       "Melchior d'Hondecoeter",
+      "Carel Nicolaas Storm van 's-Gravesande",
+      'Carel Nicolaas Storm van ’s-Gravesande',
+      "Willem Jacob 's Gravesande",
+      'Willem Jacob ’s Gravesande',
       'François-Joseph Bosio',
       'J.C. Greive',
       'Jan Steen (van Alkmaar)',
@@ -908,6 +913,29 @@ describe('Rijksmuseum names "mentioned on object"', () => {
         'Unknown',
         'anonymous',
       ],
+      ['another part assigns a maker without a credit text', (all) => all.push({ type: 'Production', assigned_by: [assignment('1')] }), 'Unknown', 'anonymous'],
+      [
+        'another part names an artist it was made after',
+        (all) => all.push({ type: 'Production', influenced_by: [person('1', 'Claes Jansz. Visscher')] }),
+        'Unknown',
+        'anonymous',
+      ],
+      [
+        'another part is credited to a workshop',
+        (all) =>
+          all.push({
+            type: 'Production',
+            referred_to_by: [creditText('workshop of Gerard Valck')],
+            assigned_by: [
+              {
+                ...assignment('1', 'http://vocab.getty.edu/aat/300404274'),
+                assigned: [{ type: 'Group', formed_by: { type: 'Formation', influenced_by: [person('1', 'Gerard Valck')] } }],
+              },
+            ],
+          }),
+        'workshop of Gerard Valck',
+        'workshop',
+      ],
       [
         'the Dutch text says something else than the English one',
         (_all, part) => {
@@ -929,6 +957,302 @@ describe('Rijksmuseum names "mentioned on object"', () => {
       const { artwork } = await artworkOf(responses, ID);
       expect(artwork.artist.name).toBe(name);
       expect(artwork.artist.attributionType).toBe(type);
+    });
+
+    it('adds nothing when the record names a maker for the work as a whole', async () => {
+      const responses = signed();
+      objectOf(responses, ID).produced_by.carried_out_by = [person('1', 'Claes Jansz. Visscher')];
+      const { artwork } = await artworkOf(responses, ID);
+      expect(artwork.artist.name).toBe('Claes Jansz. Visscher');
+      expect(artwork.artist.attributionType).toBe('named');
+    });
+
+    it('credits nobody when the record says nothing about how the work was made', async () => {
+      const responses = signed();
+      delete objectOf(responses, ID).produced_by;
+      const { artwork } = await artworkOf(responses, ID);
+      expect(artwork.artist.name).toBe('Unknown');
+      expect(artwork.artist.attributionType).toBe('anonymous');
+    });
+
+    it('reads the signed part when the record gives it without a list', async () => {
+      const responses = signed();
+      objectOf(responses, ID).produced_by.part = creditedPart(responses, ID);
+      const { artwork } = await artworkOf(responses, ID);
+      expect(artwork.artist.name).toBe(BOSSCHAERT);
+      expect(artwork.artist.attributionType).toBe('named');
+    });
+  });
+
+  // The museum credits these works to someone near, or after, an artist it names. The
+  // artist did not make them, so the museum's words always stay on the name.
+  describe('beside "circle of", "workshop of" and "copy after"', () => {
+    const ID = '200107774';
+    const GEERTGEN = 'Geertgen tot Sint Jans';
+    const AAT = 'http://vocab.getty.edu/aat/';
+    const circle = (): Responses =>
+      JSON.parse(readFileSync(join(here, 'fixtures', 'rijksmuseum-circle-geertgen.json'), 'utf-8')).responses;
+    const rubensCopy = (): Responses =>
+      JSON.parse(readFileSync(join(here, 'fixtures', 'rijksmuseum-copy-after-rubens.json'), 'utf-8')).responses;
+    const aats = (...ids: string[]) => ids.map((id) => ({ id: AAT + id, type: 'Type' }));
+    /** The museum's two shapes: a group formed around the artist, or the artist as an influence. */
+    const nearArtist = (uri: string, ...ids: string[]) => ({
+      type: 'AttributeAssignment',
+      assigned: [{ type: 'Group', formed_by: { type: 'Formation', influenced_by: [{ id: uri, type: 'Person' }] } }],
+      assigned_property: 'carried_out_by',
+      classified_as: aats(...ids),
+    });
+    const influence = (uri: string, ...ids: string[]) => ({
+      type: 'AttributeAssignment',
+      assigned: [{ id: uri, type: 'Person' }],
+      assigned_property: 'influenced_by',
+      classified_as: aats(...ids),
+    });
+    const ARTIST = 'https://id.rijksmuseum.nl/2101938';
+    const withCredit = (texts: any[], ...assignments: any[]): Responses => {
+      const responses = circle();
+      const part = creditedPart(responses, ID);
+      part.referred_to_by = texts;
+      part.assigned_by = assignments;
+      return responses;
+    };
+    const artistOf = async (responses: Responses, id = ID) => {
+      const { name, attributionType } = (await artworkOf(responses, id)).artwork.artist;
+      return [name, attributionType];
+    };
+
+    it("keeps the museum's wording in the record, the clearance manifest and every citation", async () => {
+      const credit = `circle of ${GEERTGEN}`;
+      const { artwork, calls } = await artworkOf(circle(), ID);
+      expect(artwork.artist).toEqual({ name: credit, nationality: undefined, lifespan: undefined, attributionType: 'circle' });
+      const payload = buildClearancePayload({ status: 'accepted', artwork }, { engineVersion: '0.0.0' } as any);
+      expect(payload.work.artist).toEqual(artwork.artist);
+      expect(cite(artwork, 'full').startsWith(`${credit}, `)).toBe(true);
+      expect(cite(artwork, 'caption').startsWith(`${credit}, `)).toBe(true);
+      expect(cite(artwork, 'short')).toContain(`(${credit}, `);
+      expect(calls).not.toContain(ARTIST);
+    });
+
+    it('names the source of a copy beside a maker the museum lists outside its credit line', async () => {
+      expect(await artistOf(rubensCopy(), '200108475')).toEqual(['copy after Peter Paul Rubens, Woutherus Mol', 'named']);
+    });
+
+    // Credit texts as the museum writes them, with the record each is from.
+    it.each([
+      ['workshop of Johannes Vingboons', 'workshop', nearArtist(ARTIST, '300404274')], // 200107798
+      ['attributed to workshop of Rombout Verhulst', 'workshop', nearArtist(ARTIST, '300404269', '300404274')], // 200116037
+      ['follower of Master of Koudewater', 'follower', influence(ARTIST, '300404282')], // 200115844
+      ['manner of Jheronimus Bosch', 'follower', influence(ARTIST, '300404288')], // 200108288
+      ['copy after anonymous', 'after', influence(ARTIST, '300404287')], // 200107809
+      ['after Anthony van Dyck', 'after', influence(ARTIST, '300404286')], // 200108428
+      ['after sculpture by Matthijs Kessels', 'after', influence(ARTIST, '300404286')], // 200116117
+      ['atelier van Gerrit Dou', 'workshop', nearArtist(ARTIST, '300404274')], // 200108951, Dutch text
+      ['toegeschreven aan atelier van Rombout Verhulst', 'workshop', nearArtist(ARTIST, '300404269', '300404274')],
+      // The same form for a circle and a follower; none in the records read so far.
+      ['attributed to circle of Hans Klocker', 'circle', nearArtist(ARTIST, '300404269', '300404283')],
+      ['toegeschreven aan omgeving van Hans Klocker', 'circle', nearArtist(ARTIST, '300404269', '300404283')],
+      ['attributed to follower of Jan Steen', 'follower', influence(ARTIST, '300404269', '300404282')],
+      ['toegeschreven aan navolger van Jan Steen', 'follower', influence(ARTIST, '300404269', '300404282')],
+      ['omgeving van Hans Klocker', 'circle', nearArtist(ARTIST, '300404283')],
+      ['navolger van Meester van Koudewater', 'follower', influence(ARTIST, '300404282')],
+      ['manier van Jheronimus Bosch', 'follower', influence(ARTIST, '300404288')],
+      ['kopie naar Jan de Baen', 'after', influence(ARTIST, '300404287')],
+      ['naar Antonio Canova', 'after', influence(ARTIST, '300404286')],
+    ])('credits "%s" word for word, as %s', async (content, type, assignment) => {
+      expect(await artistOf(withCredit([creditText(content)], assignment))).toEqual([content, type]);
+    });
+
+    it.each([
+      ['workshop of', 'workshop', nearArtist(ARTIST, '300404274')],
+      ['attributed to workshop of', 'workshop', nearArtist(ARTIST, '300404269', '300404274')],
+      ['circle of', 'circle', nearArtist(ARTIST, '300404283')],
+      ['follower of', 'follower', influence(ARTIST, '300404282')],
+      ['manner of', 'follower', influence(ARTIST, '300404288')],
+      ['copy after', 'after', influence(ARTIST, '300404287')],
+      ['after', 'after', influence(ARTIST, '300404286')],
+    ])('removes markup from a credit text with "%s", and still reads the wording', async (wording, type, assignment) => {
+      const content = `<p title="${'x'.repeat(250)}"><i>${wording}</i> Gerrit <b>Dou</b></p>`;
+      expect(await artistOf(withCredit([creditText(content)], assignment))).toEqual([`${wording} Gerrit Dou`, type]);
+    });
+
+    it('gives the English wording when the museum has both, in either order', async () => {
+      const dutch = { ...creditText('atelier van Gerrit Dou'), language: [{ id: `${AAT}300388256`, type: 'Language' }] };
+      const english = creditText('workshop of Gerrit Dou');
+      for (const texts of [[dutch, english], [english, dutch]]) {
+        expect(await artistOf(withCredit(texts, nearArtist(ARTIST, '300404274')))).toEqual(['workshop of Gerrit Dou', 'workshop']);
+      }
+    });
+
+    it.each([
+      ['a text without the wording', [creditText(GEERTGEN)], nearArtist(ARTIST, '300404283')],
+      ['a text with the wording and no name', [creditText('circle of ')], nearArtist(ARTIST, '300404283')],
+      ['the wording inside a name', [creditText(`Master of the circle of ${GEERTGEN}`)], nearArtist(ARTIST, '300404283')],
+      ['the wording of another qualifier', [creditText(`circle of ${GEERTGEN}`)], nearArtist(ARTIST, '300404274')],
+      ['"possibly" on the same assignment', [creditText(`circle of ${GEERTGEN}`)], nearArtist(ARTIST, '300404283', '300435722')],
+      ['a part outside the credit line', [], nearArtist(ARTIST, '300404283')],
+      ['a group that names no artist', [creditText(`circle of ${GEERTGEN}`)], { ...nearArtist(ARTIST, '300404283'), assigned: [{ type: 'Group' }] }],
+      ['an assignment of a place', [creditText(`circle of ${GEERTGEN}`)], { ...nearArtist(ARTIST, '300404283'), assigned_property: 'took_place_at' }],
+    ])('credits nobody from %s', async (_case, texts, assignment) => {
+      expect(await artistOf(withCredit(texts, assignment))).toEqual(['Unknown', 'anonymous']);
+    });
+
+    it.each([
+      ['a group around them', 'workshop of Gerrit Dou', nearArtist(ARTIST, '300404274')],
+      ['their influence', 'copy after Gerrit Dou', influence(ARTIST, '300404287')],
+    ])('does not let an uncredited role turn %s into the plain maker', async (_case, content, assignment) => {
+      const responses = withCredit([creditText(content)], assignment);
+      parts(responses, ID).push({ type: 'Production', carried_out_by: [person('2101938', 'Gerrit Dou')] });
+      expect((await artistOf(responses))[0]).toBe(content);
+    });
+
+    it('keeps both when the credit line names the artist and the workshop', async () => {
+      const responses = withCredit([creditText('workshop of Gerrit Dou')], nearArtist(ARTIST, '300404274'));
+      parts(responses, ID).unshift({
+        type: 'Production',
+        referred_to_by: [creditText('Gerrit Dou')],
+        carried_out_by: [person('2101938', 'Gerrit Dou')],
+      });
+      expect(await artistOf(responses)).toEqual(['Gerrit Dou, workshop of Gerrit Dou', 'named']);
+    });
+
+    const OTHER = 'https://id.rijksmuseum.nl/999';
+    it.each([
+      ['two copied artists, two texts', ['copy after Gerrit Dou', 'copy after Jan Steen'], [influence(ARTIST, '300404287'), influence(OTHER, '300404287')], 'copy after Gerrit Dou, copy after Jan Steen'],
+      ['two copied artists, one text', ['copy after Gerrit Dou'], [influence(OTHER, '300404287'), influence(ARTIST, '300404287')], 'copy after Gerrit Dou'],
+      ['a "possibly" workshop', ['workshop of Gerrit Dou (possibly)'], [nearArtist(ARTIST, '300404274', '300435722')], 'Unknown'],
+      ['a "possibly" copied artist', ['copy after Gerrit Dou (possibly)'], [influence(ARTIST, '300404287', '300435722')], 'Unknown'],
+      ['a text that does not fit the qualifier', ['Gerrit Dou'], [influence(ARTIST, '300404287')], 'Unknown'],
+    ])('does not credit the artist from a role outside the credit line: %s', async (_case, texts, assignments, credit) => {
+      const responses = withCredit(texts.map(creditText), ...assignments);
+      parts(responses, ID).push({ type: 'Production', carried_out_by: [person('2101938', 'Gerard Dou')] });
+      expect((await artistOf(responses))[0]).toBe(credit);
+    });
+
+    it('knows the artist by name when the two references differ', async () => {
+      const assignment = { ...influence(OTHER, '300404287'), assigned: [person('999', 'Gerard Dou')] };
+      const responses = withCredit([creditText('copy after Gerrit Dou')], assignment);
+      parts(responses, ID).push({ type: 'Production', carried_out_by: [person('2101938', 'Gerard Dou')] });
+      expect(await artistOf(responses)).toEqual(['copy after Gerrit Dou', 'after']);
+    });
+
+    it('keeps a maker outside the credit line who is not the artist named', async () => {
+      const responses = withCredit([creditText('copy after Gerrit Dou')], influence(OTHER, '300404287'));
+      parts(responses, ID).push({ type: 'Production', carried_out_by: [person('2101938', 'Jan Steen')] });
+      expect(await artistOf(responses)).toEqual(['copy after Gerrit Dou, Jan Steen', 'named']);
+    });
+
+    it('keeps a maker outside the credit line whom another kind of influence names', async () => {
+      // 300404285 is not one of the qualifiers read here.
+      const responses = withCredit([creditText('Gerrit Dou')], influence(ARTIST, '300404285'));
+      parts(responses, ID).push({ type: 'Production', carried_out_by: [person('2101938', 'Gerard Dou')] });
+      expect((await artistOf(responses))[0]).toBe('Gerard Dou');
+    });
+
+    it('takes the type of the first of two such credits', async () => {
+      const responses = circle();
+      parts(responses, ID).push({ type: 'Production', referred_to_by: [creditText('copy after Jan Steen')], assigned_by: [influence(OTHER, '300404287')] });
+      expect(await artistOf(responses)).toEqual([`circle of ${GEERTGEN}, copy after Jan Steen`, 'circle']);
+    });
+
+    it.each([
+      [['after Jan Steen', 'workshop of Gerrit Dou'], 'after'],
+      [['workshop of Gerrit Dou', 'after Jan Steen'], 'workshop'],
+    ])("keeps the museum's order when one part has two such credits: %s", async (texts, type) => {
+      const responses = withCredit(texts.map(creditText), influence(OTHER, '300404286'), nearArtist(ARTIST, '300404274'));
+      expect(await artistOf(responses)).toEqual([texts.join(', '), type]);
+    });
+
+    // The texts do not say which of the two assignments is the doubtful one.
+    it('credits no copy when the part has a certain and a "possibly" one, in either order', async () => {
+      const certain = influence(OTHER, '300404287');
+      const doubtful = influence(ARTIST, '300404287', '300435722');
+      const texts = [creditText('copy after Jan Steen'), creditText('copy after Gerrit Dou (possibly)')];
+      for (const assignments of [[certain, doubtful], [doubtful, certain]]) {
+        expect(await artistOf(withCredit(texts, ...assignments))).toEqual(['Unknown', 'anonymous']);
+      }
+    });
+
+    it('keeps a certain credit beside a "possibly" one with another wording', async () => {
+      const texts = [creditText('workshop of Jan Steen'), creditText('copy after Gerrit Dou (possibly)')];
+      const responses = withCredit(texts, nearArtist(OTHER, '300404274'), influence(ARTIST, '300404287', '300435722'));
+      expect(await artistOf(responses)).toEqual(['workshop of Jan Steen', 'workshop']);
+    });
+
+    it('does not take a doubtful wording for a name on the object, and keeps another name mentioned there', async () => {
+      const mention = { type: 'AttributeAssignment', assigned: [{ id: OTHER, type: 'Person' }], assigned_property: 'carried_out_by' };
+      const copies = [influence(OTHER, '300404287'), influence(ARTIST, '300404287', '300435722'), mention];
+      const copied = creditText('copy after Jan Steen (mentioned on object)');
+      expect(await artistOf(withCredit([copied], ...copies))).toEqual(['Unknown', 'anonymous']);
+      const mentioned = 'Gerard Valck (mentioned on object)';
+      expect(await artistOf(withCredit([copied, creditText(mentioned)], ...copies))).toEqual([mentioned, 'named']);
+    });
+
+    it.each([[['anonymous', 'Jan Steen']], [['Jan Steen', 'anonymous']]])(
+      'types a work by its named direct maker, in any order, beside such a credit: %s',
+      async (names) => {
+        const responses = withCredit([creditText('workshop of Gerrit Dou')], nearArtist(ARTIST, '300404274'));
+        const direct = names.map((name, i) => ({
+          type: 'Production',
+          referred_to_by: [creditText(name)],
+          carried_out_by: [person(String(i + 1), name)],
+        }));
+        parts(responses, ID).unshift(...direct);
+        expect(await artistOf(responses)).toEqual([`${names.join(', ')}, workshop of Gerrit Dou`, 'named']);
+        // An attributed maker beside them does not change that.
+        parts(responses, ID).push({
+          type: 'Production',
+          referred_to_by: [creditText('attributed to Pieter de Hooch')],
+          assigned_by: [{
+            type: 'AttributeAssignment',
+            assigned: [person('9', 'Pieter de Hooch')],
+            assigned_property: 'carried_out_by',
+            classified_as: aats('300404269'),
+          }],
+        });
+        expect(await artistOf(responses)).toEqual([
+          `${names.join(', ')}, workshop of Gerrit Dou, attributed to Pieter de Hooch`,
+          'named',
+        ]);
+      },
+    );
+
+    it('takes the type of such a credit before that of a name only mentioned', async () => {
+      const responses = circle();
+      parts(responses, ID).unshift({
+        type: 'Production',
+        referred_to_by: [creditText('Jan Steen (mentioned on object)')],
+        assigned_by: [{ type: 'AttributeAssignment', assigned: [{ id: OTHER, type: 'Person' }], assigned_property: 'carried_out_by' }],
+      });
+      expect(await artistOf(responses)).toEqual([`Jan Steen (mentioned on object), circle of ${GEERTGEN}`, 'circle']);
+    });
+
+    it('leaves out an anonymous maker outside the credit line, and keeps one inside it', async () => {
+      const outside = circle();
+      parts(outside, ID).push({ type: 'Production', carried_out_by: [person('210640', 'anonymous')] });
+      expect(await artistOf(outside)).toEqual([`circle of ${GEERTGEN}`, 'circle']);
+      const inside = circle();
+      parts(inside, ID).push({ type: 'Production', referred_to_by: [creditText('anonymous')], carried_out_by: [person('210640', 'anonymous')] });
+      expect(await artistOf(inside)).toEqual([`circle of ${GEERTGEN}, anonymous`, 'circle']);
+    });
+
+    it('types a work by its attribution when another maker is attributed', async () => {
+      const responses = circle();
+      parts(responses, ID).push({
+        type: 'Production',
+        referred_to_by: [creditText('attributed to Jan Mostaert')],
+        assigned_by: [{ type: 'AttributeAssignment', assigned: [person('2101107', 'Jan Mostaert')], assigned_property: 'carried_out_by', classified_as: aats('300404269') }],
+      });
+      expect(await artistOf(responses)).toEqual([`circle of ${GEERTGEN}, attributed to Jan Mostaert`, 'attributed']);
+    });
+
+    // The first is the form of 20010095, there on a part outside the credit line.
+    it.each([
+      'after drawing by Joannes Bemme (mentioned on object)',
+      'after drawing by Joannes Bemme (signed by artist)',
+      'naar tekening van Joannes Bemme (vermeld op object)',
+    ])('does not take the source of a copy for a name on the object: "%s"', async (content) => {
+      const mention = { type: 'AttributeAssignment', assigned: [{ id: ARTIST, type: 'Person' }], assigned_property: 'carried_out_by' };
+      expect(await artistOf(withCredit([creditText(content)], mention, influence(ARTIST, '300404286')))).toEqual([content, 'after']);
     });
   });
 });
